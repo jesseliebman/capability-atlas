@@ -240,7 +240,8 @@ test.describe("reflow", () => {
         await page.evaluate((h) => (location.hash = h), hash);
         await page.waitForTimeout(100);
         const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-        expect(sw, `${hash} at ${width}px`).toBeLessThanOrEqual(cw);
+        const wide = sw <= cw ? [] : await page.evaluate((limit) => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > limit + 0.5).slice(0, 6).map((e) => `${e.tagName.toLowerCase()}.${e.className} right=${Math.round(e.getBoundingClientRect().right)}`), cw);
+        expect(sw, `${hash} at ${width}px; wider than the screen: ${wide.join(" | ")}`).toBeLessThanOrEqual(cw);
       }
     });
   }
