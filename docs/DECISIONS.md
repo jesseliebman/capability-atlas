@@ -20,4 +20,6 @@ Each records the choice, what was rejected, and the cost.
 
 **ADR-009: Widgets are pure functions with a spec.** Inputs, validation and an explanation live with the logic, so the UI is generic and the rules are testable at their boundaries.
 
+**ADR-011: End-to-end tests drive the installed Chrome against the production build.** Rejected: downloading Playwright's bundled browsers (a large download for no benefit, since Chrome is on developers' machines and GitHub's runners), and testing the dev server (the deployed artifact is what visitors get). axe runs in the real browser with colour contrast enabled, which jsdom cannot do. Cost: Chrome only; Firefox and Safari are untested.
+
 **ADR-010: Hash routing, vanilla DOM.** Rejected: a framework. The app is small, a static host needs no rewrite rules, and no runtime dependencies keep the supply-chain surface at zero.

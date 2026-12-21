@@ -26,6 +26,7 @@ npm run dev        # http://localhost:5173
 npm test           # core logic and UI journey tests, including an axe accessibility audit
 npm run typecheck
 npm run build      # static site in dist/
+npm run e2e        # 23 real-browser tests of the production build (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
 ```
 
 ## How it is built
