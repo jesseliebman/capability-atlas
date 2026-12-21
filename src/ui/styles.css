@@ -40,7 +40,7 @@ h4 { margin: 0 0 4px; }
 nav { display: flex; gap: 16px; flex: 1; }
 nav a { text-decoration: none; padding: 4px 2px; border-bottom: 3px solid transparent; color: var(--text); }
 nav a[aria-current="page"] { border-bottom-color: var(--primary); font-weight: 600; }
-.role { display: flex; align-items: center; gap: 8px; }
+.role { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; }
 .role label { font-size: 0.9rem; color: var(--muted); }
 .pills { max-width: 1200px; margin: 6px auto 0; display: flex; flex-wrap: wrap; gap: 6px; }
 main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
@@ -67,7 +67,7 @@ footer { max-width: 1200px; margin: 0 auto; padding: 16px; color: var(--muted); 
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 
 input[type="text"], input[type="search"], select, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid #7d8f94; border-radius: 6px; padding: 6px 8px; width: 100%; max-width: 100%; }
-select { width: auto; max-width: 100%; }
+select { width: auto; max-width: 100%; min-width: 0; }
 textarea { resize: vertical; }
 [aria-invalid="true"] { border-color: var(--fail); border-width: 2px; }
 .field { margin: 12px 0; }
