@@ -1,0 +1,23 @@
+# Decisions
+
+Each records the choice, what was rejected, and the cost.
+
+**ADR-001: A guided workflow, not a wiki.** Rejected: free-form pages. The point is that publishing is gated by checks and review. Cost: less flexible than a wiki.
+
+**ADR-002: Rule-based readiness checks, no AI.** Rejected: an LLM quality grader. Rules are explainable, deterministic and testable, and every failure says how to fix it. Cost: cannot judge meaning (a page can pass and still be vague).
+
+**ADR-003: Failures block, warnings advise.** Missing owner, contact, steps or summary length block submission. Missing "not for", unexplained acronyms and stale dates warn. Rejected: blocking on everything, which trains people to ignore the checks.
+
+**ADR-004: Simulated roles, one decision function.** Rejected: real sign-in (out of scope, and a credential-handling risk for a public demo). `can()` returns an allowed flag and a plain-language reason that the UI shows. Cost: roles prove the logic, not security.
+
+**ADR-005: No persistence.** Rejected: localStorage. A public demo that keeps visitors' text has privacy and failure modes with no benefit here. Cost: reload resets; this is stated in the footer.
+
+**ADR-006: Drafts are the only editable state.** Withdrawing or rejecting returns to draft; published pages can only be deprecated. This makes "approval invalidated by change" true by construction rather than by a check.
+
+**ADR-007: Fixed reference date and simulated clock.** Rejected: real time. Staleness and audit times must be reproducible in tests and screenshots. Cost: the demo's "today" is 2026-12-01 and is labeled.
+
+**ADR-008: Facet counts equal the result you would get.** Counts are computed with every other filter and the search applied, leaving out the facet itself. A test checks every option against a real query. Rejected: static totals, which mislead.
+
+**ADR-009: Widgets are pure functions with a spec.** Inputs, validation and an explanation live with the logic, so the UI is generic and the rules are testable at their boundaries.
+
+**ADR-010: Hash routing, vanilla DOM.** Rejected: a framework. The app is small, a static host needs no rewrite rules, and no runtime dependencies keep the supply-chain surface at zero.
