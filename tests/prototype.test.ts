@@ -54,6 +54,6 @@ describe("experience prototype: arithmetic", () => {
 });
 
 it("experience prototype makes no network call and never injects markup", () => {
-  const src = ["main", "logic", "corpus"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
+  const src = ["main", "logic", "corpus", "flow"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
   expect(src).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/);
 });
