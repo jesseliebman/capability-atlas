@@ -4,46 +4,46 @@ import { expect, test } from "@playwright/test";
 test.beforeEach(async ({ page }) => { await page.goto("./"); });
 
 test("choosing a lane changes the answer and the record behind it", async ({ page }) => {
-  await page.getByRole("button", { name: "Where should the next dollar go?" }).click();
-  await expect(page.getByRole("heading", { name: /What each channel costs per member/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "What it became: channel read" })).toBeVisible();
+  await page.getByRole("button", { name: "Which page should we fix next?" }).click();
+  await expect(page.getByRole("heading", { name: /What each page earns per visitor/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What it became: fix-next read" })).toBeVisible();
 });
 
 test("detail and sources open on request and stay closed until then", async ({ page }) => {
-  await expect(page.getByText("Hold back a random group").first()).toBeHidden();
+  await expect(page.getByText("Flip a coin for every reader, agree").first()).toBeHidden();
   await page.getByRole("button", { name: "Full detail" }).click();
-  await expect(page.getByText("Hold back a random group").first()).toBeVisible();
+  await expect(page.getByText("Flip a coin for every reader, agree").first()).toBeVisible();
   await page.getByRole("button", { name: "Show sources" }).click();
-  await page.getByRole("button", { name: /Source for: Anything expecting fewer than 500/ }).first().click();
-  await expect(page.getByRole("dialog")).toContainText("Under 500 sign-ups I would not run it");
+  await page.getByRole("button", { name: /Source for: Pages that get fewer than 500/ }).first().click();
+  await expect(page.getByRole("dialog")).toContainText("Under 500 clicks I would not run it");
   await expect(page.getByRole("dialog")).toContainText("Two sources disagreed");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", { name: /Source for: Anything expecting fewer than 500/ }).first()).toBeFocused();
+  await expect(page.getByRole("button", { name: /Source for: Pages that get fewer than 500/ }).first()).toBeFocused();
 });
 
 test("the walkthrough reads the test honestly when the gap closes", async ({ page }) => {
-  const held = page.getByLabel("What if a different number were coming anyway?");
+  const held = page.getByLabel("What if a different number were going anyway?");
   await held.fill("570");
   await expect(page.getByText("Too close to call.")).toBeVisible();
   await held.fill("700");
-  await expect(page.getByText("The promo did worse than doing nothing.")).toBeVisible();
+  await expect(page.getByText("The new page did worse than the old one.")).toBeVisible();
   await held.fill("400");
-  await expect(page.getByText("The promo earned about 200 of the 600.")).toBeVisible();
-  await page.getByRole("searchbox", { name: "Search the transcript" }).fill("coin flip");
+  await expect(page.getByText("The new page earned about 200 of the 600.")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search the transcript" }).fill("coin puts");
   await expect(page.getByText("1 of 5 steps mention it")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Split them at random/ })).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("button", { name: /Flip a coin for each one/ })).toHaveAttribute("aria-current", "step");
 });
 
 test("the planner says no as readily as yes", async ({ page }) => {
   await expect(page.getByText("Test it.", { exact: true })).toBeVisible();
-  await page.getByLabel("People who would see it each week").fill("500");
+  await page.getByLabel("Visitors to the page each week").fill("500");
   await expect(page.getByText("Don't test this one.")).toBeVisible();
 });
 
 test("the question box quotes its source, or says nobody wrote it down", async ({ page }) => {
   await page.getByLabel("Your question").fill("How small is too small for a test?");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".reply")).toContainText("Exit interview with the retiring head of measurement");
+  await expect(page.locator(".reply")).toContainText("Goodbye interview with the head of page testing");
   await page.getByRole("button", { name: "Who should we hire next?" }).click();
   await expect(page.locator(".reply")).toContainText("Nobody here has written that down.");
 });
@@ -74,7 +74,7 @@ test("no automated accessibility violations with everything open", async ({ page
   expect(await scan()).toEqual([]);
   await page.getByRole("button", { name: "Full detail" }).click();
   await page.getByRole("button", { name: "Show sources" }).click();
-  await page.getByLabel("People who would see it each week").fill("500");
+  await page.getByLabel("Visitors to the page each week").fill("500");
   await page.getByRole("button", { name: "As a machine reads it" }).click();
   expect(await scan()).toEqual([]);
   await page.getByRole("button", { name: /^Source for:/ }).first().click();

@@ -1,34 +1,34 @@
 import { CAPABILITIES, CLAIMS, SCENES, type Claim } from "./corpus";
 
-/* ---------- holdout arithmetic: difference between two proportions ---------- */
+/* ---------- page-test arithmetic: difference between two proportions ---------- */
 export const PER_LANE = 5000;
-export const OFFER_JOINS = 600;
+export const NEW_CLICKS = 600;
 export interface Reading { extra: number; low: number; high: number; clear: boolean; share: number }
-/** Extra sign-ups in the offer lane against the held-back lane, with a 95% range. */
-export function readTest(heldBackJoins: number, offerJoins = OFFER_JOINS, n = PER_LANE): Reading {
-  const p1 = offerJoins / n, p2 = heldBackJoins / n;
+/** Extra clicks in the new-page lane against the old-page lane, with a 95% range. */
+export function readTest(oldClicks: number, newClicks = NEW_CLICKS, n = PER_LANE): Reading {
+  const p1 = newClicks / n, p2 = oldClicks / n;
   const half = 1.96 * Math.sqrt((p1 * (1 - p1)) / n + (p2 * (1 - p2)) / n) * n;
-  const extra = offerJoins - heldBackJoins;
-  return { extra, low: Math.round(extra - half), high: Math.round(extra + half), clear: extra - half > 0 || extra + half < 0, share: extra / offerJoins };
+  const extra = newClicks - oldClicks;
+  return { extra, low: Math.round(extra - half), high: Math.round(extra + half), clear: extra - half > 0 || extra + half < 0, share: extra / newClicks };
 }
 
 /* ---------- can this be tested? standard two-proportion sample size, 80% power, 5% two-sided ---------- */
 /** The team's own floor, from the interview (K1.2): below this, a test only catches very large effects. */
-export const MIN_JOINS = 500;
-export interface Plan { perLane: number; weeks: number; joins: number; verdict: "go" | "plan" | "no" }
+export const MIN_CLICKS = 500;
+export interface Plan { perLane: number; weeks: number; clicks: number; verdict: "go" | "plan" | "no" }
 export function planTest(reachPerWeek: number, baseRate: number, lift: number): Plan | null {
   const p2 = baseRate * (1 + lift);
   if (!(reachPerWeek > 0) || !(baseRate > 0) || !(lift > 0) || p2 >= 1) return null;
   const bar = (baseRate + p2) / 2;
   const top = 1.96 * Math.sqrt(2 * bar * (1 - bar)) + 0.8416 * Math.sqrt(baseRate * (1 - baseRate) + p2 * (1 - p2));
   const perLane = Math.ceil((top * top) / (p2 - baseRate) ** 2);
-  const people = Math.max(perLane * 2, MIN_JOINS / bar);
+  const people = Math.max(perLane * 2, MIN_CLICKS / bar);
   const weeks = Math.max(2, Math.ceil(people / reachPerWeek)); // never under two weeks: every weekday counts twice
-  return { perLane, weeks, joins: Math.round(reachPerWeek * weeks * bar), verdict: weeks <= 4 ? "go" : weeks <= 10 ? "plan" : "no" };
+  return { perLane, weeks, clicks: Math.round(reachPerWeek * weeks * bar), verdict: weeks <= 4 ? "go" : weeks <= 10 ? "plan" : "no" };
 }
 
 /* ---------- retrieval: finds and quotes claims. It never writes a sentence. ---------- */
-const STOP = new Set("a an and any are as at be been but by can could did do does for from get give had has have how i if in into is it its just me much my of on or our out should so tell that the their them then there these they this to up us use was we were what when where which who whom whose why will with would you your long take takes need needs new member members sign ups people team measurement kettleworth".split(" "));
+const STOP = new Set("a an and any are as at be been but by can could did do does for from get give had has have how i if in into is it its just me much my of on or our out should so tell that the their them then there these they this to up us use was we were what when where which who whom whose why will with would you your long take takes need needs new next page pages reader readers visitor visitors people team pillow fort".split(" "));
 export const stem = (w: string) => w.replace(/(ings?|ed|es|s|ly)$/, "").replace(/(.)\1$/, "$1");
 const words = (t: string) => t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 export const terms = (t: string) => [...new Set(words(t).filter((w) => !STOP.has(w)).map(stem).filter((w) => w.length > 1))];
@@ -53,8 +53,8 @@ export function ask(question: string): Answer {
   const aliasOf = CAPABILITIES.map((c) => new Set(c.aliases.map(stem)));
   const known = ts.filter((t) => aliasOf.some((a) => a.has(t)) || df(t) > 0);
   const missing = ts.filter((t) => !known.includes(t)).map((t) => words(question).find((w) => stem(w) === t) ?? t);
-  // Half or more of the question must be something the knowledge base covers.
-  if (!known.length || known.length < ts.length / 2 || !ts.some((t) => aliasOf.some((a) => a.has(t)))) return { ok: false, missing };
+  // More than half of the question must be something the knowledge base covers.
+  if (!known.length || known.length <= ts.length / 2 || !ts.some((t) => aliasOf.some((a) => a.has(t)))) return { ok: false, missing };
   const capScore = CAPABILITIES.map((c, i) => ts.reduce((s, t) => s + (aliasOf[i]!.has(t) ? 3 : 0) + DOCS.filter((d) => d.claim.cap === c.id && d.bag.has(t)).length / (1 + df(t)), 0));
   const best = capScore.indexOf(Math.max(...capScore));
   const cap = CAPABILITIES[best]!;
