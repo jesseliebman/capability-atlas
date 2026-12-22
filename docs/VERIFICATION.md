@@ -60,3 +60,7 @@ Date: 2026-12-21 · Build: v0.1.0
 - The readiness checks cannot judge meaning. A page can pass and still be vague.
 - The three live widgets are samples with invented rules.
 - One scripted scenario and one fictional company.
+
+## Experience prototype
+
+Run on the prototype branch: type check clean; 118 unit tests pass (including the prototype's); 12 prototype browser tests pass, covering every widget, keyboard use, reflow at 320, 375, 768, 1024 and 1440px, and axe with everything open; the live app's 23 browser tests still pass; the live build contains none of the prototype. Chromium only. Not checked with a screen reader or with real readers.
