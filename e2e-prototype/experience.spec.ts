@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-test.beforeEach(async ({ page }) => { await page.goto("./"); });
+test.beforeEach(async ({ page }) => { await page.goto("./"); await page.locator("#intro-skip").click(); });
 const next = (page: Page) => page.locator("#next");
 const question = (page: Page, name = "Did the new page work?") => page.getByRole("button", { name }).click();
 /** Presses the one button until the last step. */

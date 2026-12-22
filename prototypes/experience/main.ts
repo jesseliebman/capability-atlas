@@ -2,6 +2,7 @@ import "./style.css";
 import { el } from "../../src/ui/dom";
 import { CAPABILITIES, claim, claimsFor, FIELD_LABEL, GAPS, lineById, SCENES, SOURCES, type Claim, type Field } from "./corpus";
 import { createFlow, title, type Kid } from "./flow";
+import { createIntro } from "./intro";
 import { ask, MIN_CLICKS, NEW_CLICKS, planTest, readTest, searchScenes } from "./logic";
 
 const state = { cap: "", claim: "", scene: 0, held: 500, asked: "" };
@@ -159,10 +160,27 @@ const drawAsk = (): Kid[] => {
   ];
 };
 
+const startOver = () => { Object.assign(state, { cap: "", claim: "", scene: 0, held: 500, asked: "" }); box.value = ""; };
+const intro = createIntro({
+  product: "Capability Atlas",
+  question: "Who on the team knows the answer?",
+  about: "A made-up team left what it knows in slides, chats and goodbye interviews. This app turned that pile into answers, and it shows you who said each one.",
+  doing: ["Pick a question.", "Read the answer.", "See who said it, and how they'd find out."],
+  stops: [
+    { at: ".lanes", title: "Start here", text: "Press any one of these questions." },
+    { at: ".bar", title: "Look down here when you're stuck", text: "It tells you what to do. Once you've done it, a yellow button shows up here to move you on." },
+    { at: ".path", title: "This is where you are", text: "There are five steps. You can press any step you've already seen to go back." },
+    { at: ".claims .open", title: "Press a sentence to see who said it", text: "The quotes open under it. The documents they came from turn yellow.", before: () => { state.cap = CAPABILITIES[0]!.id; state.claim = claimsFor(state.cap)[0]!.id; flow.peek(2); } },
+    { at: ".race", title: "Compare these two bars", text: "The top bar is people who saw the new page. The bottom bar is people who saw the old one. Yellow is the difference.", before: () => { state.scene = SCENES.length - 1; flow.peek(3); } },
+  ],
+  reset: () => { startOver(); flow.rewind(); },
+});
+
 /* ---------- the path ---------- */
 const flow = createFlow(document.getElementById("app")!, {
   product: "Capability Atlas",
   note: "Pillow Fort and its numbers are made up.",
+  extra: intro.replay,
   allowed: () => (state.cap ? 4 : 0),
   steps: [
     { id: "question", label: "Your question", draw: drawPick, next: () => (state.cap ? { label: "Back to the answer" } : "Pick a question to start.") },
@@ -173,7 +191,8 @@ const flow = createFlow(document.getElementById("app")!, {
       next: () => (state.scene < SCENES.length - 1 ? { label: SCENE_NEXT[state.scene]!, go: () => { state.scene++; flow.redraw(); flow.say(`${SCENES[state.scene]!.title}. ${SCENES[state.scene]!.text}`); } } : { label: "Ask your own question" }),
       back: () => { if (state.scene === 0) return false; state.scene--; state.held = 500; return true; },
     },
-    { id: "ask", label: "Ask your own", draw: drawAsk, next: () => (state.asked ? { label: "Start over", go: () => { Object.assign(state, { cap: "", claim: "", scene: 0, held: 500, asked: "" }); box.value = ""; flow.restart(); } } : "Press a question.") },
+    { id: "ask", label: "Ask your own", draw: drawAsk, next: () => (state.asked ? { label: "Start over", go: () => { startOver(); flow.restart(); } } : "Press a question.") },
   ],
 });
 flow.start();
+intro.start();
