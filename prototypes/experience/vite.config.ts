@@ -1,4 +1,4 @@
 import { defineConfig } from "vite";
 
-/** Built separately on purpose: `npm run build` (what the live site deploys) never includes the prototype. */
-export default defineConfig({ root: import.meta.dirname, base: "./", build: { outDir: "../../dist-prototype", emptyOutDir: true } });
+/** The site's front page. `npm run build` runs this first, then adds the first version at first-version/. */
+export default defineConfig({ root: import.meta.dirname, base: "./", build: { outDir: "../../dist", emptyOutDir: true } });

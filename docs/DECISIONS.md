@@ -25,3 +25,5 @@ Each records the choice, what was rejected, and the cost.
 **ADR-010: Hash routing, vanilla DOM.** Rejected: a framework. The app is small, a static host needs no rewrite rules, and no runtime dependencies keep the supply-chain surface at zero.
 
 **ADR-012: The experience prototype is a separate build.** Rejected: a second page inside the live build, which would publish it on the next merge. `npm run build` never includes it. Cost: a second config. See [PROTOTYPE_EXPERIENCE.md](PROTOTYPE_EXPERIENCE.md).
+
+**ADR-013: The new design is the front page, and the first version stays.** Replaces ADR-012's "not in the live build". One build makes both: the new design at `/`, the first version unchanged at `/first-version/`, with old `#/` links sent on to it. Rejected: deleting the first version, which holds the whole draft, check, approve and publish workflow, and a second repository. The build checks which app is at the front and fails if it's wrong. Cost: two fictional companies, two apps to keep working, and the folder is still called `prototypes`.

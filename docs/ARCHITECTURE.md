@@ -1,6 +1,17 @@
 # Architecture
 
-## Shape
+## What the site serves
+
+`npm run build` makes both apps in one folder, and that folder is what gets deployed.
+
+| Address | App | Code | Browser tests |
+|---|---|---|---|
+| `/` | The new design | `prototypes/experience/` | `e2e-prototype/` |
+| `/first-version/` | The first version, unchanged | `src/ui/`, `index.html` | `e2e/` |
+
+They share only the DOM helper. Links to the first version's pages used to start with `#/` at the front address; those are sent on to `first-version/`. The build's last step, `scripts/check-build.mjs`, fails if the wrong app is at the front, so a deploy stops too.
+
+## Shape of the first version
 ```
 src/core/   pure TypeScript, no DOM, no I/O
   types.ts      Capability, Entry, AtlasState, Check

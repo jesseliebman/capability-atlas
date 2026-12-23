@@ -1,15 +1,15 @@
-# Experience prototype
+# The new design
 
-**Status: a design prototype for review. It is not the live app and is not deployed.** The live build (`npm run build`) does not include it.
+**Status: a release candidate. It is what `npm run build` puts at the front of the site.** The first version is in the same build, unchanged, at `first-version/`. Nothing goes live until this is merged.
 
 ## Run it
 
 ```bash
 npm ci
-npm run prototype
+npm run dev
 ```
 
-Then open the address it prints. `npm run e2e:prototype` runs its browser tests.
+Then open the address it prints. `npm run e2e` runs the browser tests for both apps against the production build.
 
 ## The question it answers
 
@@ -75,13 +75,12 @@ Nothing is saved or sent.
 
 ## Choices and their cost
 
-- **A second app beside the first, sharing only the DOM helper.** The live workflow, checks and tests are untouched. Cost: two designs exist until one is chosen.
-- **A mattress review site instead of the live demo's Tidewater Co-op.** The lane is one the author has worked in. Every name, number and document is invented. Cost: adopting it means moving the live demo, or keeping two companies.
+- **A second app beside the first, sharing only the DOM helper.** The first version's workflow, checks and tests are untouched. Cost: two designs to keep working.
+- **A mattress review site instead of the first version's Tidewater Co-op.** The lane is one the author has worked in. Every name, number and document is invented. Cost: two fictional companies.
 - **One family look.** Archivo, ink, off-white and yellow are shared with the portfolio and the other apps. Red is Atlas's own.
-- **The prototype's browser tests run in CI**, after the live app's.
+- **Browser tests for both apps run in CI**, on the build that gets deployed.
 
-## Decisions needed before any of this goes live
+## Still open
 
-1. Does this replace the live homepage, sit in front of the existing workflow, or stay a prototype?
-2. Does the live demo move to Pillow Fort?
-3. Should contributors reach the existing draft, check and approve workflow from this page?
+1. The first version keeps its own company, Tidewater Co-op.
+2. Nothing in the new design links to the write, check and approve workflow in the first version. The README does.
