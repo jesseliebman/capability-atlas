@@ -28,7 +28,7 @@ const show = (selector: string) => {
 function pick(id: string) {
   state.cap = id;
   state.claim = claimsFor(id)[0]!.id;
-  state.scene = 0; state.held = 500;
+  state.scene = 0; state.held = 500; state.asked = ""; box.value = "";
   flow.go(1);
 }
 const drawPick = (): Kid[] => [
@@ -168,7 +168,7 @@ const drawAsk = (): Kid[] => {
       el("div", {}, el("div", { class: "tries", role: "group", "aria-label": "Questions to try" }, ...TRY.map((t, i) => el("button", { type: "button", id: `t-${i}`, "aria-pressed": String(state.asked === t), onclick: () => askIt(t) }, t))),
         el("form", { onsubmit: (e) => { e.preventDefault(); askIt(box.value.trim()); } }, el("label", { for: "q", class: "sr" }, "Your question"), box, el("button", { type: "submit", id: "ask-btn" }, "Ask"))),
       el("div", {}, reply(), state.asked && asSoftware(ask(state.asked)))),
-    state.asked && el("p", { class: "so" }, el("b", {}, "So what? "), "The team's answers used to depend on who you happened to ask. Now anybody gets the same one, they can see who said it, and nobody has to be in the room to explain it. ", el("a", { href: `${PORTFOLIO}case-studies/capability-atlas/` }, "See how Capability Atlas was built")),
+    state.asked && el("p", { class: "so" }, el("b", {}, "So what? "), "The team's answers used to depend on who you happened to ask. Now anybody gets the same one, they can see who said it, and nobody has to be in the room to explain it."),
     extras,
   ];
 };
@@ -187,6 +187,7 @@ const intro = createIntro({
 const flow = createFlow(document.getElementById("app")!, {
   product: "Capability Atlas",
   note: "Pillow Fort and its numbers are made up.",
+  built: `${PORTFOLIO}case-studies/capability-atlas/`,
   extra: intro.replay,
   allowed: () => (state.cap ? 4 : 0),
   steps: [
@@ -198,7 +199,7 @@ const flow = createFlow(document.getElementById("app")!, {
       next: () => (state.scene < SCENES.length - 1 ? { label: SCENE_NEXT[state.scene]!, go: () => { state.scene++; flow.redraw(); flow.say(`${SCENES[state.scene]!.title}. ${SCENES[state.scene]!.text}`); } } : { label: "Ask your own question" }),
       back: () => { if (state.scene === 0) return false; state.scene--; state.held = 500; return true; },
     },
-    { id: "ask", label: "Ask your own", why: "An honest \"nobody knows\" beats a made-up answer.", draw: drawAsk, next: () => (state.asked ? { label: "Start over", go: () => { startOver(); flow.restart(); } } : "Press a question.") },
+    { id: "ask", label: "Ask your own", why: "An honest \"nobody knows\" beats a made-up answer.", draw: drawAsk, next: () => (state.asked ? { again: () => flow.go(0) } : "Press a question.") },
   ],
 });
 flow.start();

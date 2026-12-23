@@ -102,8 +102,6 @@ test("the question box quotes its source, or says nobody wrote it down", async (
   await page.getByLabel("Your question").fill("Who should we hire next?");
   await page.keyboard.press("Enter");
   await expect(page.locator(".reply")).toContainText("Nobody here has written that down.");
-  await page.getByRole("button", { name: "Start over" }).click();
-  await expect(page.getByText("Pick a question to start.")).toBeVisible();
 });
 
 test("the extras are there for anybody who wants them", async ({ page }) => {
@@ -163,3 +161,20 @@ test("people and software are given the same fact, and the same gap", async ({ p
   expect(r.answer).toBeNull();
   expect(r.notFound).toContain("hire");
 });
+
+for (const width of [320, 375, 1280])
+  test(`the last screen leads to the case study, and going round again clears nothing, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 667 });
+    await toEnd(page);
+    await page.locator("#t-0").click();
+    const read = page.getByRole("link", { name: "Read how I built this" });
+    await expect(read).toHaveAttribute("href", /case-studies\/capability-atlas\/$/);
+    await expect(read).toBeInViewport({ ratio: 1 });
+    await expect(next(page)).toBeHidden();
+    const again = page.getByRole("button", { name: "Try another scenario" });
+    await expect(again).toBeInViewport({ ratio: 1 });
+    await again.press("Enter");
+    await expect(page.getByRole("heading", { name: /What do you want to know first/ })).toBeFocused();
+    await expect(page.locator("#q-test")).toHaveAttribute("aria-pressed", "true");
+    await expect(read).toBeHidden();
+  });

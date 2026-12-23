@@ -43,6 +43,10 @@ The first version was one long page with controls at the top. Its buttons worked
 
 All four read one file, `prototypes/experience/corpus.ts`. A browser test checks that the documents named on the answer are exactly the ones quoted on the next screen, and that the record matches the words on the page.
 
+## How it ends
+
+The last screen's main button is "Read how I built this", which opens the case study. "Try another scenario" sits beside it and goes back to the first real choice without clearing anything. It used to be one yellow "Start over", which wiped the work and led nowhere.
+
 ## Taken out because it got in the way
 
 "Read the coin-flip story as text", which had its own search box. It put two search boxes on one screen, and the story's words are already on every step of it.
@@ -74,7 +78,7 @@ Nothing is saved or sent.
 - **A second app beside the first, sharing only the DOM helper.** The live workflow, checks and tests are untouched. Cost: two designs exist until one is chosen.
 - **A mattress review site instead of the live demo's Tidewater Co-op.** The lane is one the author has worked in. Every name, number and document is invented. Cost: adopting it means moving the live demo, or keeping two companies.
 - **One family look.** Archivo, ink, off-white and yellow are shared with the portfolio and the other apps. Red is Atlas's own.
-- **Prototype browser tests are not in CI.** Its unit tests are.
+- **The prototype's browser tests run in CI**, after the live app's.
 
 ## Decisions needed before any of this goes live
 
