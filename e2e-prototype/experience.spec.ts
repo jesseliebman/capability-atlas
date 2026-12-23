@@ -171,6 +171,12 @@ for (const width of [320, 375, 1280])
     await expect(read).toHaveAttribute("href", /case-studies\/capability-atlas\/$/);
     await expect(read).toBeInViewport({ ratio: 1 });
     await expect(next(page)).toBeHidden();
+    const opened = page.waitForEvent("popup");
+    await page.getByRole("link", { name: /written, checked and approved/ }).press("Enter");
+    const workflow = await opened;
+    await expect(workflow).toHaveURL(/first-version\/#\/work$/);
+    await expect(workflow.getByRole("heading", { level: 1, name: "Workbench" })).toBeVisible();
+    await workflow.close();
     const again = page.getByRole("button", { name: "Try another scenario" });
     await expect(again).toBeInViewport({ ratio: 1 });
     await again.press("Enter");

@@ -45,7 +45,7 @@ All four read one file, `prototypes/experience/corpus.ts`. A browser test checks
 
 ## How it ends
 
-The last screen's main button is "Read how I built this", which opens the case study. "Try another scenario" sits beside it and goes back to the first real choice without clearing anything. It used to be one yellow "Start over", which wiped the work and led nowhere.
+The last screen's main button is "Read how I built this", which opens the case study. "Try another scenario" sits beside it and goes back to the first real choice without clearing anything. Under the answer, one quiet link opens the first version's write, check, approve and publish workflow in a new tab. It used to be one yellow "Start over", which wiped the work and led nowhere.
 
 ## Taken out because it got in the way
 
@@ -83,4 +83,3 @@ Nothing is saved or sent.
 ## Still open
 
 1. The first version keeps its own company, Tidewater Co-op.
-2. Nothing in the new design links to the write, check and approve workflow in the first version. The README does.

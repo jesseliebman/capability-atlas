@@ -169,6 +169,7 @@ const drawAsk = (): Kid[] => {
         el("form", { onsubmit: (e) => { e.preventDefault(); askIt(box.value.trim()); } }, el("label", { for: "q", class: "sr" }, "Your question"), box, el("button", { type: "submit", id: "ask-btn" }, "Ask"))),
       el("div", {}, reply(), state.asked && asSoftware(ask(state.asked)))),
     state.asked && el("p", { class: "so" }, el("b", {}, "So what? "), "The team's answers used to depend on who you happened to ask. Now anybody gets the same one, they can see who said it, and nobody has to be in the room to explain it."),
+    el("p", { class: "behind" }, "Who decides what goes on the page? ", el("a", { href: "first-version/#/work", target: "_blank", rel: "noopener", id: "workflow" }, "See how a page gets written, checked and approved", el("span", { class: "sr" }, " (opens in a new tab)")), ", in the first version."),
     extras,
   ];
 };
