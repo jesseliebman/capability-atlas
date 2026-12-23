@@ -24,10 +24,11 @@ export function howItWorks(): { label: string; text: string }[] {
   const pct = (x: number) => `${+(x * 100).toFixed(1)}%`, a = NEW / EACH, b = OLD / EACH, each = EACH.toLocaleString("en-US"), tips = (z: number) => Math.round(GAP - z * SPREAD);
   return [
     { label: "What the slider changes", text: `One guess: how many more readers the new page got who were going to a store anyway. It never changes the ${NEW}, the ${OLD} or the ${each}.` },
-    { label: "The gap", text: `${NEW} of ${each} is ${pct(a)}. ${OLD} of ${each} is ${pct(b)}. That's ${GAP} more store visits.` },
+    { label: "What was counted", text: `${NEW} of ${each} is ${pct(a)}. ${OLD} of ${each} is ${pct(b)}. That's ${GAP} more store visits.` },
     { label: "What luck could explain", text: `1.96 × √((${pct(a)} × ${pct(1 - a)} + ${pct(b)} × ${pct(1 - b)}) ÷ ${each}) × ${each} = ${LUCK.toFixed(1)}. If the two pages were really the same, luck would make a gap bigger than that about 1 time in 20.` },
     { label: "Where it tips", text: `${GAP} − ${LUCK.toFixed(1)} = ${(GAP - LUCK).toFixed(1)}. The slider moves in tens, so 30 leaves more than luck could explain and 40 doesn't.` },
     { label: "What that rests on", text: `1 in 20 is a habit, not a law. At a stricter 1 in 100 it would tip at about ${tips(2.576)}, and at a looser 1 in 10 at about ${tips(1.645)}. It also takes the guess as exact, and counts each reader once.` },
+    { label: "What kind of check this is", text: `A what-if, not a new test. The ${LUCK.toFixed(1)} is worked out once from the counts and stays put while the slider moves. So it shows how sturdy the finding is if the groups weren't alike. It doesn't measure whether they were, or correct for it.` },
   ];
 }
 

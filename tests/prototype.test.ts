@@ -59,7 +59,7 @@ describe("experience prototype: the what-if", () => {
   });
   it("shows a sum that uses the same numbers", () => {
     const sum = howItWorks().map((h) => h.text).join(" ");
-    for (const s of ["1.96 × √((12% × 88% + 10% × 90%) ÷ 5,000) × 5,000 = 61.3", "100 − 61.3 = 38.7", "tip at about 19", "1 in 10 at about 49"]) expect(sum).toContain(s);
+    for (const s of ["1.96 × √((12% × 88% + 10% × 90%) ÷ 5,000) × 5,000 = 61.3", "100 − 61.3 = 38.7", "tip at about 19", "1 in 10 at about 49", "A what-if, not a new test. The 61.3 is worked out once from the counts and stays put"]) expect(sum).toContain(s);
   });
   it("talks about store visits and luck, never sales or what the page did", () => {
     const said = Array.from({ length: 11 }, (_, i) => readIf(i * 10)).map((r) => `${r.headline} ${r.text}`).join(" ") + WHAT_IF.question + WHAT_IF.why;
