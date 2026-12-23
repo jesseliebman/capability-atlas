@@ -30,7 +30,7 @@ npm run dev        # the new design (npm run dev:first-version for the first one
 npm test           # core logic and UI journey tests, including an axe accessibility audit
 npm run typecheck
 npm run build      # both apps in dist/, checked
-npm run e2e        # 52 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
+npm run e2e        # 53 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
 ```
 
 ## How it is built

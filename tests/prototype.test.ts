@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CAPABILITIES, CLAIMS, COUNTED, DEFINITIONS, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF } from "../prototypes/experience/corpus";
-import { ask, readIf } from "../prototypes/experience/logic";
+import { ask, howItWorks, LUCK, readIf } from "../prototypes/experience/logic";
 import { topicMarkdown, topicRecord } from "../prototypes/experience/topic";
 
 const got = (q: string) => { const a = ask(q); return a.ok ? `${a.cap.id}:${a.lead.id}` : "none"; };
@@ -48,8 +48,23 @@ describe("experience prototype: the what-if", () => {
     const said = COUNTED.cites.map((id) => lineById.get(id)!.text).join(" ");
     for (const n of [COUNTED.newPage, COUNTED.oldPage, COUNTED.readersEach]) expect(said).toContain(n.toLocaleString("en-US"));
   });
-  // By hand: 1.96 * sqrt((.12*.88 + .10*.90) / 5000) * 5000 = 61.3 either side of the gap.
-  it.each([[0, 100, 39, 161, true], [30, 70, 9, 131, true], [40, 60, -1, 121, false], [100, 0, -61, 61, false]])("with %i readier readers", (x, left, low, high, holds) => expect(readIf(x)).toMatchObject({ left, low, high, holds }));
+  it.each([[0, 100, 39, 161, true], [30, 70, 9, 131, true], [40, 60, -1, 121, false], [100, 0, -61, 61, false]])("with %i more going anyway", (x, left, low, high, holds) => expect(readIf(x)).toMatchObject({ left, low, high, holds }));
+  it("tips between 38 and 39, and a second standard sum agrees", () => {
+    expect([38, 39].map((x) => readIf(x).holds)).toEqual([true, false]);
+    // The pooled version: assume the pages are the same, and share one rate between them.
+    const n = COUNTED.readersEach, p = (COUNTED.newPage + COUNTED.oldPage) / (2 * n), pooled = 1.96 * Math.sqrt((2 * p * (1 - p)) / n) * n;
+    expect(pooled).toBeCloseTo(61.33, 2);
+    expect(LUCK).toBeCloseTo(61.3, 1);
+    for (let x = 0; x <= WHAT_IF.max; x += WHAT_IF.step) expect(readIf(x).holds, String(x)).toBe(100 - x > pooled);
+  });
+  it("shows a sum that uses the same numbers", () => {
+    const sum = howItWorks().map((h) => h.text).join(" ");
+    for (const s of ["1.96 × √((12% × 88% + 10% × 90%) ÷ 5,000) × 5,000 = 61.3", "100 − 61.3 = 38.7", "tip at about 19", "1 in 10 at about 49"]) expect(sum).toContain(s);
+  });
+  it("talks about store visits and luck, never sales or what the page did", () => {
+    const said = Array.from({ length: 11 }, (_, i) => readIf(i * 10)).map((r) => `${r.headline} ${r.text}`).join(" ") + WHAT_IF.question + WHAT_IF.why;
+    expect(said).not.toMatch(/\b(buy|bought|sales?|sold|earn|worked|caused?|credit|because of)\b/i);
+  });
   it("only ever weakens as more is supposed, and never touches the counts", () => {
     const before = JSON.stringify(COUNTED), held = Array.from({ length: 11 }, (_, i) => readIf(i * WHAT_IF.step).holds);
     expect(held).toEqual([...held].sort((a, b) => Number(b) - Number(a)));

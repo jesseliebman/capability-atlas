@@ -2,7 +2,7 @@ import "./style.css";
 import { el } from "../../src/ui/dom";
 import { CAPABILITIES, claimsFor, COUNTED, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF, type Claim, type Field } from "./corpus";
 import { createFlow, PORTFOLIO, title, type Kid } from "./flow";
-import { ask, readIf } from "./logic";
+import { ask, howItWorks, readIf } from "./logic";
 import { topicMarkdown, topicRecord } from "./topic";
 
 const state = { cap: "", claim: "", asked: "", supposed: 0 };
@@ -45,7 +45,7 @@ function drawWhatIf(): HTMLElement {
   const cut = el("div", { class: "cut" }), out = el("output", { for: "whatif" }), result = el("div", { class: "result", role: "status" });
   const input = el("input", { id: "whatif", type: "range", min: 0, max: WHAT_IF.max, step: WHAT_IF.step, value: String(state.supposed), oninput: () => { state.supposed = Number(input.value); update(); } });
   function update() {
-    const r = readIf(state.supposed), said = `${r.supposed} of the ${COUNTED.newPage}`;
+    const r = readIf(state.supposed), said = `${r.supposed} more`;
     cut.style.width = `${(r.supposed / COUNTED.newPage) * 100}%`;
     out.textContent = said;
     input.setAttribute("aria-valuetext", said);
@@ -55,7 +55,7 @@ function drawWhatIf(): HTMLElement {
   update();
   return el("section", { class: "whatif", "aria-labelledby": "whatif-h" },
     el("h2", { id: "whatif-h" }, WHAT_IF.title),
-    el("div", { class: "counted" }, el("p", { class: "tag" }, "What was counted"), bar("New page", COUNTED.newPage, cut), bar("Old page", COUNTED.oldPage), el("p", { class: "from" }, `${COUNTED.readersEach.toLocaleString("en-US")} readers saw each one. From: ${names(COUNTED.cites)}.`)),
+    el("div", { class: "counted" }, el("p", { class: "tag" }, "What was counted"), bar("New page", COUNTED.newPage, cut), bar("Old page", COUNTED.oldPage), el("p", { class: "from" }, `${COUNTED.readersEach.toLocaleString("en-US")} readers saw each one. These are visits, not sales. From: ${names(COUNTED.cites)}.`)),
     el("div", { class: "supposed" }, el("p", { class: "tag" }, "Your what-if"), out, el("label", { for: "whatif" }, WHAT_IF.question), input),
     result,
     el("p", { class: "from" }, WHAT_IF.why, ` From: ${names(WHAT_IF.cites)}.`));
@@ -67,6 +67,7 @@ function drawKnowledge(): HTMLElement {
   const id = cap().id, json = JSON.stringify(topicRecord(id), null, 1), name = `pillow-fort-${id}`;
   return el("details", { class: "knowledge", open: !!document.querySelector<HTMLDetailsElement>(".knowledge")?.open }, el("summary", { id: "knowledge" }, "View the knowledge behind this page"),
     el("p", {}, "Everything on file about this question, the way a search engine or an AI gets it."),
+    id === COUNTED.cap && el("div", { class: "sum" }, el("h2", {}, "How the slider works it out"), el("dl", {}, ...howItWorks().flatMap((h) => [el("dt", {}, h.label), el("dd", {}, h.text)]), el("dt", {}, "What it can't tell you"), el("dd", {}, WHAT_IF.caveats.join(" ")))),
     el("div", { class: "saves" }, el("button", { type: "button", id: "save-json", onclick: () => download(`${name}.json`, "application/json", json) }, "Download JSON"), el("button", { type: "button", id: "save-md", onclick: () => download(`${name}.md`, "text/markdown", topicMarkdown(id)) }, "Download Markdown")),
     el("pre", { id: "topic", tabindex: "0", "aria-label": "Everything about this question, as JSON" }, json));
 }

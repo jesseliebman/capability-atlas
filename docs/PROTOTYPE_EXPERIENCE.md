@@ -43,10 +43,14 @@ All of it reads one file, `prototypes/experience/corpus.ts`. A browser test chec
 
 It's on "Did the new page work?", right after the answer. **It teaches one thing: a result is only as strong as the unfairness it can survive.**
 
-The new page sent 600 readers to a store and the old one sent 500. Those counts never move. The slider asks what if some of the 600 were already readier to buy, and the conclusion under it changes. Up to about 38 of them, the page still gets credit. Past that, nobody can say.
+The new page sent 600 readers to a store and the old one sent 500. Those counts never move. The slider asks what if the new page got more of the readers who were going to a store anyway, and takes that many off the gap.
+
+**Why it tips between 30 and 40.** Luck alone could explain a gap of about 61 store visits. Take away 30 and 70 are left, which is more than 61. Take away 40 and 60 are left, which isn't. The exact point is 38.7. It is worked out from the counts, not picked: 1.96 standard errors for the difference between two shares. A second standard sum gives the same answer, and in 2 million simulated tests of two equal pages, luck beat 61.3 in 4.9% of them. The 1-in-20 cutoff is a convention. A stricter one tips at about 19 and a looser one at about 49.
+
+**What it doesn't say.** Store visits aren't sales. The text says whether the gap is bigger than luck, not that the page caused it.
 
 - "What was counted" and "Your what-if" are labeled apart, and a browser test checks that the counts and bars stay the same at every stop.
-- The sum behind it is a rough check: it takes readers off the gap and keeps the same 95% range. The saved file says so.
+- The sum is in the knowledge view and the saved files, not on the main page.
 - The other three questions have no slider. They have no counts to reason about, and a slider there would only be decoration.
 
 ## How it ends

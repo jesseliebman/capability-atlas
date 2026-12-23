@@ -112,18 +112,18 @@ test("the slider changes what the counts mean, never the counts", async ({ page 
   await question(page);
   const counted = page.locator(".counted"), result = page.locator(".result"), bars = () => page.locator(".count-bar").evaluateAll((b) => b.map((x) => x.getBoundingClientRect().width));
   const words = await counted.innerText(), widths = await bars(), heard = new Set<string>();
-  await expect(result).toContainText("Yes. The new page sent about 100 extra.");
+  await expect(result).toContainText("The gap is bigger than luck.");
   await page.locator("#knowledge").click();
   const { interactive } = await topic(page);
   for (const r of interactive.readings) {
-    await page.getByRole("slider").fill(String(r.ifReadierToBuy));
+    await page.getByRole("slider").fill(String(r.moreWereGoingAnyway));
     expect(await counted.innerText()).toBe(words);
     expect(await bars()).toEqual(widths);
     // What software is told is what the person reads, at every stop.
     expect((await result.innerText()).replace(/\s+/g, " ")).toBe(r.conclusion);
     heard.add(await result.locator(".big").innerText());
   }
-  expect([...heard]).toEqual(["Yes. The new page sent about 100 extra.", "It still worked.", "Now nobody can say.", "The new page gets no credit."]);
+  expect([...heard]).toEqual(["The gap is bigger than luck.", "Still bigger than luck.", "Now it could just be luck.", "Who saw it explains the whole gap."]);
 });
 
 for (const [width, height] of [[345, 647], [1280, 720]] as const)
@@ -131,18 +131,31 @@ for (const [width, height] of [[345, 647], [1280, 720]] as const)
     await page.setViewportSize({ width, height });
     await question(page);
     await expect(page.getByRole("heading", { name: "Would that answer hold up?" })).toBeInViewport({ ratio: 1 });
-    const slider = page.getByRole("slider", { name: /already readier to buy/ });
+    const slider = page.getByRole("slider", { name: /going to a store anyway/ });
     for (let i = 0; i < 30 && !(await slider.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
     await expect(slider).toBeFocused();
-    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
-    await expect(slider).toHaveAttribute("aria-valuetext", "40 of the 600");
-    await expect(page.locator(".result .big")).toHaveText("Now nobody can say.");
+    for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight");
+    // The threshold: 30 leaves 70, more than the 61 luck could explain. One more press leaves 60, which isn't.
+    await expect(page.locator(".result")).toContainText("70 are left. Luck alone could explain about 61, and 70 is more than that.");
+    await page.keyboard.press("ArrowRight");
+    await expect(slider).toHaveAttribute("aria-valuetext", "40 more");
+    await expect(page.locator(".result")).toContainText("60 are left. Luck alone could explain about 61, so 60 isn't enough to go on.");
     await expect(slider).toBeInViewport({ ratio: 1 });
     // The bar at the bottom covers what's under it, so being in the window isn't enough.
     const under = await page.evaluate(() => document.querySelector(".result .big")!.getBoundingClientRect().bottom <= document.querySelector(".bar")!.getBoundingClientRect().top);
     expect(under).toBe(true);
     await expect(next(page)).toBeInViewport({ ratio: 1 });
   });
+
+test("the sum behind the slider is in the knowledge view, not on the page", async ({ page }) => {
+  await question(page);
+  await expect(page.getByText("These are visits, not sales.", { exact: false })).toBeVisible();
+  const sum = page.locator(".sum");
+  await expect(sum).toBeHidden();
+  await page.locator("#knowledge").click();
+  for (const s of (await topic(page)).interactive.howItWorks) await expect(sum).toContainText(s.text);
+  await expect(sum).toContainText("100 − 61.3 = 38.7");
+});
 
 test("only the question with counts behind it has a slider, and it starts over with the question", async ({ page }) => {
   await question(page);

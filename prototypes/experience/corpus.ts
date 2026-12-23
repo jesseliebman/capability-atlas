@@ -35,7 +35,7 @@ export const SOURCES: Source[] = [
     { id: "K4.2", text: "Kept sale: past the store's return window. A sale still inside the window is left out, not counted as lost." },
     { id: "K4.3", text: "Each number has one owner. Changes are reviewed on the first Monday of the month." },
     { id: "K4.4", text: "Extra readers: how many the new page sent to a store, minus how many the old page sent over the same days." },
-    { id: "K4.5", text: "Range: where the real number most likely sits once you allow for luck. If zero is inside it, nobody can say the page worked." },
+    { id: "K4.5", text: "Range: where the real number most likely sits once you allow for luck. If zero is inside it, the gap could just be luck." },
   ] },
   { id: "K5", title: "New comparison chart, project review", kind: "Project review", date: "2026-06-18", lines: [
     { id: "K5.1", text: "The page with the new chart sent 600 readers to a store. The old page, running at the same time, sent 500." },
@@ -108,9 +108,14 @@ export const COUNTED = { cap: "test", readersEach: 5000, newPage: 600, oldPage: 
 /** The one thing a visitor can suppose about those counts, and who gives a reason to wonder. */
 export const WHAT_IF = {
   title: "Would that answer hold up?",
-  question: `What if some of those ${COUNTED.newPage} were already readier to buy?`,
+  question: "What if the new page got more of the readers who were going to a store anyway?",
   why: "It doesn't take many to change the answer. That's why the team flips a coin for every reader, so neither page gets more than its share.",
-  caveat: "The what-if is a rough check. It takes readers away from the new page's count and keeps the same range for luck. It doesn't change what was counted, and nobody has said the groups were really uneven.",
+  /** What the numbers can't tell anybody. */
+  caveats: [
+    "These are visits to a store. They don't say anybody bought anything, or what the page earned.",
+    "A gap that's bigger than luck only points to the page if a coin decided who saw which one.",
+    "The counts are made up, and so is the what-if. Nothing on file says the two groups were uneven.",
+  ],
   max: 100, step: 10, cites: ["K7.1", "K1.3"],
 } as const;
 
