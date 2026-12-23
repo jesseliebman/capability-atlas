@@ -63,4 +63,4 @@ Date: 2026-12-21 · Build: v0.1.0
 
 ## Experience prototype
 
-Run on the prototype branch: type check clean; 119 unit tests pass (including the prototype's); 19 prototype browser tests pass, covering every step, the opening walkthrough, keyboard use, reflow and axe; the live app's own code is unchanged; the live build contains none of the prototype. Chromium only. Not checked with a screen reader or with real readers.
+Run on the prototype branch: type check clean; 119 unit tests pass (including the prototype's); 26 prototype browser tests pass, all without the tour except the tour's own, covering every step, the optional tour, the documents behind each answer, the record matching the page, keyboard use, reflow at 320 and 375px, and axe; the live app's own code is unchanged; the live build contains none of the prototype. Chromium only. Not checked with a screen reader or with real readers.

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CAPABILITIES, CLAIMS, FIELD_LABEL, GAPS, lineById, SCENES, SOURCES } from "../prototypes/experience/corpus";
-import { ask, planTest, readTest, searchScenes } from "../prototypes/experience/logic";
+import { ask, planTest, readTest } from "../prototypes/experience/logic";
 
 const got = (q: string) => { const a = ask(q); return a.ok ? `${a.cap.id}:${a.lead.id}` : "none"; };
 
@@ -50,7 +50,7 @@ describe("experience prototype: arithmetic", () => {
     for (const reach of [500, 2000, 20000]) for (const base of [0.01, 0.1, 0.2]) for (const lift of [0.05, 0.2, 0.5]) expect(planTest(reach, base, lift)!.clicks).toBeGreaterThanOrEqual(500);
   });
   it("says no when the wait is too long, and rejects impossible inputs", () => { expect(planTest(500, 0.01, 0.05)!.verdict).toBe("no"); expect(planTest(0, 0.1, 0.1)).toBeNull(); expect(planTest(100, 0.9, 0.5)).toBeNull(); });
-  it("keeps the picture and the transcript in agreement", () => { expect(SCENES[4].text).toContain("600"); expect(SCENES[4].text).toContain("500"); expect(searchScenes("coin puts")).toEqual([1]); expect(searchScenes("zebra")).toEqual([]); });
+  it("keeps the picture and the words in agreement", () => { expect(SCENES[4].text).toContain("600"); expect(SCENES[4].text).toContain("500"); });
 });
 
 it("experience prototype makes no network call and never injects markup", () => {

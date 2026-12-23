@@ -97,7 +97,7 @@ export const GAPS: Record<string, string> = {
   number: "Nobody has written down who decides when two owners disagree.",
 };
 
-/** The walkthrough. The scene draws the picture; the line is its transcript. */
+/** The walkthrough. The scene draws the picture; the line says the same thing in words. */
 export const SCENES = [
   { title: "Readers show up", text: "Ten thousand people come looking for a mattress. So far, everyone is treated the same." },
   { title: "Flip a coin for each one", text: "The coin puts five thousand in each lane. Same start line, same kind of people." },

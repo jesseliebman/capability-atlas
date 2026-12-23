@@ -1,9 +1,9 @@
 import "./style.css";
 import { el } from "../../src/ui/dom";
 import { CAPABILITIES, claim, claimsFor, FIELD_LABEL, GAPS, lineById, SCENES, SOURCES, type Claim, type Field } from "./corpus";
-import { createFlow, title, type Kid } from "./flow";
+import { createFlow, PORTFOLIO, title, type Kid } from "./flow";
 import { createIntro } from "./intro";
-import { ask, MIN_CLICKS, NEW_CLICKS, planTest, readTest, searchScenes } from "./logic";
+import { ask, MIN_CLICKS, NEW_CLICKS, planTest, readTest } from "./logic";
 
 const state = { cap: "", claim: "", scene: 0, held: 500, asked: "" };
 const n = (x: number) => Math.round(x).toLocaleString("en-US");
@@ -18,7 +18,11 @@ const svg = (tag: string, attrs: Record<string, string | number>, ...kids: SVGEl
 };
 
 /** Whatever a press changes has to be on the screen. */
-const show = (selector: string) => document.querySelector(selector)?.scrollIntoView({ block: "nearest", behavior: "instant" });
+const show = (selector: string) => {
+  const e = document.querySelector(selector);
+  // Something too tall to fit starts at the top, so its beginning is never the part that's cut off.
+  e?.scrollIntoView({ block: e.getBoundingClientRect().height > innerHeight - 134 ? "start" : "nearest", behavior: "instant" });
+};
 
 /* ---------- 1. pick a question ---------- */
 function pick(id: string) {
@@ -30,16 +34,22 @@ function pick(id: string) {
 const drawPick = (): Kid[] => [
   ...title("You're about to rebuild a page. What do you want to know first?", "You work at Pillow Fort, a made-up site that reviews mattresses. When a reader buys one, the store pays you. Ask the team that tests pages."),
   el("div", { class: "lanes", role: "group", "aria-label": "Pick a question" }, ...CAPABILITIES.map((c) => el("button", { type: "button", class: "lane", id: `q-${c.id}`, "aria-pressed": String(state.cap === c.id), onclick: () => pick(c.id) }, el("span", {}, c.question), el("span", { class: "arrow", "aria-hidden": "true" }, "→")))),
+  el("div", { class: "scatter" }, el("p", {}, `Right now the answers are scattered over ${SOURCES.length} documents:`),
+    el("ul", {}, ...SOURCES.map((s) => el("li", {}, el("small", {}, s.kind), s.title)))),
 ];
 
 /* ---------- 2. the answer ---------- */
+/** The documents a set of claims was put together from. */
+const sourcesOf = (cs: Claim[]) => SOURCES.filter((s) => cs.some((c) => c.cites.some((id) => lineById.get(id)!.source.id === s.id)));
 const drawAnswer = (): Kid[] => {
   const fact = (f: Field) => el("div", { class: "fact" }, el("h2", {}, FIELD_LABEL[f]), el("p", {}, claim(cap().id, f).text));
+  const used = sourcesOf(claimsFor(cap().id));
   return [
     el("p", { class: "asked" }, "You asked: ", el("b", {}, cap().question)),
     el("p", { class: "lead-in" }, "Here's what the team would find out for you:"),
     ...title(claim(cap().id, "answer").text),
     el("div", { class: "facts" }, fact("time"), fact("need"), fact("notFor")),
+    el("div", { class: "joined" }, el("p", {}, el("b", {}, `One answer, put together from ${used.length} of the ${SOURCES.length} documents:`)), el("ul", {}, ...used.map((s) => el("li", {}, s.title)))),
   ];
 };
 
@@ -51,7 +61,7 @@ const quoteLines = (c: Claim) => el("ul", { class: "lines" }, ...c.cites.map((id
 
 const drawSources = (): Kid[] => {
   const cs = claimsFor(cap().id), lit = new Set((cs.find((c) => c.id === state.claim)?.cites ?? []).map((id) => lineById.get(id)!.source.id));
-  const used = new Set(cs.flatMap((c) => c.cites.map((id) => lineById.get(id)!.source.id))).size;
+  const used = sourcesOf(cs).length;
   return [
     ...title("Who says so?", `The answer to "${cap().question}" was spread over ${used} documents. Press any sentence to see who said it.`),
     el("div", { class: "says" },
@@ -114,6 +124,13 @@ const drawTest = (): Kid[] => {
 const TRY = ["How small is too small for a test?", "Which revenue number is right?", "What do you need to pick what to fix?", "Who should we hire next?"];
 const box = el("input", { id: "q", type: "text", autocomplete: "off", placeholder: "Or type your own question" });
 const askIt = (q: string) => { state.asked = q; box.value = q; flow.redraw(); show(".reply"); const a = q ? ask(q) : null; if (a) flow.say(a.ok ? a.lead.text : "Nobody here has written that down."); };
+/** The same fact, from the same file, in the form a search engine or an AI would be given. */
+function asSoftware(a: ReturnType<typeof ask>): HTMLElement {
+  const record = a.ok
+    ? { question: state.asked, answer: a.lead.text, sources: a.lead.cites.map((id) => { const l = lineById.get(id)!; return { title: l.source.title, date: l.source.date, quote: l.text }; }) }
+    : { question: state.asked, answer: null, notFound: a.missing };
+  return el("section", { class: "software" }, el("h2", {}, a.ok ? "The same fact, as a search engine or an AI gets it" : "A search engine or an AI gets told the same thing"), el("pre", { id: "record", tabindex: "0", "aria-label": "This answer as JSON" }, JSON.stringify(record, null, 1)));
+}
 function reply(): HTMLElement {
   if (!state.asked) return el("div", { class: "reply empty" }, el("p", {}, "The answer shows up here, with the name of the document it came from."));
   const a = ask(state.asked);
@@ -137,15 +154,11 @@ function drawPlan() {
     el("p", {}, p.verdict === "no" ? "You'd wait too long for an answer. Try a bigger change or a busier page." : `That's at least ${n(p.perLane)} readers in each half, which gives you an 80% chance of catching an improvement this size. It also waits for ${MIN_CLICKS} clicks.`));
 }
 drawPlan();
-const find = el("input", { id: "find", type: "search", autocomplete: "off", oninput: () => { const hits = searchScenes(find.value); script.querySelectorAll("li").forEach((li, i) => li.classList.toggle("hit", hits.includes(i))); found.textContent = !find.value.trim() ? "" : hits.length ? `${hits.length} of ${SCENES.length} steps mention it` : "No step mentions that"; } });
-const found = el("p", { role: "status" });
-const script = el("ol", { class: "script" }, ...SCENES.map((s) => el("li", {}, el("b", {}, `${s.title}. `), s.text)));
 /** Kept out of the way of the main path, and built once so they stay as you left them. */
 const machine = el("pre", { tabindex: "0", "aria-label": "The facts as JSON" });
 const extras = el("div", { class: "extras" }, el("h2", {}, "For anybody who wants to dig"),
   el("details", {}, el("summary", {}, "Could your own page be tested?"), el("div", { class: "plan" }, el("div", {}, reach.row, base.row, lift.row), planOut)),
-  el("details", {}, el("summary", {}, "Read the coin-flip story as text"), el("label", { for: "find" }, "Search it"), find, found, script),
-  el("details", {}, el("summary", {}, "See the facts the way a machine reads them"), machine));
+  el("details", {}, el("summary", {}, "Everything on file about this, as software reads it"), machine));
 
 const drawAsk = (): Kid[] => {
   machine.textContent = JSON.stringify({ capability: cap().name, answers: cap().question, missing: GAPS[cap().id], claims: claimsFor(cap().id).map((c) => ({ id: c.id, field: c.field, text: c.text, cites: c.cites })) }, null, 1);
@@ -154,8 +167,8 @@ const drawAsk = (): Kid[] => {
     el("div", { class: "asking" },
       el("div", {}, el("div", { class: "tries", role: "group", "aria-label": "Questions to try" }, ...TRY.map((t, i) => el("button", { type: "button", id: `t-${i}`, "aria-pressed": String(state.asked === t), onclick: () => askIt(t) }, t))),
         el("form", { onsubmit: (e) => { e.preventDefault(); askIt(box.value.trim()); } }, el("label", { for: "q", class: "sr" }, "Your question"), box, el("button", { type: "submit", id: "ask-btn" }, "Ask"))),
-      reply()),
-    state.asked && el("p", { class: "so" }, el("b", {}, "So what? "), "The team's answers used to depend on who you happened to ask. Now anybody gets the same one, they can see who said it, and nobody has to be in the room to explain it."),
+      el("div", {}, reply(), state.asked && asSoftware(ask(state.asked)))),
+    state.asked && el("p", { class: "so" }, el("b", {}, "So what? "), "The team's answers used to depend on who you happened to ask. Now anybody gets the same one, they can see who said it, and nobody has to be in the room to explain it. ", el("a", { href: `${PORTFOLIO}case-studies/capability-atlas/` }, "See how Capability Atlas was built")),
     extras,
   ];
 };
@@ -165,7 +178,7 @@ const intro = createIntro({
   stops: [
     { at: ".s-question h1", title: "The problem", text: "The team knows the answer, but it's scattered across slides, chats and goodbye interviews. Two of them disagree.", before: () => { startOver(); flow.peek(0); } },
     { at: ".lanes", title: "What you can change", text: "The question. Press any of these, and at the end you can type your own.", before: () => { startOver(); flow.peek(0); } },
-    { at: ".claims .open", title: "What changes when you do", text: "The answer, and who said it. Press a sentence and the quotes behind it open right here.", before: () => { state.cap = CAPABILITIES[0]!.id; state.claim = claimsFor(state.cap)[0]!.id; flow.peek(2); } },
+    { at: ".claims .open .lines li", title: "What changes when you do", text: "The answer, and who said it. Press a sentence and the quote behind it opens right here.", before: () => { state.cap = CAPABILITIES[0]!.id; state.claim = claimsFor(state.cap)[0]!.id; flow.peek(2); } },
   ],
   save: () => { const was = { ...state }, typed = box.value, step = flow.save(); return () => { Object.assign(state, was); box.value = typed; step(); }; },
 });

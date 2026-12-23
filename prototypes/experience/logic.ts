@@ -1,4 +1,4 @@
-import { CAPABILITIES, CLAIMS, SCENES, type Claim } from "./corpus";
+import { CAPABILITIES, CLAIMS, type Claim } from "./corpus";
 
 /* ---------- page-test arithmetic: difference between two proportions ---------- */
 export const PER_LANE = 5000;
@@ -64,9 +64,3 @@ export function ask(question: string): Answer {
     .sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id));
   return { ok: true, cap, lead: ranked[0]!.c, more: ranked.slice(1, 3).map((r) => r.c) };
 }
-
-/** Transcript lines that contain every word typed. */
-export const searchScenes = (q: string) => {
-  const ws = words(q);
-  return ws.length ? SCENES.flatMap((s, i) => (ws.every((w) => `${s.title} ${s.text}`.toLowerCase().includes(w)) ? [i] : [])) : [];
-};
