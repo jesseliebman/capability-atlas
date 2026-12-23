@@ -68,3 +68,6 @@ Run on the release candidate: type check clean; 119 unit tests pass; 55 browser 
 Checked by hand-run script on the same build, with every page answering at its public address: open the app, finish it with and without the tour, read the case study, open the app again from there, and go back to the portfolio, at 320, 375 and 1280px. Putting the first version at the front on purpose made the build check fail.
 
 Chromium only. Not checked with a screen reader, on a real phone, or with somebody seeing it for the first time.
+
+## Shorter path (2026-12-23)
+Type check clean; 128 unit tests pass; 53 browser tests pass against the production build (27 of the new design, 23 of the first version and 3 of what the site serves). The tour and its tests are gone. Not done: a real phone, a real screen reader, Safari itself.

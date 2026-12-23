@@ -1,30 +1,35 @@
-import { CAPABILITIES, CLAIMS, type Claim } from "./corpus";
+import { CAPABILITIES, CLAIMS, COUNTED, type Claim } from "./corpus";
 
-/* ---------- page-test arithmetic: difference between two proportions ---------- */
-export const PER_LANE = 5000;
-export const NEW_CLICKS = 600;
-export interface Reading { extra: number; low: number; high: number; clear: boolean; share: number }
-/** Extra clicks in the new-page lane against the old-page lane, with a 95% range. */
-export function readTest(oldClicks: number, newClicks = NEW_CLICKS, n = PER_LANE): Reading {
-  const p1 = newClicks / n, p2 = oldClicks / n;
-  const half = 1.96 * Math.sqrt((p1 * (1 - p1)) / n + (p2 * (1 - p2)) / n) * n;
-  const extra = newClicks - oldClicks;
-  return { extra, low: Math.round(extra - half), high: Math.round(extra + half), clear: extra - half > 0 || extra + half < 0, share: extra / newClicks };
+/* ---------- the what-if: how uneven could the two groups be before luck explains the rest? ---------- */
+const { readersEach: EACH, newPage: NEW, oldPage: OLD } = COUNTED;
+export const GAP = NEW - OLD;
+/** How far luck moves the gap, as one standard error in store visits: the usual sum for the difference between two shares. */
+const SPREAD = Math.sqrt((NEW / EACH * (1 - NEW / EACH) + OLD / EACH * (1 - OLD / EACH)) / EACH) * EACH;
+/** The biggest gap luck alone would explain, 19 times out of 20. */
+export const LUCK = 1.96 * SPREAD;
+const luck = Math.round(LUCK);
+export interface Reading { supposed: number; left: number; low: number; high: number; holds: boolean; headline: string; text: string }
+/** What the same counts would mean if the new page got this many more of the readers who were going anyway. Says what the gap can support, not that the page caused it. */
+export function readIf(supposed: number): Reading {
+  const left = GAP - supposed, holds = left > LUCK;
+  const base = { supposed, left, low: Math.round(left - LUCK), high: Math.round(left + LUCK), holds };
+  if (supposed === 0) return { ...base, headline: "The gap is bigger than luck.", text: `The new page had ${GAP} more store visits. Luck alone could explain about ${luck}, and ${GAP} is more than that.` };
+  if (left <= 0) return { ...base, headline: "Who saw it explains the whole gap.", text: `Take those ${supposed} away and there's nothing left to put down to the page.` };
+  return holds
+    ? { ...base, headline: "Still bigger than luck.", text: `Take those ${supposed} away and ${left} are left. Luck alone could explain about ${luck}, and ${left} is more than that.` }
+    : { ...base, headline: "Now it could just be luck.", text: `Take those ${supposed} away and ${left} are left. Luck alone could explain about ${luck}, so ${left} isn't enough to go on.` };
 }
-
-/* ---------- can this be tested? standard two-proportion sample size, 80% power, 5% two-sided ---------- */
-/** The team's own floor, from the interview (K1.2): below this, a test only catches very large effects. */
-export const MIN_CLICKS = 500;
-export interface Plan { perLane: number; weeks: number; clicks: number; verdict: "go" | "plan" | "no" }
-export function planTest(reachPerWeek: number, baseRate: number, lift: number): Plan | null {
-  const p2 = baseRate * (1 + lift);
-  if (!(reachPerWeek > 0) || !(baseRate > 0) || !(lift > 0) || p2 >= 1) return null;
-  const bar = (baseRate + p2) / 2;
-  const top = 1.96 * Math.sqrt(2 * bar * (1 - bar)) + 0.8416 * Math.sqrt(baseRate * (1 - baseRate) + p2 * (1 - p2));
-  const perLane = Math.ceil((top * top) / (p2 - baseRate) ** 2);
-  const people = Math.max(perLane * 2, MIN_CLICKS / bar);
-  const weeks = Math.max(2, Math.ceil(people / reachPerWeek)); // never under two weeks: every weekday counts twice
-  return { perLane, weeks, clicks: Math.round(reachPerWeek * weeks * bar), verdict: weeks <= 4 ? "go" : weeks <= 10 ? "plan" : "no" };
+/** The sum behind the slider, for anybody who wants to check it. Every number comes from the counts. */
+export function howItWorks(): { label: string; text: string }[] {
+  const pct = (x: number) => `${+(x * 100).toFixed(1)}%`, a = NEW / EACH, b = OLD / EACH, each = EACH.toLocaleString("en-US"), tips = (z: number) => Math.round(GAP - z * SPREAD);
+  return [
+    { label: "What the slider changes", text: `One guess: how many more readers the new page got who were going to a store anyway. It never changes the ${NEW}, the ${OLD} or the ${each}.` },
+    { label: "What was counted", text: `${NEW} of ${each} is ${pct(a)}. ${OLD} of ${each} is ${pct(b)}. That's ${GAP} more store visits.` },
+    { label: "What luck could explain", text: `1.96 × √((${pct(a)} × ${pct(1 - a)} + ${pct(b)} × ${pct(1 - b)}) ÷ ${each}) × ${each} = ${LUCK.toFixed(1)}. If the two pages were really the same, luck would make a gap bigger than that about 1 time in 20.` },
+    { label: "Where it tips", text: `${GAP} − ${LUCK.toFixed(1)} = ${(GAP - LUCK).toFixed(1)}. The slider moves in tens, so 30 leaves more than luck could explain and 40 doesn't.` },
+    { label: "What that rests on", text: `1 in 20 is a habit, not a law. At a stricter 1 in 100 it would tip at about ${tips(2.576)}, and at a looser 1 in 10 at about ${tips(1.645)}. It also takes the guess as exact, and counts each reader once.` },
+    { label: "What kind of check this is", text: `A what-if, not a new test. The ${LUCK.toFixed(1)} is worked out once from the counts and stays put while the slider moves. So it shows how sturdy the finding is if the groups weren't alike. It doesn't measure whether they were, or correct for it.` },
+  ];
 }
 
 /* ---------- retrieval: finds and quotes claims. It never writes a sentence. ---------- */

@@ -34,11 +34,14 @@ export const SOURCES: Source[] = [
     { id: "K4.1", text: "Revenue per visitor: money from kept sales, divided by everyone who came to the page." },
     { id: "K4.2", text: "Kept sale: past the store's return window. A sale still inside the window is left out, not counted as lost." },
     { id: "K4.3", text: "Each number has one owner. Changes are reviewed on the first Monday of the month." },
+    { id: "K4.4", text: "Extra readers: how many the new page sent to a store, minus how many the old page sent over the same days." },
+    { id: "K4.5", text: "Range: where the real number most likely sits once you allow for luck. If zero is inside it, the gap could just be luck." },
   ] },
   { id: "K5", title: "New comparison chart, project review", kind: "Project review", date: "2026-06-18", lines: [
     { id: "K5.1", text: "The page with the new chart sent 600 readers to a store. The old page, running at the same time, sent 500." },
     { id: "K5.2", text: "Setup took three days, the test ran two weeks, and the readout took one day." },
     { id: "K5.3", text: "We nearly lost the test because someone kept editing the new page while it was running." },
+    { id: "K5.4", text: "Each page was shown to 5,000 readers." },
   ] },
   { id: "K6", title: "Request log, first half of 2026", kind: "Ticket export", date: "2026-07-01", lines: [
     { id: "K6.1", text: "Most common request: which page should we fix next. Usually sent without the traffic attached." },
@@ -97,14 +100,24 @@ export const GAPS: Record<string, string> = {
   number: "Nobody has written down who decides when two owners disagree.",
 };
 
-/** The walkthrough. The scene draws the picture; the line says the same thing in words. */
-export const SCENES = [
-  { title: "Readers show up", text: "Ten thousand people come looking for a mattress. So far, everyone is treated the same." },
-  { title: "Flip a coin for each one", text: "The coin puts five thousand in each lane. Same start line, same kind of people." },
-  { title: "One lane gets the new page", text: "The top lane sees the new page. The bottom lane sees the old one, on the same days." },
-  { title: "Count who goes to a store", text: "Two weeks later, 600 people in the new-page lane went on to a store. In the old-page lane, 500 did." },
-  { title: "Only the gap is yours", text: "A dashboard credits the new page with all 600. The test says 500 were going anyway, so the new page earned about 100." },
-] as const;
+/** The lines that say what a word means, for each topic. Each one reads "Term: meaning". */
+export const DEFINITIONS: Record<string, string[]> = { test: ["K4.4", "K4.5"], kept: ["K4.2"], next: ["K4.1"], number: ["K4.1", "K4.2"] };
+
+/** What was counted in the comparison chart test. Nothing on the page can change these. */
+export const COUNTED = { cap: "test", readersEach: 5000, newPage: 600, oldPage: 500, cites: ["K5.1", "K5.4"] } as const;
+/** The one thing a visitor can suppose about those counts, and who gives a reason to wonder. */
+export const WHAT_IF = {
+  title: "Would that answer hold up?",
+  question: "What if the new page got more of the readers who were going to a store anyway?",
+  why: "It doesn't take many to change the answer. That's why the team flips a coin for every reader, so neither page gets more than its share.",
+  /** What the numbers can't tell anybody. */
+  caveats: [
+    "These are visits to a store. They don't say anybody bought anything, or what the page earned.",
+    "A gap that's bigger than luck only points to the page if a coin decided who saw which one.",
+    "The counts are made up, and so is the what-if. Nothing on file says the two groups were uneven.",
+  ],
+  max: 100, step: 10, cites: ["K7.1", "K1.3"],
+} as const;
 
 export const lineById = new Map(SOURCES.flatMap((s) => s.lines.map((l) => [l.id, { ...l, source: s }] as const)));
 export const claimsFor = (cap: string) => CLAIMS.filter((c) => c.cap === cap);
