@@ -1,4 +1,25 @@
-import { CAPABILITIES, CLAIMS, type Claim } from "./corpus";
+import { CAPABILITIES, CLAIMS, COUNTED, type Claim } from "./corpus";
+
+/* ---------- the what-if: how much unfairness can the result survive? ---------- */
+/** How far luck alone could move the gap: a 95% range for a difference between two shares, from the counts. */
+const LUCK = (() => {
+  const n = COUNTED.readersEach, a = COUNTED.newPage / n, b = COUNTED.oldPage / n;
+  return 1.96 * Math.sqrt((a * (1 - a) + b * (1 - b)) / n) * n;
+})();
+const signed = (x: number) => (x < 0 ? `−${-x}` : String(x));
+export interface Reading { supposed: number; left: number; low: number; high: number; holds: boolean; headline: string; text: string }
+/** What the same counts would mean if this many of the new page's readers were going to a store anyway. */
+export function readIf(supposed: number): Reading {
+  const gap = COUNTED.newPage - COUNTED.oldPage, left = gap - supposed;
+  const low = Math.round(left - LUCK), high = Math.round(left + LUCK), holds = left - LUCK > 0;
+  const range = `Allow for luck, and the real number is probably between ${signed(low)} and ${signed(high)}`;
+  const base = { supposed, left, low, high, holds };
+  if (supposed === 0) return { ...base, headline: `Yes. The new page sent about ${gap} extra.`, text: `${range}. All of that is above zero, so the page worked.` };
+  if (left <= 0) return { ...base, headline: "The new page gets no credit.", text: `Take those ${supposed} away and both pages did the same. The whole gap came from who saw the page.` };
+  return holds
+    ? { ...base, headline: "It still worked.", text: `Take those ${supposed} away and ${left} extra are left. ${range}, which is still above zero.` }
+    : { ...base, headline: "Now nobody can say.", text: `Take those ${supposed} away and ${left} extra are left. ${range}. Zero is in there, so it could just be luck.` };
+}
 
 /* ---------- retrieval: finds and quotes claims. It never writes a sentence. ---------- */
 const STOP = new Set("a an and any are as at be been but by can could did do does for from get give had has have how i if in into is it its just me much my of on or our out should so tell that the their them then there these they this to up us use was we were what when where which who whom whose why will with would you your long take takes need needs new next page pages reader readers visitor visitors people team pillow fort".split(" "));

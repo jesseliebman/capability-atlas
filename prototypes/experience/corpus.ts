@@ -34,11 +34,14 @@ export const SOURCES: Source[] = [
     { id: "K4.1", text: "Revenue per visitor: money from kept sales, divided by everyone who came to the page." },
     { id: "K4.2", text: "Kept sale: past the store's return window. A sale still inside the window is left out, not counted as lost." },
     { id: "K4.3", text: "Each number has one owner. Changes are reviewed on the first Monday of the month." },
+    { id: "K4.4", text: "Extra readers: how many the new page sent to a store, minus how many the old page sent over the same days." },
+    { id: "K4.5", text: "Range: where the real number most likely sits once you allow for luck. If zero is inside it, nobody can say the page worked." },
   ] },
   { id: "K5", title: "New comparison chart, project review", kind: "Project review", date: "2026-06-18", lines: [
     { id: "K5.1", text: "The page with the new chart sent 600 readers to a store. The old page, running at the same time, sent 500." },
     { id: "K5.2", text: "Setup took three days, the test ran two weeks, and the readout took one day." },
     { id: "K5.3", text: "We nearly lost the test because someone kept editing the new page while it was running." },
+    { id: "K5.4", text: "Each page was shown to 5,000 readers." },
   ] },
   { id: "K6", title: "Request log, first half of 2026", kind: "Ticket export", date: "2026-07-01", lines: [
     { id: "K6.1", text: "Most common request: which page should we fix next. Usually sent without the traffic attached." },
@@ -96,6 +99,20 @@ export const GAPS: Record<string, string> = {
   next: "Nobody has written down what it costs to rebuild a page.",
   number: "Nobody has written down who decides when two owners disagree.",
 };
+
+/** The lines that say what a word means, for each topic. Each one reads "Term: meaning". */
+export const DEFINITIONS: Record<string, string[]> = { test: ["K4.4", "K4.5"], kept: ["K4.2"], next: ["K4.1"], number: ["K4.1", "K4.2"] };
+
+/** What was counted in the comparison chart test. Nothing on the page can change these. */
+export const COUNTED = { cap: "test", readersEach: 5000, newPage: 600, oldPage: 500, cites: ["K5.1", "K5.4"] } as const;
+/** The one thing a visitor can suppose about those counts, and who gives a reason to wonder. */
+export const WHAT_IF = {
+  title: "Would that answer hold up?",
+  question: `What if some of those ${COUNTED.newPage} were already readier to buy?`,
+  why: "It doesn't take many to change the answer. That's why the team flips a coin for every reader, so neither page gets more than its share.",
+  caveat: "The what-if is a rough check. It takes readers away from the new page's count and keeps the same range for luck. It doesn't change what was counted, and nobody has said the groups were really uneven.",
+  max: 100, step: 10, cites: ["K7.1", "K1.3"],
+} as const;
 
 export const lineById = new Map(SOURCES.flatMap((s) => s.lines.map((l) => [l.id, { ...l, source: s }] as const)));
 export const claimsFor = (cap: string) => CLAIMS.filter((c) => c.cap === cap);

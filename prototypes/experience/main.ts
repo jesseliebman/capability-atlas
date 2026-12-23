@@ -1,10 +1,11 @@
 import "./style.css";
 import { el } from "../../src/ui/dom";
-import { CAPABILITIES, claimsFor, FIELD_LABEL, GAPS, lineById, SOURCES, type Claim, type Field } from "./corpus";
+import { CAPABILITIES, claimsFor, COUNTED, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF, type Claim, type Field } from "./corpus";
 import { createFlow, PORTFOLIO, title, type Kid } from "./flow";
-import { ask } from "./logic";
+import { ask, readIf } from "./logic";
+import { topicMarkdown, topicRecord } from "./topic";
 
-const state = { cap: "", claim: "", asked: "" };
+const state = { cap: "", claim: "", asked: "", supposed: 0 };
 const cap = () => CAPABILITIES.find((c) => c.id === state.cap) ?? CAPABILITIES[0]!;
 
 /** Whatever a press changes has to be on the screen. */
@@ -16,7 +17,8 @@ const show = (selector: string) => {
 
 /* ---------- 1. pick a question ---------- */
 function pick(id: string) {
-  Object.assign(state, { cap: id, claim: claimsFor(id)[0]!.id, asked: "" });
+  // The first sentence starts open to show that they do open. Where there is a slider, that comes first instead.
+  Object.assign(state, { cap: id, claim: id === COUNTED.cap ? "" : claimsFor(id)[0]!.id, asked: "", supposed: 0 });
   box.value = "";
   flow.go(1);
 }
@@ -29,24 +31,60 @@ const drawPick = (): Kid[] => [
 /** What somebody needs before they call the team. The other facts are still there for the question box. */
 const SHOWN: Field[] = ["answer", "time", "need", "notFor"];
 const shown = () => claimsFor(cap().id).filter((c) => SHOWN.includes(c.field));
-/** The documents a set of claims was put together from. */
-const sourcesOf = (cs: Claim[]) => SOURCES.filter((s) => cs.some((c) => c.cites.some((id) => lineById.get(id)!.source.id === s.id)));
+/** The documents a set of quoted lines came from. */
+const sourcesOf = (cites: readonly string[]) => SOURCES.filter((s) => cites.some((id) => lineById.get(id)!.source.id === s.id));
 const quoteLines = (c: Claim) => el("ul", { class: "lines" }, ...c.cites.map((id) => {
   const l = lineById.get(id)!;
   return el("li", {}, el("q", {}, l.text), el("small", {}, `${l.source.title}, ${l.source.date.slice(0, 4)}`));
 }), c.note ? el("li", { class: "conflict" }, el("b", {}, "Two of them disagreed. "), c.note) : null);
 
+/** What was counted stays put. The slider only changes what you suppose about it, and what that would mean. */
+function drawWhatIf(): HTMLElement {
+  const names = (ids: readonly string[]) => sourcesOf(ids).map((s) => s.title).join("; ");
+  const bar = (name: string, n: number, cut?: HTMLElement) => el("div", { class: "count-row" }, el("p", {}, `${name}: `, el("b", {}, `${n} went to a store`)), el("div", { class: "count-bar", "aria-hidden": "true", style: `width:${(n / COUNTED.newPage) * 100}%` }, cut));
+  const cut = el("div", { class: "cut" }), out = el("output", { for: "whatif" }), result = el("div", { class: "result", role: "status" });
+  const input = el("input", { id: "whatif", type: "range", min: 0, max: WHAT_IF.max, step: WHAT_IF.step, value: String(state.supposed), oninput: () => { state.supposed = Number(input.value); update(); } });
+  function update() {
+    const r = readIf(state.supposed), said = `${r.supposed} of the ${COUNTED.newPage}`;
+    cut.style.width = `${(r.supposed / COUNTED.newPage) * 100}%`;
+    out.textContent = said;
+    input.setAttribute("aria-valuetext", said);
+    result.classList.toggle("lost", !r.holds);
+    result.replaceChildren(el("p", { class: "big" }, r.headline), el("p", {}, r.text));
+  }
+  update();
+  return el("section", { class: "whatif", "aria-labelledby": "whatif-h" },
+    el("h2", { id: "whatif-h" }, WHAT_IF.title),
+    el("div", { class: "counted" }, el("p", { class: "tag" }, "What was counted"), bar("New page", COUNTED.newPage, cut), bar("Old page", COUNTED.oldPage), el("p", { class: "from" }, `${COUNTED.readersEach.toLocaleString("en-US")} readers saw each one. From: ${names(COUNTED.cites)}.`)),
+    el("div", { class: "supposed" }, el("p", { class: "tag" }, "Your what-if"), out, el("label", { for: "whatif" }, WHAT_IF.question), input),
+    result,
+    el("p", { class: "from" }, WHAT_IF.why, ` From: ${names(WHAT_IF.cites)}.`));
+}
+
+const download = (name: string, type: string, text: string) => { const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); URL.revokeObjectURL(a.href); flow.say(`Saved ${name} to your downloads.`); };
+/** The whole topic, including what the page leaves out to stay short. */
+function drawKnowledge(): HTMLElement {
+  const id = cap().id, json = JSON.stringify(topicRecord(id), null, 1), name = `pillow-fort-${id}`;
+  return el("details", { class: "knowledge", open: !!document.querySelector<HTMLDetailsElement>(".knowledge")?.open }, el("summary", { id: "knowledge" }, "View the knowledge behind this page"),
+    el("p", {}, "Everything on file about this question, the way a search engine or an AI gets it."),
+    el("div", { class: "saves" }, el("button", { type: "button", id: "save-json", onclick: () => download(`${name}.json`, "application/json", json) }, "Download JSON"), el("button", { type: "button", id: "save-md", onclick: () => download(`${name}.md`, "text/markdown", topicMarkdown(id)) }, "Download Markdown")),
+    el("pre", { id: "topic", tabindex: "0", "aria-label": "Everything about this question, as JSON" }, json));
+}
+
 const drawAnswer = (): Kid[] => {
-  const cs = shown();
+  const cs = shown(), tested = cap().id === COUNTED.cap;
+  const cites = [...cs.flatMap((c) => c.cites), ...(tested ? [...COUNTED.cites, ...WHAT_IF.cites] : [])];
+  const list = (some: Claim[]) => el("ul", { class: "claims" }, ...some.map((c) => {
+    const open = c.id === state.claim;
+    return el("li", { class: open ? "open" : "" },
+      el("button", { type: "button", id: `cl-${c.id}`, class: "cl", "aria-expanded": String(open), onclick: () => { state.claim = open ? "" : c.id; flow.redraw(); show(".claims .open"); } }, el("small", {}, FIELD_LABEL[c.field]), c.text),
+      open && quoteLines(c));
+  }));
   return [
-    ...title(cap().question, `Here's what the team can tell you, put together from ${sourcesOf(cs).length} documents. Press a sentence to see who said it.`),
-    el("ul", { class: "claims" }, ...cs.map((c) => {
-      const open = c.id === state.claim;
-      return el("li", { class: open ? "open" : "" },
-        el("button", { type: "button", id: `cl-${c.id}`, class: "cl", "aria-expanded": String(open), onclick: () => { state.claim = open ? "" : c.id; flow.redraw(); show(".claims .open"); } }, el("small", {}, FIELD_LABEL[c.field]), c.text),
-        open && quoteLines(c));
-    })),
+    ...title(cap().question, `Here's what the team can tell you, put together from ${sourcesOf(cites).length} documents. Press a sentence to see who said it.`),
+    ...(tested ? [list(cs.slice(0, 1)), drawWhatIf(), list(cs.slice(1))] : [list(cs)]),
     el("p", { class: "missing" }, el("b", {}, "Still missing. "), GAPS[cap().id]!),
+    drawKnowledge(),
   ];
 };
 

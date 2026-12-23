@@ -34,9 +34,20 @@ Browser tests hold two rules at phone and laptop size:
 
 1. **Scattered.** The first screen says how many documents the answer is spread over.
 2. **Connected and clear.** The answer says how many it was put together from. Each sentence opens to show who said it, and which source won when two disagreed.
-3. **Searchable.** Ask a question and the same fact is there twice: as a person reads it, and, folded away, as a search engine or an AI would get it. When nobody wrote the answer down, both say so.
+3. **Reusable.** "View the knowledge behind this page" opens everything on file about that question: facts, sources, what the words mean, caveats, what's missing, and what the slider shows, in words. It saves as JSON or Markdown.
+4. **Searchable.** Ask a question and the same fact is there twice: as a person reads it, and, folded away, as a search engine or an AI would get it. When nobody wrote the answer down, both say so.
 
 All of it reads one file, `prototypes/experience/corpus.ts`. A browser test checks that the number of documents named is exactly the number quoted.
+
+## The one slider
+
+It's on "Did the new page work?", right after the answer. **It teaches one thing: a result is only as strong as the unfairness it can survive.**
+
+The new page sent 600 readers to a store and the old one sent 500. Those counts never move. The slider asks what if some of the 600 were already readier to buy, and the conclusion under it changes. Up to about 38 of them, the page still gets credit. Past that, nobody can say.
+
+- "What was counted" and "Your what-if" are labeled apart, and a browser test checks that the counts and bars stay the same at every stop.
+- The sum behind it is a rough check: it takes readers off the gap and keeps the same 95% range. The saved file says so.
+- The other three questions have no slider. They have no counts to reason about, and a slider there would only be decoration.
 
 ## How it ends
 
@@ -44,7 +55,7 @@ The last screen's main button is "Read how I built this", which opens the case s
 
 ## Taken out because it got in the way
 
-It took nine presses to reach the end. Five of them walked through how a fair test works, with a coin flip and a slider. That is a good lesson about testing pages, and this app is about finding answers. The "could your own page be tested?" calculator went with it. Both are in the history if they ever get a page of their own.
+It took nine presses to reach the end. Five of them walked through how a fair test works, one coin flip at a time. That is a good lesson about testing pages, and this app is about finding answers. The "could your own page be tested?" calculator went with it. Both are in the history. The slider in that walkthrough changed the old page's count, so it was replaced with the one above instead of brought back.
 
 ## What it demonstrates
 
@@ -54,7 +65,8 @@ It took nine presses to reach the end. Five of them walked through how a fair te
 | Reconciling conflicting or incomplete knowledge | A 2024 slide says 200 clicks, a newer interview says 500. Ask "Did the new page work?" and open "When not to call us" to see who won. "Still missing" names one gap per topic |
 | A structured foundation | The same facts as sentences with sources, and as the record under each answer on the last step |
 | A polished experience made from it | The questions, the answers and the question box all read the same facts |
-| Machine-readable content | "What a search engine or an AI gets", under each answer on the last step |
+| Machine-readable content | "View the knowledge behind this page" on the answer, and "What a search engine or an AI gets", under each answer on the last step |
+| Interaction that teaches something | The slider on "Did the new page work?" |
 | Source-backed answers | The question box quotes a stored sentence and its source, or says nobody wrote it down |
 
 ## Functional and simulated

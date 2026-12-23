@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => { await page.goto("./"); });
@@ -31,9 +32,7 @@ for (const [width, height] of [[1280, 720], [375, 667]] as const)
   test(`whatever you press, the result is on the screen, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await question(page);
-    // The first one is already open, so it goes last.
-    const claims = await page.locator(".cl").all();
-    for (const c of [...claims.slice(1), claims[0]!]) {
+    for (const c of await page.locator(".cl").all()) {
       await c.click();
       await expect(page.locator(".claims .lines li").first()).toBeInViewport({ ratio: 1 });
     }
@@ -56,8 +55,8 @@ test("Back and the browser's own Back both return to the step before", async ({ 
 test("the source opens right under the sentence you pressed", async ({ page }) => {
   await question(page);
   await page.getByRole("button", { name: /fewer than 500 clicks/ }).click();
-  await expect(page.getByText("Under 500 clicks I would not run it.", { exact: false })).toBeVisible();
-  await expect(page.locator(".claims")).toContainText("Two of them disagreed.");
+  await expect(page.locator(".claims").getByText("Under 500 clicks I would not run it.", { exact: false })).toBeVisible();
+  await expect(page.locator(".claims .open")).toContainText("Two of them disagreed.");
   await page.getByRole("button", { name: /About two and a half weeks/ }).click();
   await expect(page.locator(".claims .open")).toContainText("the test ran two weeks");
   await expect(page.getByRole("button", { name: /About two and a half weeks/ })).toBeFocused();
@@ -86,7 +85,10 @@ for (const width of [320, 375, 768, 1280])
     const check = async (at: string) => { expect(await sideways(page), at).toBeLessThanOrEqual(0); expect(await scan(page), at).toEqual([]); };
     await check("start");
     await question(page);
-    await check("answer"); await next(page).click(); await check("ask");
+    await check("answer");
+    await page.getByRole("slider").fill("60");
+    await page.locator("#knowledge").click();
+    await check("answer, slider moved and everything open"); await next(page).click(); await check("ask");
     await page.getByRole("button", { name: "Who should we hire next?" }).click();
     for (const d of await page.locator("summary").all()) await d.click();
     await check("end");
@@ -102,6 +104,78 @@ test("the answer counts the documents it came from, and quotes every one of them
   }
   await expect(page.locator(".sub")).toContainText(`put together from ${quoted.size} documents`);
 });
+
+const topic = async (page: Page) => JSON.parse(await page.locator("#topic").innerText());
+const saved = async (page: Page, button: string) => { const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: button }).click()]); return { name: file.suggestedFilename(), text: readFileSync(await file.path(), "utf8") }; };
+
+test("the slider changes what the counts mean, never the counts", async ({ page }) => {
+  await question(page);
+  const counted = page.locator(".counted"), result = page.locator(".result"), bars = () => page.locator(".count-bar").evaluateAll((b) => b.map((x) => x.getBoundingClientRect().width));
+  const words = await counted.innerText(), widths = await bars(), heard = new Set<string>();
+  await expect(result).toContainText("Yes. The new page sent about 100 extra.");
+  await page.locator("#knowledge").click();
+  const { interactive } = await topic(page);
+  for (const r of interactive.readings) {
+    await page.getByRole("slider").fill(String(r.ifReadierToBuy));
+    expect(await counted.innerText()).toBe(words);
+    expect(await bars()).toEqual(widths);
+    // What software is told is what the person reads, at every stop.
+    expect((await result.innerText()).replace(/\s+/g, " ")).toBe(r.conclusion);
+    heard.add(await result.locator(".big").innerText());
+  }
+  expect([...heard]).toEqual(["Yes. The new page sent about 100 extra.", "It still worked.", "Now nobody can say.", "The new page gets no credit."]);
+});
+
+for (const [width, height] of [[345, 647], [1280, 720]] as const)
+  test(`the slider is in plain sight and its result stays on the screen, by keyboard, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await question(page);
+    await expect(page.getByRole("heading", { name: "Would that answer hold up?" })).toBeInViewport({ ratio: 1 });
+    const slider = page.getByRole("slider", { name: /already readier to buy/ });
+    for (let i = 0; i < 30 && !(await slider.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
+    await expect(slider).toBeFocused();
+    for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+    await expect(slider).toHaveAttribute("aria-valuetext", "40 of the 600");
+    await expect(page.locator(".result .big")).toHaveText("Now nobody can say.");
+    await expect(slider).toBeInViewport({ ratio: 1 });
+    // The bar at the bottom covers what's under it, so being in the window isn't enough.
+    const under = await page.evaluate(() => document.querySelector(".result .big")!.getBoundingClientRect().bottom <= document.querySelector(".bar")!.getBoundingClientRect().top);
+    expect(under).toBe(true);
+    await expect(next(page)).toBeInViewport({ ratio: 1 });
+  });
+
+test("only the question with counts behind it has a slider, and it starts over with the question", async ({ page }) => {
+  await question(page);
+  await page.getByRole("slider").fill("70");
+  await page.locator(".cl").nth(1).click();
+  await expect(page.getByRole("slider")).toHaveValue("70");
+  await page.locator("#back").click();
+  await question(page, "Which number is right?");
+  await expect(page.getByRole("slider")).toHaveCount(0);
+  await page.locator("#back").click();
+  await question(page);
+  await expect(page.getByRole("slider")).toHaveValue("0");
+});
+
+for (const name of ["Did the new page work?", "Did people keep the mattress?", "Which page should we fix next?", "Which number is right?"])
+  test(`the knowledge behind the page says everything the page says: ${name}`, async ({ page }) => {
+    await question(page, name);
+    await page.getByText("View the knowledge behind this page").click();
+    const record = await topic(page), quotes = record.sources.flatMap((s: { quotes: { text: string }[] }) => s.quotes.map((q) => q.text));
+    expect(record.question).toBe(name);
+    expect(record.facts).toHaveLength(6);
+    await expect(page.locator(".missing")).toContainText(record.missing);
+    const json = await saved(page, "Download JSON"), md = await saved(page, "Download Markdown");
+    expect(json.name).toMatch(/\.json$/); expect(md.name).toMatch(/\.md$/);
+    expect(JSON.parse(json.text)).toEqual(record);
+    for (const c of await page.locator(".cl").all()) {
+      if ((await c.getAttribute("aria-expanded")) === "false") await c.click();
+      const [label, ...text] = (await c.innerText()).split("\n").filter(Boolean);
+      expect(record.facts).toContainEqual(expect.objectContaining({ label, text: text.join(" ") }));
+      expect(md.text).toContain(`**${label}:** ${text.join(" ")}`);
+      for (const q of await page.locator(".claims .open q").allInnerTexts()) { expect(quotes).toContain(q); expect(md.text).toContain(q); }
+    }
+  });
 
 test("people and software are given the same fact, and the same gap", async ({ page }) => {
   await toEnd(page);
