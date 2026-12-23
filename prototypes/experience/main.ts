@@ -28,7 +28,7 @@ function pick(id: string) {
   flow.go(1);
 }
 const drawPick = (): Kid[] => [
-  ...title("You're about to rebuild a page. What do you want to know first?", "You work at Pillow Fort, a made-up site that reviews mattresses, and when a reader buys one the store pays you. There's a team that tests pages, and they can answer one of these. Pick the one you'd ask."),
+  ...title("You're about to rebuild a page. What do you want to know first?", "You work at Pillow Fort, a made-up site that reviews mattresses. When a reader buys one, the store pays you. Ask the team that tests pages."),
   el("div", { class: "lanes", role: "group", "aria-label": "Pick a question" }, ...CAPABILITIES.map((c) => el("button", { type: "button", class: "lane", id: `q-${c.id}`, "aria-pressed": String(state.cap === c.id), onclick: () => pick(c.id) }, el("span", {}, c.question), el("span", { class: "arrow", "aria-hidden": "true" }, "→")))),
 ];
 
@@ -53,7 +53,7 @@ const drawSources = (): Kid[] => {
   const cs = claimsFor(cap().id), lit = new Set((cs.find((c) => c.id === state.claim)?.cites ?? []).map((id) => lineById.get(id)!.source.id));
   const used = new Set(cs.flatMap((c) => c.cites.map((id) => lineById.get(id)!.source.id))).size;
   return [
-    ...title("Who says so?", `That answer was never in one place. It was in ${used} different documents, and nobody had put them together. Press any sentence to see who said it.`),
+    ...title("Who says so?", `The answer to "${cap().question}" was spread over ${used} documents. Press any sentence to see who said it.`),
     el("div", { class: "says" },
       el("ul", { class: "claims" }, ...cs.map((c) => {
         const open = c.id === state.claim;
@@ -150,7 +150,7 @@ const extras = el("div", { class: "extras" }, el("h2", {}, "For anybody who want
 const drawAsk = (): Kid[] => {
   machine.textContent = JSON.stringify({ capability: cap().name, answers: cap().question, missing: GAPS[cap().id], claims: claimsFor(cap().id).map((c) => ({ id: c.id, field: c.field, text: c.text, cites: c.cites })) }, null, 1);
   return [
-    ...title("Now ask it something yourself.", "Press one of these. The last one is there on purpose, because nobody at Pillow Fort ever wrote that down, and it should tell you so."),
+    ...title("Now ask the team something yourself.", "Press a question. Nobody at Pillow Fort ever wrote down the answer to the last one, so see what happens when you ask it."),
     el("div", { class: "asking" },
       el("div", {}, el("div", { class: "tries", role: "group", "aria-label": "Questions to try" }, ...TRY.map((t, i) => el("button", { type: "button", id: `t-${i}`, "aria-pressed": String(state.asked === t), onclick: () => askIt(t) }, t))),
         el("form", { onsubmit: (e) => { e.preventDefault(); askIt(box.value.trim()); } }, el("label", { for: "q", class: "sr" }, "Your question"), box, el("button", { type: "submit", id: "ask-btn" }, "Ask"))),
@@ -162,18 +162,12 @@ const drawAsk = (): Kid[] => {
 
 const startOver = () => { Object.assign(state, { cap: "", claim: "", scene: 0, held: 500, asked: "" }); box.value = ""; };
 const intro = createIntro({
-  product: "Capability Atlas",
-  question: "Who on the team knows the answer?",
-  about: "A made-up team left what it knows in slides, chats and goodbye interviews. This app turned that pile into answers, and it shows you who said each one.",
-  doing: ["Pick a question.", "Read the answer.", "See who said it, and how they'd find out."],
   stops: [
-    { at: ".lanes", title: "Start here", text: "Press any one of these questions." },
-    { at: ".bar", title: "Look down here when you're stuck", text: "It tells you what to do. Once you've done it, a yellow button shows up here to move you on." },
-    { at: ".path", title: "This is where you are", text: "There are five steps. You can press any step you've already seen to go back." },
-    { at: ".claims .open", title: "Press a sentence to see who said it", text: "The quotes open under it. The documents they came from turn yellow.", before: () => { state.cap = CAPABILITIES[0]!.id; state.claim = claimsFor(state.cap)[0]!.id; flow.peek(2); } },
-    { at: ".race", title: "Compare these two bars", text: "The top bar is people who saw the new page. The bottom bar is people who saw the old one. Yellow is the difference.", before: () => { state.scene = SCENES.length - 1; flow.peek(3); } },
+    { at: ".s-question h1", title: "The problem", text: "The team knows the answer, but it's scattered across slides, chats and goodbye interviews. Two of them disagree.", before: () => { startOver(); flow.peek(0); } },
+    { at: ".lanes", title: "What you can change", text: "The question. Press any of these, and at the end you can type your own.", before: () => { startOver(); flow.peek(0); } },
+    { at: ".claims .open", title: "What changes when you do", text: "The answer, and who said it. Press a sentence and the quotes behind it open right here.", before: () => { state.cap = CAPABILITIES[0]!.id; state.claim = claimsFor(state.cap)[0]!.id; flow.peek(2); } },
   ],
-  reset: () => { startOver(); flow.rewind(); },
+  save: () => { const was = { ...state }, typed = box.value, step = flow.save(); return () => { Object.assign(state, was); box.value = typed; step(); }; },
 });
 
 /* ---------- the path ---------- */
@@ -183,16 +177,15 @@ const flow = createFlow(document.getElementById("app")!, {
   extra: intro.replay,
   allowed: () => (state.cap ? 4 : 0),
   steps: [
-    { id: "question", label: "Your question", draw: drawPick, next: () => (state.cap ? { label: "Back to the answer" } : "Pick a question to start.") },
-    { id: "answer", label: "The answer", draw: drawAnswer, next: () => ({ label: "Who says so?" }) },
-    { id: "sources", label: "Who says so", draw: drawSources, next: () => ({ label: "See how they find out", go: () => { state.scene = 0; state.held = 500; flow.go(3); } }) },
+    { id: "question", label: "Your question", why: "When nobody can find the answer, people guess.", draw: drawPick, next: () => (state.cap ? { label: "Back to the answer" } : "Pick a question to start.") },
+    { id: "answer", label: "The answer", why: "Know what you'll get, and how long it takes, before you ask for it.", draw: drawAnswer, next: () => ({ label: "See how the sources connect" }) },
+    { id: "sources", label: "Who says so", why: "You can trust an answer more when you can see where it came from.", draw: drawSources, next: () => ({ label: "See how a fair test works", go: () => { state.scene = 0; state.held = 500; flow.go(3); } }) },
     {
-      id: "test", label: "How they find out", draw: drawTest,
+      id: "test", label: "How they find out", why: "Sales can go up without the new page having anything to do with it.", draw: drawTest,
       next: () => (state.scene < SCENES.length - 1 ? { label: SCENE_NEXT[state.scene]!, go: () => { state.scene++; flow.redraw(); flow.say(`${SCENES[state.scene]!.title}. ${SCENES[state.scene]!.text}`); } } : { label: "Ask your own question" }),
       back: () => { if (state.scene === 0) return false; state.scene--; state.held = 500; return true; },
     },
-    { id: "ask", label: "Ask your own", draw: drawAsk, next: () => (state.asked ? { label: "Start over", go: () => { startOver(); flow.restart(); } } : "Press a question.") },
+    { id: "ask", label: "Ask your own", why: "An honest \"nobody knows\" beats a made-up answer.", draw: drawAsk, next: () => (state.asked ? { label: "Start over", go: () => { startOver(); flow.restart(); } } : "Press a question.") },
   ],
 });
 flow.start();
-intro.start();
