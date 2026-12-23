@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CAPABILITIES, CLAIMS, FIELD_LABEL, GAPS, lineById, SCENES, SOURCES } from "../prototypes/experience/corpus";
-import { ask, planTest, readTest } from "../prototypes/experience/logic";
+import { CAPABILITIES, CLAIMS, FIELD_LABEL, GAPS, lineById, SOURCES } from "../prototypes/experience/corpus";
+import { ask } from "../prototypes/experience/logic";
 
 const got = (q: string) => { const a = ask(q); return a.ok ? `${a.cap.id}:${a.lead.id}` : "none"; };
 
@@ -40,17 +40,6 @@ describe("experience prototype: question box", () => {
   ])("%s", (q, want) => expect(got(q)).toBe(want));
   it.each(["Who should we hire next?", "What is the weather in Paris?", "", "the of and", "Can you fix my laptop?", "What is our parental leave policy?"])("says nothing is written down: %s", (q) => expect(got(q)).toBe("none"));
   it("names the words it could not find", () => { const a = ask("Who should we hire next?"); expect(!a.ok && a.missing).toContain("hire"); });
-});
-
-describe("experience prototype: arithmetic", () => {
-  it("reads the example test as about 100 extra, with a range that excludes zero", () => expect(readTest(500)).toMatchObject({ extra: 100, low: 39, high: 161, clear: true }));
-  it("will not call a small gap", () => expect(readTest(570).clear).toBe(false));
-  it("matches the textbook sample size for 10% against 12%", () => { const p = planTest(5000, 0.1, 0.2)!; expect(p.perLane).toBeGreaterThan(3830); expect(p.perLane).toBeLessThan(3850); expect(p.verdict).toBe("go"); });
-  it("never recommends a test that breaks the team's own 500 click floor", () => {
-    for (const reach of [500, 2000, 20000]) for (const base of [0.01, 0.1, 0.2]) for (const lift of [0.05, 0.2, 0.5]) expect(planTest(reach, base, lift)!.clicks).toBeGreaterThanOrEqual(500);
-  });
-  it("says no when the wait is too long, and rejects impossible inputs", () => { expect(planTest(500, 0.01, 0.05)!.verdict).toBe("no"); expect(planTest(0, 0.1, 0.1)).toBeNull(); expect(planTest(100, 0.9, 0.5)).toBeNull(); });
-  it("keeps the picture and the words in agreement", () => { expect(SCENES[4].text).toContain("600"); expect(SCENES[4].text).toContain("500"); });
 });
 
 it("experience prototype makes no network call and never injects markup", () => {

@@ -23,43 +23,38 @@ Pillow Fort is a fictional site that reviews mattresses. When a reader buys one,
 
 ## How somebody gets through it without help
 
-It opens on the first question, not on a tour. A short tour is there for anybody who wants it: three stops on the real controls, with Back, Next and Skip, and it puts you back exactly where you were. Nothing in the app depends on it, and the browser tests run without it.
+Three screens: pick a question, read the answer and who said it, ask your own. The button that moves you on is yellow and always in the same corner. Going back is one button, and the browser's own Back works too. There is no tour: three screens don't need one.
 
-An earlier version opened with a card and a longer walkthrough. The first reviewer still couldn't tell what to press after closing it, so the help moved into the screens: each one says why it matters, and each button is named for what it leads to.
-
-One screen at a time, with one thing to do on it. The button that moves you on is yellow and always in the same corner. When there is something to do first, that spot says what it is. Going back is one button, and the browser's own Back works too.
-
-The first version was one long page with controls at the top. Its buttons worked, but what they changed was further down, so pressing them looked like nothing happened. Two rules came out of that, and browser tests hold both at phone and laptop size:
+Browser tests hold two rules at phone and laptop size:
 
 1. Whatever a press changes is on the screen when you press it.
 2. Every screen shows what to do next without scrolling.
 
 ## From scattered to searchable
 
-1. **Scattered.** The first screen shows the seven documents the answers are buried in.
-2. **Connected.** The answer names the documents it was put together from.
-3. **Clear.** Each sentence opens to show who said it, and which source won when two disagreed.
-4. **Searchable.** Ask a question and the same fact shows up twice: as a person reads it, and as the record a search engine or an AI would get. When nobody wrote the answer down, both say so.
+1. **Scattered.** The first screen says how many documents the answer is spread over.
+2. **Connected and clear.** The answer says how many it was put together from. Each sentence opens to show who said it, and which source won when two disagreed.
+3. **Searchable.** Ask a question and the same fact is there twice: as a person reads it, and, folded away, as a search engine or an AI would get it. When nobody wrote the answer down, both say so.
 
-All four read one file, `prototypes/experience/corpus.ts`. A browser test checks that the documents named on the answer are exactly the ones quoted on the next screen, and that the record matches the words on the page.
+All of it reads one file, `prototypes/experience/corpus.ts`. A browser test checks that the number of documents named is exactly the number quoted.
 
 ## How it ends
 
-The last screen's main button is "Read how I built this", which opens the case study. "Try another scenario" sits beside it and goes back to the first real choice without clearing anything. Under the answer, one quiet link opens the first version's write, check, approve and publish workflow in a new tab. It used to be one yellow "Start over", which wiped the work and led nowhere.
+The last screen's main button is "Read how I built this", which opens the case study. "Try another" sits beside it and goes back to the first choice without clearing anything. One quiet link opens the first version's write, check, approve and publish workflow in a new tab.
 
 ## Taken out because it got in the way
 
-"Read the coin-flip story as text", which had its own search box. It put two search boxes on one screen, and the story's words are already on every step of it.
+It took nine presses to reach the end. Five of them walked through how a fair test works, with a coin flip and a slider. That is a good lesson about testing pages, and this app is about finding answers. The "could your own page be tested?" calculator went with it. Both are in the history if they ever get a page of their own.
 
 ## What it demonstrates
 
 | Asked for | Where to look |
 |---|---|
-| Fragmented sources | The first screen, and "Who says so": seven documents, none written for this purpose |
+| Fragmented sources | Seven documents, none written for this purpose |
 | Reconciling conflicting or incomplete knowledge | A 2024 slide says 200 clicks, a newer interview says 500. Ask "Did the new page work?" and open "When not to call us" to see who won. "Still missing" names one gap per topic |
 | A structured foundation | The same facts as sentences with sources, and as the record under each answer on the last step |
 | A polished experience made from it | The questions, the answers and the question box all read the same facts |
-| Machine-readable content | The record under each answer, and "Everything on file about this" below it |
+| Machine-readable content | "What a search engine or an AI gets", under each answer on the last step |
 | Source-backed answers | The question box quotes a stored sentence and its source, or says nobody wrote it down |
 
 ## Functional and simulated
@@ -67,8 +62,6 @@ The last screen's main button is "Read how I built this", which opens the case s
 | Works | Simulated |
 |---|---|
 | The question box: matches words, quotes stored sentences | No AI model is called. Unusual wording can miss an answer that exists |
-| "Could your own page be tested?": the standard sample size formula (80% power, 5% two-sided) | The traffic and click figures you start with |
-| The gap and its likely range: a 95% range for the difference between two shares | The 600 and 500 in the example |
 | Links from every sentence to its source | The documents, people and quotes. The gathering and settling were done by hand; the prototype shows the result |
 
 Nothing is saved or sent.

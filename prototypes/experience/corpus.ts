@@ -97,15 +97,6 @@ export const GAPS: Record<string, string> = {
   number: "Nobody has written down who decides when two owners disagree.",
 };
 
-/** The walkthrough. The scene draws the picture; the line says the same thing in words. */
-export const SCENES = [
-  { title: "Readers show up", text: "Ten thousand people come looking for a mattress. So far, everyone is treated the same." },
-  { title: "Flip a coin for each one", text: "The coin puts five thousand in each lane. Same start line, same kind of people." },
-  { title: "One lane gets the new page", text: "The top lane sees the new page. The bottom lane sees the old one, on the same days." },
-  { title: "Count who goes to a store", text: "Two weeks later, 600 people in the new-page lane went on to a store. In the old-page lane, 500 did." },
-  { title: "Only the gap is yours", text: "A dashboard credits the new page with all 600. The test says 500 were going anyway, so the new page earned about 100." },
-] as const;
-
 export const lineById = new Map(SOURCES.flatMap((s) => s.lines.map((l) => [l.id, { ...l, source: s }] as const)));
 export const claimsFor = (cap: string) => CLAIMS.filter((c) => c.cap === cap);
 export const claim = (cap: string, field: Field) => CLAIMS.find((c) => c.cap === cap && c.field === field)!;
