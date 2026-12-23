@@ -60,3 +60,11 @@ Date: 2026-12-21 · Build: v0.1.0
 - The readiness checks cannot judge meaning. A page can pass and still be vague.
 - The three live widgets are samples with invented rules.
 - One scripted scenario and one fictional company.
+
+## The new design as the front page
+
+Run on the release candidate: type check clean; 119 unit tests pass; 55 browser tests pass against the production build (29 of the new design, 23 of the first version and 3 of what the site serves). They cover every step with the tour never opened, the optional tour, keyboard use, the ending and its case study link, reflow at 320 and 375px, and axe. The first version's own code is unchanged.
+
+Checked by hand-run script on the same build, with every page answering at its public address: open the app, finish it with and without the tour, read the case study, open the app again from there, and go back to the portfolio, at 320, 375 and 1280px. Putting the first version at the front on purpose made the build check fail.
+
+Chromium only. Not checked with a screen reader, on a real phone, or with somebody seeing it for the first time.

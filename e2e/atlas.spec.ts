@@ -23,7 +23,7 @@ async function activate(page: Page, name: string | RegExp) {
 
 test.describe("keyboard and focus", () => {
   test("the skip link is the first tab stop and moves focus to main without changing the route", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to content" });
     await expect(skip).toBeFocused();
@@ -34,14 +34,14 @@ test.describe("keyboard and focus", () => {
   });
 
   test("focus ring is visible on interactive controls", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Search capabilities").focus();
     const outline = await page.getByLabel("Search capabilities").evaluate((e) => getComputedStyle(e).outlineStyle + " " + parseFloat(getComputedStyle(e).outlineWidth));
     expect(outline).toMatch(/solid [2-9]/);
   });
 
   test("typing in search keeps focus and narrows the list; filters keep focus after re-render", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     const search = page.getByLabel("Search capabilities");
     await search.click();
     await page.keyboard.type("rate");
@@ -57,7 +57,7 @@ test.describe("keyboard and focus", () => {
   });
 
   test("each view change moves focus to the heading and sets the page title", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await page.getByRole("link", { name: "Gaps" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
     await expect(page).toHaveTitle("Gaps · Capability Atlas");
@@ -67,7 +67,7 @@ test.describe("keyboard and focus", () => {
 test.describe("the publishing journey, in a real browser", () => {
   test("discover, try the widget, author, reject, approve, publish, find it, export it", async ({ page }) => {
     // Discover and try the sample
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Search capabilities").fill("delivery");
     await page.getByRole("link", { name: "Delivery slot estimator" }).click();
     await expect(page).toHaveURL(/#\/c\/delivery-slot-estimator$/);
@@ -148,7 +148,7 @@ test.describe("the publishing journey, in a real browser", () => {
   });
 
   test("a downloaded Markdown file and JSON file contain the page", async ({ page }) => {
-    await page.goto("/#/c/delivery-slot-estimator");
+    await page.goto("./#/c/delivery-slot-estimator");
     const [md] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download Markdown" }).click()]);
     expect(md.suggestedFilename()).toBe("delivery-slot-estimator.md");
     const mdText = readFileSync((await md.path())!, "utf8");
@@ -161,7 +161,7 @@ test.describe("the publishing journey, in a real browser", () => {
   });
 
   test("an exported JSON file imports back as a draft", async ({ page }) => {
-    await page.goto("/#/c/rate-limiting");
+    await page.goto("./#/c/rate-limiting");
     const [js] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download JSON" }).click()]);
     const text = readFileSync((await js.path())!, "utf8");
     await page.getByRole("link", { name: "Workbench" }).click();
@@ -174,7 +174,7 @@ test.describe("the publishing journey, in a real browser", () => {
   });
 
   test("browser back and forward move between views", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await page.getByRole("link", { name: "Gaps" }).click();
     await page.getByRole("link", { name: "Workbench" }).click();
     await page.goBack();
@@ -186,10 +186,10 @@ test.describe("the publishing journey, in a real browser", () => {
   });
 
   test("deep links open directly, and an unknown route says so", async ({ page }) => {
-    await page.goto("/#/c/price-rules-engine");
+    await page.goto("./#/c/price-rules-engine");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Price rules engine");
     await expect(page.getByText(/Stale: this page was last reviewed/)).toBeVisible();
-    await page.goto("/#/nowhere");
+    await page.goto("./#/nowhere");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Not found");
   });
 });
@@ -208,7 +208,7 @@ test.describe("accessibility in a real browser, including colour contrast", () =
   ];
   for (const v of views) {
     test(`axe (WCAG 2.x A and AA, with contrast): ${v.name}`, async ({ page }) => {
-      await page.goto("/");
+      await page.goto("./");
       if (v.as) await setRole(page, v.as);
       await page.evaluate((h) => (location.hash = h), v.hash);
       await page.waitForTimeout(150);
@@ -218,11 +218,11 @@ test.describe("accessibility in a real browser, including colour contrast", () =
   }
 
   test("axe: widget showing an error, and empty search result", async ({ page }) => {
-    await page.goto("/#/c/delivery-slot-estimator");
+    await page.goto("./#/c/delivery-slot-estimator");
     await page.getByLabel(/Order hour/).fill("25");
     let results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(results.violations).toEqual([]);
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Search capabilities").fill("quantum llama");
     await expect(page.getByText("No capability matches")).toBeVisible();
     results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
@@ -234,7 +234,7 @@ test.describe("reflow", () => {
   for (const width of [320, 375]) {
     test(`no horizontal page scroll at ${width}px on any view`, async ({ page }) => {
       await page.setViewportSize({ width, height: 700 });
-      await page.goto("/");
+      await page.goto("./");
       for (const hash of ["#/", "#/c/delivery-slot-estimator", "#/c/rate-limiting", "#/work", "#/edit/draft-1", "#/gaps", "#/c/inventory-lookup"]) {
         if (hash.startsWith("#/edit")) await setRole(page, "reviewer");
         await page.evaluate((h) => (location.hash = h), hash);
@@ -249,13 +249,13 @@ test.describe("reflow", () => {
 
 test.describe("privacy and safety", () => {
   test("makes no requests beyond the app's own files, even across the whole journey", async ({ page }) => {
-    const origin = new URL(page.url() === "about:blank" ? "http://127.0.0.1:4173" : page.url()).origin;
+    const origin = new URL(page.url() === "about:blank" ? "http://127.0.0.1:4174" : page.url()).origin;
     const external: string[] = [];
     page.on("request", (r) => {
       const u = new URL(r.url());
       if (u.origin !== origin && u.protocol.startsWith("http")) external.push(r.url());
     });
-    await page.goto("/");
+    await page.goto("./");
     await page.getByLabel("Search capabilities").fill("rate");
     await page.getByRole("link", { name: "Rate limiting" }).first().click();
     await page.getByRole("link", { name: "Workbench" }).click();
@@ -264,10 +264,10 @@ test.describe("privacy and safety", () => {
   });
 
   test("keeps nothing between visits", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("./");
     await page.getByRole("link", { name: "Workbench" }).click();
     await page.getByRole("button", { name: "New capability from template" }).click();
-    await page.goto("/");
+    await page.goto("./");
     await page.getByRole("link", { name: "Workbench" }).click();
     await expect(page.locator("tbody tr")).toHaveCount(15);
     const stored = await page.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length);
