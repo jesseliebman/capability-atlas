@@ -42,7 +42,9 @@ function drawWhatIf(): HTMLElement {
   const names = (ids: readonly string[]) => sourcesOf(ids).map((s) => s.title).join("; ");
   const bar = (name: string, n: number, cut?: HTMLElement) => el("div", { class: "count-row" }, el("p", {}, `${name}: `, el("b", {}, `${n} went to a store`)), el("div", { class: "count-bar", "aria-hidden": "true", style: `width:${(n / COUNTED.newPage) * 100}%` }, cut));
   const cut = el("div", { class: "cut" }), out = el("output", { for: "whatif" }), result = el("div", { class: "result", role: "status" });
-  const input = el("input", { id: "whatif", type: "range", min: 0, max: WHAT_IF.max, step: WHAT_IF.step, value: String(state.supposed), oninput: () => { state.supposed = Number(input.value); update(); } });
+  const input = el("input", { id: "whatif", type: "range", min: 0, max: WHAT_IF.max, step: WHAT_IF.step, value: String(state.supposed), oninput: () => { state.supposed = Number(input.value); update(); },
+    // Reaching the slider by keyboard has to bring its result with it. Not every browser scrolls that far by itself.
+    onkeyup: () => show(".result") });
   function update() {
     const r = readIf(state.supposed), said = `${r.supposed} more`;
     cut.style.width = `${(r.supposed / COUNTED.newPage) * 100}%`;
