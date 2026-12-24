@@ -2,7 +2,7 @@ import { el } from "../../src/ui/dom";
 
 /**
  * One screen at a time. The button that moves you on is always in the same corner, and there is only ever one.
- * The address changes with each step, so the browser's own Back button works.
+ * The address says which step you are on and what you picked, so Back, a reload and a copied link all come back to the same place.
  */
 export const PORTFOLIO = "https://jesseliebman.github.io/jesse-liebman-portfolio/";
 export type Kid = Node | string | null | undefined | false;
@@ -18,7 +18,8 @@ export interface Step {
   /** Return true to handle Back inside the step. */
   back?: () => boolean;
 }
-export interface FlowOptions { product: string; note: string; /** The case study, offered on the last step. */ built: string; steps: Step[]; allowed: () => number }
+/** `picked` goes in the address after the step, as in #answer/test. `restore` is given it back, and "" when there is none. */
+export interface FlowOptions { picked: () => string; restore: (picked: string) => void; product: string; note: string; /** The case study, offered on the last step. */ built: string; steps: Step[]; allowed: () => number }
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, seen = 0;
@@ -32,7 +33,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 
   const built = el("a", { id: "built", class: "next", href: o.built }, "Read how I built this");
   const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = o.steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another");
-  const bar = el("div", { class: "bar", role: "group", "aria-label": "Move between steps" }, back, el("div", { class: "where" }, count, hint), again, next, built);
+  const bar = el("nav", { class: "bar", "aria-label": "Move between steps" }, count, back, hint, again, next, built);
 
   function redraw() {
     const step = o.steps[at]!, focus = document.activeElement?.id;
@@ -44,13 +45,13 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   function refresh() {
     const reach = o.allowed(), n = o.steps[at]!.next();
     progress.replaceChildren(...o.steps.map((x, i) => el("li", {}, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > Math.min(seen, reach), onclick: () => go(i) }, el("span", { class: "sr" }, `Step ${i + 1}: `), x.label))));
-    count.textContent = `Step ${at + 1} of ${o.steps.length}`;
+    count.textContent = `Step ${at + 1} of ${o.steps.length}: ${o.steps[at]!.label}`;
     back.hidden = at === 0;
     const end = typeof n !== "string" && "again" in n;
-    bar.classList.toggle("end", end);
     built.hidden = again.hidden = !end;
     next.hidden = typeof n === "string" || end;
     hint.textContent = typeof n === "string" ? n : "";
+    hint.hidden = typeof n !== "string";
     if (typeof n !== "string" && !("again" in n)) next.textContent = n.label;
   }
   function show(i: number, focus = true) {
@@ -61,14 +62,23 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     if (focus) screen.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
     document.title = `${o.steps[at]!.label} · ${o.product}`;
   }
+  const address = (i: number) => `#${o.steps[i]!.id}${i && o.picked() ? `/${o.picked()}` : ""}`;
   function go(i: number) {
     const to = Math.max(0, Math.min(i, o.steps.length - 1, o.allowed()));
     // Some preview frames refuse address changes. The steps still have to work there.
-    if (to !== at) try { history.pushState(null, "", `#${o.steps[to]!.id}`); } catch { /* only the browser's own Back is lost */ }
+    if (address(to) !== (location.hash || address(0))) try { history.pushState(null, "", address(to)); } catch { /* only the browser's own Back is lost */ }
     show(to);
   }
-  const fromAddress = () => Math.max(0, o.steps.findIndex((x) => `#${x.id}` === location.hash));
-  window.addEventListener("popstate", () => show(fromAddress()));
+  /** Shows what the address asks for. If it can't, the address is put right to match what is shown. */
+  function fromAddress(focus: boolean) {
+    // Addresses that start with #/ belong to the first version. index.html sends them there.
+    if (location.hash.startsWith("#/")) return;
+    const [id, picked = ""] = location.hash.slice(1).split("/"), i = Math.max(0, o.steps.findIndex((x) => x.id === id));
+    if (i) o.restore(picked);
+    show(i, focus);
+    if (location.hash && location.hash !== address(at)) try { history.replaceState(null, "", address(at)); } catch { /* as above */ }
+  }
+  window.addEventListener("popstate", () => fromAddress(true));
 
   root.append(
     el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "By Jesse Liebman"), el("p", { class: "made-up" }, o.note)),
@@ -79,7 +89,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); screen.focus(); });
   return {
     go, redraw, refresh,
-    start: () => show(fromAddress(), false),
+    start: () => fromAddress(false),
     say: (t: string) => { live.textContent = t; },
   };
 }

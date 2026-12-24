@@ -1,14 +1,15 @@
-import { CAPABILITIES, claimsFor, COMPANY, COUNTED, DEFINITIONS, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF } from "./corpus";
+import { answerFor, CAPABILITIES, claimsFor, COMPANY, COUNTED, DEFINITIONS, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF } from "./corpus";
 import { howItWorks, LUCK, readIf } from "./logic";
 
 /** Everything known about one topic, for software to read. Built from the same file as the page, so the two can't disagree. */
 export function topicRecord(id: string) {
-  const cap = CAPABILITIES.find((c) => c.id === id)!, claims = claimsFor(id), tested = id === COUNTED.cap;
-  const cited = new Set([...claims.flatMap((c) => c.cites), ...DEFINITIONS[id]!, ...(tested ? [...COUNTED.cites, ...WHAT_IF.cites] : [])]);
+  const cap = CAPABILITIES.find((c) => c.id === id)!, claims = claimsFor(id), answer = answerFor(id), tested = id === COUNTED.cap;
+  const cited = new Set([...answer.cites, ...claims.flatMap((c) => c.cites), ...DEFINITIONS[id]!, ...(tested ? [...COUNTED.cites, ...WHAT_IF.cites] : [])]);
   return {
     question: cap.question,
     topic: cap.name,
     company: `${COMPANY} (made up, and so are its numbers)`,
+    answer: { id: answer.id, text: answer.text, sources: answer.cites, ...(answer.basis && { basis: answer.basis }) },
     facts: claims.map((c) => ({ id: c.id, label: FIELD_LABEL[c.field], text: c.text, sources: c.cites, ...(c.note && { disagreement: c.note }) })),
     definitions: DEFINITIONS[id]!.map((x) => { const [term, ...rest] = lineById.get(x)!.text.split(": "); return { term: term!, meaning: rest.join(": "), sources: [x] }; }),
     caveats: [claims.find((c) => c.field === "limit")!.text, ...(tested ? WHAT_IF.caveats : [])],
@@ -35,6 +36,7 @@ export function topicMarkdown(id: string): string {
   const r = topicRecord(id), from = (ids: string[]) => ` [${ids.join(", ")}]`;
   return [
     `# ${r.question}`, "", `${r.topic}. ${r.company}.`, "",
+    "## The answer", "", `${r.answer.text}${from(r.answer.sources)}${r.answer.basis ? ` ${r.answer.basis}` : ""}`, "",
     "## What is known", "", ...r.facts.map((f) => `- **${f.label}:** ${f.text}${from(f.sources)}${f.disagreement ? ` Two sources disagreed. ${f.disagreement}` : ""}`), "",
     "## What the words mean", "", ...r.definitions.map((d) => `- **${d.term}:** ${d.meaning}${from(d.sources)}`), "",
     ...(r.interactive ? [

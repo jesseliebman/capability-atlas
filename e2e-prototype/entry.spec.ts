@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("the front page is the new design", async ({ page }) => {
   await page.goto("./");
   await expect(page).toHaveTitle(/ · Capability Atlas$/);
-  await expect(page.getByText(/^Step 1 of 3$/)).toBeAttached();
+  await expect(page.getByText(/^Step 1 of 3: Your question$/)).toBeAttached();
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 

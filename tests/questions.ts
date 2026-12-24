@@ -84,3 +84,12 @@ export const QUESTIONS: Record<Group, Asked[]> = {
     { q: "Will the next page work?", want: [] },
   ],
 };
+
+/** Found by trying many more questions while building. In each one, the order of the words or one extra word changes what is asked. */
+export const TRAPS: Asked[] = [
+  "How many readers need a test?", "Should we launch after the test?", "Can I launch after the test?", "Is my number right?", "How do tests help?", "How much did the new page make?",
+  "Do people keep buying?", "Can you make the new page work?", "Can you work on the new page?", "Can you help with the new page?", "Can we improve the new page?",
+  "Did the store send readers to the new page?", "How many people returned to buy a mattress?", "Did customers come back?", "Can a test ruin the page?", "Should I test an edited page?",
+  "What do I need to click?", "How small is the test?", "Did we flip a coin?", "Did you stop the test early?", "Does the new page work on phones?", "Did the old page work?", "What tests do we need?",
+  "Is $300 enough?", "Is it $40,000?", "Can people return the mattress?", "Which store did readers go to?", "What is our number?", "Will a test help?", "Is the test random?", "When does the test stop?", "Who can change a number?",
+].map((q) => ({ q, want: [] }));
