@@ -1,6 +1,6 @@
 # The new design
 
-**Status: a release candidate. It is what `npm run build` puts at the front of the site.** The first version is in the same build, unchanged, at `first-version/`. Nothing goes live until this is merged.
+**Status: the front page of the site.** The first version is in the same build, unchanged, at `first-version/`.
 
 ## Run it
 
@@ -23,7 +23,7 @@ Pillow Fort is a fictional site that reviews mattresses. When a reader buys one,
 
 ## How somebody gets through it without help
 
-Three screens: pick a question, read the answer and who said it, ask your own. The button that moves you on is yellow and always in the same corner. Going back is one button, and the browser's own Back works too. There is no tour: three screens don't need one.
+Three screens: pick a question, read the answer and who said it, ask your own. The button that moves you on is yellow and always in the same corner. Going back is one button, the browser's own Back works too, and a reload comes back to the same question. There is no tour: three screens don't need one.
 
 Browser tests hold two rules at phone and laptop size:
 
@@ -33,9 +33,9 @@ Browser tests hold two rules at phone and laptop size:
 ## From scattered to searchable
 
 1. **Scattered.** The first screen says how many documents the answer is spread over.
-2. **Connected and clear.** The answer says how many it was put together from. Each sentence opens to show who said it, and which source won when two disagreed.
-3. **Reusable.** "View the knowledge behind this page" opens everything on file about that question: facts, sources, what the words mean, caveats, what's missing, and what the slider shows, in words. It saves as JSON or Markdown.
-4. **Searchable.** Ask a question and the same fact is there twice: as a person reads it, and, folded away, as a search engine or an AI would get it. When nobody wrote the answer down, both say so.
+2. **Connected and clear.** The first line answers the question, or says no result is on file. Then come its limits and what's missing. How to work with the team is folded away. The page says how many it was put together from. Each sentence opens to show who said it, and which source won when two disagreed.
+3. **Reusable.** "See what an AI would be given" opens the answer and everything on file about that question: facts, sources, what the words mean, caveats, what's missing, and what the slider shows, in words. It saves as JSON or Markdown.
+4. **Searchable.** Ask a question and the same fact is there twice: as a person reads it, and, folded away, as data an AI could read. No AI or search engine is connected. When nobody wrote the answer down, both say so.
 
 All of it reads one file, `prototypes/experience/corpus.ts`. A browser test checks that the number of documents named is exactly the number quoted.
 
@@ -53,7 +53,7 @@ The new page sent 600 readers to a store and the old one sent 500. Those counts 
 
 - "What was counted" and "Your what-if" are labeled apart, and a browser test checks that the counts and bars stay the same at every stop.
 - The sum is in the knowledge view and the saved files, not on the main page.
-- The other three questions have no slider. They have no counts to reason about, and a slider there would only be decoration.
+- The other three questions have no slider, and one line that points here. They have no counts to reason about, and a slider there would only be decoration.
 
 ## How it ends
 
@@ -68,10 +68,10 @@ It took nine presses to reach the end. Five of them walked through how a fair te
 | Asked for | Where to look |
 |---|---|
 | Fragmented sources | Seven documents, none written for this purpose |
-| Reconciling conflicting or incomplete knowledge | A 2024 slide says 200 clicks, a newer interview says 500. Ask "Did the new page work?" and open "When not to call us" to see who won. "Still missing" names one gap per topic |
+| Reconciling conflicting or incomplete knowledge | A 2024 slide says 200 clicks, a newer interview says 500. Ask "Did the new page work?" and open "Working with this team" to see who won. "Still missing" names one gap per topic |
 | A structured foundation | The same facts as sentences with sources, and as the record under each answer on the last step |
 | A polished experience made from it | The questions, the answers and the question box all read the same facts |
-| Machine-readable content | "View the knowledge behind this page" on the answer, and "What a search engine or an AI gets", under each answer on the last step |
+| Machine-readable content | "See what an AI would be given", on the answer and under each reply on the last step |
 | Interaction that teaches something | The slider on "Did the new page work?" |
 | Source-backed answers | The question box quotes a stored sentence and its source, or says nobody wrote it down |
 
@@ -79,7 +79,7 @@ It took nine presses to reach the end. Five of them walked through how a fair te
 
 | Works | Simulated |
 |---|---|
-| The question box: matches words, quotes stored sentences | No AI model is called. Unusual wording can miss an answer that exists |
+| The question box: quotes a stored sentence only when it covers everything the question asks | No AI model is called. Unusual wording can miss an answer that exists. The misses are counted in [VERIFICATION.md](VERIFICATION.md) |
 | Links from every sentence to its source | The documents, people and quotes. The gathering and settling were done by hand; the prototype shows the result |
 
 Nothing is saved or sent.

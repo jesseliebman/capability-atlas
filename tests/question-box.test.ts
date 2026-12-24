@@ -2,15 +2,22 @@ import { describe, expect, it } from "vitest";
 import { ANSWERS, CLAIMS, MEANINGS } from "../prototypes/experience/corpus";
 import { ask, ideasIn } from "../prototypes/experience/logic";
 import { ANSWERED_BY, IDEA_OF, FILLER } from "../prototypes/experience/wording";
+import { HELD_BACK } from "./questions-held-back";
 import { QUESTIONS, TRAPS, type Asked } from "./questions";
 
 const got = (q: string) => { const a = ask(q); return a.ok ? a.lead.id : ""; };
-export const mark = ({ q, want }: Asked) => { const id = got(q); return id ? (want.includes(id) ? "right" : "wrong") : want.length ? "honest miss" : "right"; };
+const mark = ({ q, want }: Asked) => { const id = got(q); return id ? (want.includes(id) ? "right" : "wrong") : want.length ? "honest miss" : "right"; };
 
 for (const [group, asked] of Object.entries(QUESTIONS))
   describe(`question box: ${group}`, () => {
     it.each(asked.map((a) => [a.q, a] as const))("%s", (_, a) => expect(`${mark(a)}: ${got(a.q)}`).toBe(`right: ${a.want.length ? got(a.q) || "an answer" : ""}`));
   });
+
+describe("question box: the questions held back until the matching was finished", () => {
+  it.each(HELD_BACK.map((a) => [a.q, a] as const))("never answers a different question: %s", (_, a) => expect(mark(a)).not.toBe("wrong"));
+  // The two it misses are left as they were found. Fixing them would turn this into one more set it was built for.
+  it("misses two", () => expect(HELD_BACK.filter((a) => mark(a) === "honest miss").map((a) => a.q)).toEqual(["How quickly can you tell me which number is right?", "What do you need from me before a test?"]));
+});
 
 describe("question box: how it decides", () => {
   it.each(TRAPS.map((t) => t.q))("doesn't answer: %s", (q) => expect(got(q)).toBe(""));
