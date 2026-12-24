@@ -2,7 +2,7 @@
   "name": "capability-atlas",
   "version": "0.1.0",
   "private": true,
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "UNLICENSED",
   "type": "module",
   "description": "Capability discovery, templated pages with live widgets, and a publishing workflow (synthetic data demo)",
   "scripts": {
