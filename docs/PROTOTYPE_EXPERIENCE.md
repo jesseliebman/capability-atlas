@@ -23,7 +23,7 @@ Pillow Fort is a fictional site that reviews mattresses. When a reader buys one,
 
 ## How somebody gets through it without help
 
-Three screens: pick a question, read the answer and who said it, ask your own. The button that moves you on is yellow and always in the same corner. Going back is one button, the browser's own Back works too, and a reload comes back to the same question. There is no tour: three screens don't need one.
+Three screens: pick a question, read the answer and who said it, ask your own. The button that moves you on is solid red and always in the same corner. Going back is one button, the browser's own Back works too, and a reload comes back to the same question. There is no tour: three screens don't need one.
 
 Browser tests hold two rules at phone and laptop size:
 
@@ -51,13 +51,13 @@ The new page sent 600 readers to a store and the old one sent 500. Those counts 
 
 **What it doesn't say.** Store visits aren't sales. The text says whether the gap is bigger than luck, not that the page caused it.
 
-- "What was counted" and "Your what-if" are labeled apart, and a browser test checks that the counts and bars stay the same at every stop.
+- The counts and the slider's result are drawn apart, and a browser test checks that the counts and bars stay the same at every stop.
 - The sum is in the knowledge view and the saved files, not on the main page.
 - The other three questions have no slider, and one line that points here. They have no counts to reason about, and a slider there would only be decoration.
 
 ## How it ends
 
-The last screen's main button is "How I built this", which opens the case study. "Try another" sits beside it and goes back to the first choice without clearing anything. One quiet link opens the first version's write, check, approve and publish workflow in a new tab.
+The last screen's main button is "How I built this", which opens the case study. "Try another" sits beside it and goes back to the first choice without clearing anything. One quiet link opens the first version's write, check, approve and publish workflow in a new tab. Under the answer are the other two apps, by the question each one answers, and the way back to the site.
 
 ## Taken out because it got in the way
 
@@ -88,7 +88,7 @@ Nothing is saved or sent.
 
 - **A second app beside the first, sharing only the DOM helper.** The first version's workflow, checks and tests are untouched. Cost: two designs to keep working.
 - **A mattress review site instead of the first version's Tidewater Co-op.** The lane is one the author has worked in. Every name, number and document is invented. Cost: two fictional companies.
-- **One family look.** Overpass, ink, off-white and yellow are shared with the portfolio and the other apps. Red is Atlas's own.
+- **One family look.** Overpass, Source Serif italic for quiet lines, ink, off-white and yellow are shared with the portfolio and the other apps. Red is Atlas's own.
 - **Browser tests for both apps run in CI**, on the build that gets deployed.
 
 ## Still open
