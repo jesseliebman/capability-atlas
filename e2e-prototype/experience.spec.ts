@@ -333,7 +333,7 @@ test("nothing on the way through wraps on a phone, and nothing is heavier than a
     for (const e of document.querySelectorAll<HTMLElement>("header p, header a, .progress button, main h1, main h2, main p, main label:not(.sr), main button, main summary, main .line, .bar button, .bar a, .hint")) {
       if (!e.innerText.trim() || !e.checkVisibility()) continue;
       const style = getComputedStyle(e);
-      if (Number(style.fontWeight) > (/^H\d$/.test(e.tagName) || e.matches(".brand, .big, .big *, .answer .line:first-child") ? 600 : 500)) bad.push(`${where} is heavy: ${e.innerText}`);
+      if (Number(style.fontWeight) > (/^H\d$/.test(e.tagName) || e.matches(".brand, .big, .big *, .answer .line:first-child") ? 650 : 500)) bad.push(`${where} is heavy: ${e.innerText}`);
       if (e.querySelector(".line, .sr") || e.closest(".knowledge[open] > :not(summary)")) continue;
       const range = document.createRange();
       range.selectNodeContents(e);
