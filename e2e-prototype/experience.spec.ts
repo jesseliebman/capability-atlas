@@ -68,13 +68,20 @@ test("the source opens right under the sentence you pressed", async ({ page }) =
   await expect(page.getByRole("button", { name: /About two and a half weeks/ })).toBeFocused();
 });
 
-test("the question box quotes its source, or says nobody wrote it down", async ({ page }) => {
+test("the question box quotes its source, or says it couldn't find one", async ({ page }) => {
   await toEnd(page);
   await page.getByRole("button", { name: "How small is too small for a test?" }).click();
   await expect(page.locator(".reply")).toContainText("Goodbye interview with the head of page testing");
   await page.getByLabel("Your question").fill("Who should we hire next?");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".reply")).toContainText("Nobody wrote that down.");
+  await expect(page.locator(".reply")).toContainText("I couldn't find that.");
+  await expect(page.locator(".reply")).toContainText('No document says "hire".');
+  // On file, in words the box doesn't know. It must not say nobody wrote it down.
+  await page.getByLabel("Your question").fill("How many readers was each page shown to?");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#record")).toContainText("How many readers was each page shown to?");
+  await expect(page.locator(".reply")).toContainText("I couldn't find that.");
+  await expect(page.locator(".reply")).not.toContainText("Nobody wrote");
 });
 
 test("the whole path works by keyboard alone", async ({ page }) => {

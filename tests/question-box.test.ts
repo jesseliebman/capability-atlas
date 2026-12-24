@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ANSWERS, CLAIMS, MEANINGS } from "../prototypes/experience/corpus";
-import { ask, ideasIn } from "../prototypes/experience/logic";
+import { ask, ideasIn, missed } from "../prototypes/experience/logic";
 import { ANSWERED_BY, IDEA_OF, FILLER } from "../prototypes/experience/wording";
 import { HELD_BACK } from "./questions-held-back";
 import { QUESTIONS, TRAPS, type Asked } from "./questions";
@@ -17,6 +17,15 @@ describe("question box: the questions held back until the matching was finished"
   it.each(HELD_BACK.map((a) => [a.q, a] as const))("never answers a different question: %s", (_, a) => expect(mark(a)).not.toBe("wrong"));
   // The two it misses are left as they were found. Fixing them would turn this into one more set it was built for.
   it("misses two", () => expect(HELD_BACK.filter((a) => mark(a) === "honest miss").map((a) => a.q)).toEqual(["How quickly can you tell me which number is right?", "What do you need from me before a test?"]));
+});
+
+describe("question box: what a miss may claim", () => {
+  const says = (q: string) => { const a = ask(q); return a.ok ? a.lead.id : missed(a); };
+  // Each of these is answered by a line on file that the matching doesn't reach.
+  it.each(["How many readers saw each page?", "How many readers was each page shown to?", "How long did setup take?", "How many readers did the old page send?", "What is the most common request?", "Is a sale inside the window lost?", "Who decides changes to a number?", "What did the 2024 slide say?", ...HELD_BACK.filter((a) => mark(a) === "honest miss").map((a) => a.q)])("on file, so it can't say nobody wrote it down: %s", (q) => expect(says(q)).toBe("I couldn't find that."));
+  it("still says so for a gap somebody checked", () => { for (const { q } of QUESTIONS["information that is missing"].slice(0, 16)) expect(says(q), q).toBe("Nobody wrote that down."); });
+  it("says what happens to a sale still inside the window", () => expect(says("What happens to a sale still inside the return window?")).toBe("M2"));
+  it("never says no document has a word that a title does", () => expect(ask("What did the 2024 slide say?")).toMatchObject({ missing: [] }));
 });
 
 describe("question box: how it decides", () => {

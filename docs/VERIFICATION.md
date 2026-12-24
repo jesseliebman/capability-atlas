@@ -78,7 +78,7 @@ Type check clean; 258 unit tests pass; 64 browser tests pass in Chrome against t
 
 ### The question box
 
-The questions in `tests/questions.ts` were written down before the matching was changed. "Right" is the line that answers it, or "nobody has written that down" when nobody did. An honest miss says "nobody has written that down" when somebody had. Wrong is a confident answer to a different question.
+The questions in `tests/questions.ts` were written down before the matching was changed. "Right" is the line that answers it, or no answer when nobody wrote one down. An honest miss gives no answer when there was one on file. Wrong is a confident answer to a different question.
 
 | Group | Questions | Before: right, miss, wrong | Now: right, miss, wrong |
 |---|---|---|---|
@@ -94,6 +94,10 @@ The questions in `tests/questions.ts` were written down before the matching was 
 The held-back questions were written with the others and by the same author, so they are a check against tuning, not an outside test. The two misses are "How quickly can you tell me which number is right?" and "What do you need from me before a test?" They were left alone. Another 32 trick questions, found while building, are in the tests as well: each must get no answer.
 
 The matching is a hand-kept list. Somebody's own wording will miss more often than these do.
+
+### What a miss says
+
+Every miss used to say "Nobody wrote that down", even for facts on file that the matching didn't reach, such as how many readers each page was shown to. Now only the four known gaps say it. Every other miss says "I couldn't find that." Ten questions with an answer on file, the two misses above among them, are held to that in `tests/question-box.test.ts`. Whether a miss that isn't a known gap is truly missing is still not something the page can tell.
 
 ### Other browsers
 

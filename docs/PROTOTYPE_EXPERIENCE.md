@@ -35,7 +35,7 @@ Browser tests hold two rules at phone and laptop size:
 1. **Scattered.** The first screen says how many documents the answer is spread over.
 2. **Connected and clear.** The first line answers the question, or says no result is on file. Then come its limits and what's missing. How to work with the team is folded away. The page says how many it was put together from. Each sentence opens to show who said it, and which source won when two disagreed.
 3. **Reusable.** "See what an AI would be given" opens the answer and everything on file about that question: facts, sources, what the words mean, caveats, what's missing, and what the slider shows, in words. It saves as JSON or Markdown.
-4. **Searchable.** Ask a question and the same fact is there twice: as a person reads it, and, folded away, as data an AI could read. No AI or search engine is connected. When nobody wrote the answer down, both say so.
+4. **Searchable.** Ask a question and the same fact is there twice: as a person reads it, and, folded away, as data an AI could read. No AI or search engine is connected. When a known gap is asked about, both say nobody wrote it down. When the box just can't find an answer, it says that instead.
 
 All of it reads one file, `prototypes/experience/corpus.ts`. A browser test checks that the number of documents named is exactly the number quoted.
 
@@ -73,7 +73,7 @@ It took nine presses to reach the end. Five of them walked through how a fair te
 | A polished experience made from it | The questions, the answers and the question box all read the same facts |
 | Machine-readable content | "See what an AI would be given", on the answer and under each reply on the last step |
 | Interaction that teaches something | The slider on "Did the new page work?" |
-| Source-backed answers | The question box quotes a stored sentence and its source, or says nobody wrote it down |
+| Source-backed answers | The question box quotes a stored sentence and its source, says nobody wrote it down for a known gap, or says it couldn't find an answer |
 
 ## Functional and simulated
 

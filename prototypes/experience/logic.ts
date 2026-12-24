@@ -54,9 +54,11 @@ export function ideasIn(question: string): { ideas: Set<string>; unknown: string
 }
 const has = (ideas: Set<string>, needs: string) => needs.split(" ").every((n) => n.split("|").some((x) => ideas.has(x)));
 const LINES = new Map([...ANSWERS, ...CLAIMS, ...MEANINGS].map((l): [string, Said] => [l.id, l]));
-const ON_FILE = new Set(SOURCES.flatMap((s) => s.lines.flatMap((l) => l.text.toLowerCase().match(/[a-z]+/g) ?? [])));
+const ON_FILE = new Set(SOURCES.flatMap((s) => [s.title, s.kind, ...s.lines.map((l) => l.text)].flatMap((t) => t.toLowerCase().match(/[a-z]+/g) ?? [])));
 
 /** `gap` is the published gap the question lands on. `missing` is the words no document uses. */
+/** What a miss may claim. Only a gap somebody checked can say nobody wrote it down. Any other miss may be on file in other words. */
+export const missed = (a: { gap?: string }) => (a.gap ? "Nobody wrote that down." : "I couldn't find that.");
 export type Answer = { ok: true; lead: Said } | { ok: false; gap?: string; missing: string[] };
 /** The line that answers this question, or nothing. Every idea in the question has to be one the line covers. */
 export function ask(question: string): Answer {
@@ -70,6 +72,6 @@ export function ask(question: string): Answer {
     // Two different lines that fit equally well is a guess, so it isn't an answer.
     if (best.length === 1) return { ok: true, lead: LINES.get(best[0]!)! };
   }
-  const gap = MISSING_FOR.find(([, needs]) => has(ideas, needs))?.[0];
+  const gap = MISSING_FOR.find(([, needs, unless]) => has(ideas, needs) && !unless?.split(" ").some((i) => ideas.has(i)))?.[0];
   return { ok: false, ...(gap && { gap: GAPS[gap]! }), missing: [...new Set(unknown.filter((w) => w.length > 1 && !ON_FILE.has(w)))] };
 }
