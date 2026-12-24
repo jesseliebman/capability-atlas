@@ -1,4 +1,4 @@
-import { ANSWERS, CLAIMS, COUNTED, GAPS, MEANINGS, SOURCES, type Said } from "./corpus";
+import { ANSWERS, CLAIMS, COUNTED, GAPS, MEANINGS, NOT_YET, SOURCES, type Said } from "./corpus";
 import { ANSWERED_BY, FILLER, IDEA_OF, MISSING_FOR, PHRASES, POLITE } from "./wording";
 
 /* ---------- the what-if: how uneven could the two groups be before luck explains the rest? ---------- */
@@ -53,7 +53,7 @@ export function ideasIn(question: string): { ideas: Set<string>; unknown: string
   return { ideas, unknown };
 }
 const has = (ideas: Set<string>, needs: string) => needs.split(" ").every((n) => n.split("|").some((x) => ideas.has(x)));
-const LINES = new Map([...ANSWERS, ...CLAIMS, ...MEANINGS].map((l): [string, Said] => [l.id, l]));
+const LINES = new Map([...ANSWERS, ...NOT_YET, ...CLAIMS, ...MEANINGS].map((l): [string, Said] => [l.id, l]));
 const ON_FILE = new Set(SOURCES.flatMap((s) => [s.title, s.kind, ...s.lines.map((l) => l.text)].flatMap((t) => t.toLowerCase().match(/[a-z]+/g) ?? [])));
 
 /** `gap` is the published gap the question lands on. `missing` is the words no document uses. */

@@ -74,3 +74,15 @@ Static TypeScript app, Vite, Vitest, no runtime dependencies. A pure, DOM-free c
 
 ## Definition of done
 All 32 criteria met or explicitly recorded as not met in `VERIFICATION.md` with the reason. The portfolio is updated with the demo link and case study only after this.
+
+## The front page (added 2026-12-24)
+The criteria above are for the first version. These are for the new design. Tests are in `tests/replies.test.ts`, `tests/question-box.test.ts` and `e2e-prototype/experience.spec.ts`.
+
+- **FP-01** Only a gap listed in `GAPS` says "Nobody wrote that down", on the page, in the spoken message and in the record. Any other miss says "I couldn't find that."
+- **FP-02** A miss shows up to three source lines headed "These may not answer it." They are never given as an answer. A replaced line is shown with the line that replaced it.
+- **FP-03** When nothing is related, the reply offers a question that works.
+- **FP-04** The page, the spoken message and the record agree for all five replies.
+- **FP-05** No question in any test set gets an answer to a different question.
+- **FP-06** At least three of the four starter questions give a real answer. One with no result on file is called a gap before it is pressed. This replaces two starters that led to "No result is on file yet."
+- **FP-07** The first screen says whose demo it is and what it shows, with a link to the case study. The first question stays on the screen at 345 by 647. The sentence is on the first step only. It is the one exception to the rule that no line wraps at 390px: it may take three lines.
+- **FP-08** No sideways scroll and no axe violations for every reply at 320, 345, 390 and 1280px.

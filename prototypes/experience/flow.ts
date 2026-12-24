@@ -19,7 +19,7 @@ export interface Step {
   back?: () => boolean;
 }
 /** `picked` goes in the address after the step, as in #answer/test. `restore` is given it back, and "" when there is none. */
-export interface FlowOptions { picked: () => string; restore: (picked: string) => void; product: string; note: string; /** The case study, offered on the last step. */ built: string; steps: Step[]; allowed: () => number }
+export interface FlowOptions { picked: () => string; restore: (picked: string) => void; product: string; note: string; /** Whose demo this is and what it shows. Said once, on the first step, with a link to the case study. */ about: string; /** The case study, offered on the last step too. */ built: string; steps: Step[]; allowed: () => number }
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, seen = 0;
@@ -33,6 +33,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 
   const built = el("a", { id: "built", class: "next", href: o.built }, "How I built this");
   const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = o.steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another");
+  const about = el("p", { class: "about" }, o.about, " ", el("a", { id: "about", href: o.built }, "How I made it"));
   const bar = el("nav", { class: "bar", "aria-label": "Move between steps" }, count, back, hint, again, next, built);
 
   function redraw() {
@@ -47,6 +48,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     progress.replaceChildren(...o.steps.map((x, i) => el("li", {}, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > Math.min(seen, reach), onclick: () => go(i) }, el("span", { class: "sr" }, `Step ${i + 1}: `), x.label))));
     count.textContent = `Step ${at + 1} of ${o.steps.length}: ${o.steps[at]!.label}`;
     back.hidden = at === 0;
+    about.hidden = at !== 0;
     const end = typeof n !== "string" && "again" in n;
     built.hidden = again.hidden = !end;
     next.hidden = typeof n === "string" || end;
@@ -81,7 +83,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => fromAddress(true));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note)),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note), about),
     el("nav", { class: "path", "aria-label": "Steps" }, progress),
     screen,
     bar,
@@ -98,8 +100,8 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex: "-1" }, text), sub ? el("p", { class: "sub" }, sub) : null];
 
 /** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
-const OTHERS = [
-  ["qf", "Which customers stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
+export const OTHERS = [
+  ["qf", "Which channels bring customers who stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
   ["pf", "Why do people quit early?", "ProductFoundry", "https://jesseliebman.github.io/productfoundry-ai/"],
 ] as const;
 export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),

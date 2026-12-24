@@ -44,15 +44,15 @@ for (const [width, height] of [[1280, 720], [375, 667]] as const)
   });
 
 test("Back and the browser's own Back both return to the step before", async ({ page }) => {
-  await question(page, "Which page should we fix next?");
-  const answer = page.getByRole("heading", { level: 1, name: "Which page should we fix next?" });
+  await question(page, "How do we pick a page to fix?");
+  const answer = page.getByRole("heading", { level: 1, name: "How do we pick a page to fix?" });
   await expect(answer).toBeFocused();
   await next(page).click();
   await expect(page.getByRole("heading", { name: "Now ask your own." })).toBeVisible();
   await page.goBack();
   await expect(answer).toBeVisible();
   await page.locator("#back").click();
-  await expect(page.getByRole("button", { name: "Which page should we fix next?" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "How do we pick a page to fix?" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the source opens right under the sentence you pressed", async ({ page }) => {
@@ -75,7 +75,7 @@ test("the question box quotes its source, or says it couldn't find one", async (
   await page.getByLabel("Your question").fill("Who should we hire next?");
   await page.keyboard.press("Enter");
   await expect(page.locator(".reply")).toContainText("I couldn't find that.");
-  await expect(page.locator(".reply")).toContainText('No document says "hire".');
+  await expect(page.locator(".reply")).toContainText("These may not answer it.");
   // On file, in words the box doesn't know. It must not say nobody wrote it down.
   await page.getByLabel("Your question").fill("How many readers was each page shown to?");
   await page.keyboard.press("Enter");
@@ -91,7 +91,7 @@ test("the whole path works by keyboard alone", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Now ask your own.");
 });
 
-for (const width of [320, 375, 768, 1280])
+for (const width of [320, 345, 375, 390, 768, 1280])
   test(`no sideways scroll and no accessibility violations on any step at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -102,14 +102,14 @@ for (const width of [320, 375, 768, 1280])
     await page.getByRole("slider").fill("60");
     await page.locator("#knowledge").click();
     await check("answer, slider moved and everything open"); await next(page).click(); await check("ask");
-    await page.getByRole("button", { name: "Who should we hire next?" }).click();
+    await page.getByRole("button", { name: "When does the return window close?" }).click();
     for (const d of await page.locator("summary").all()) await d.click();
     await check("end");
   });
 
 test("the answer counts the documents it came from, and quotes every one of them", async ({ page }) => {
   await expect(page.locator(".aside")).toContainText("scattered over 7 documents");
-  await question(page, "Which page should we fix next?");
+  await question(page, "How do we pick a page to fix?");
   const quoted = new Set<string>();
   await page.locator("#team").click();
   for (const c of await page.locator(".cl").all()) {
@@ -184,7 +184,7 @@ test("only the question with counts behind it has a slider, and it starts over w
   await expect(page.getByRole("slider")).toHaveValue("0");
 });
 
-for (const name of ["Did the new page work?", "Did people keep the mattress?", "Which page should we fix next?", "Which number is right?"])
+for (const name of ["Did the new page work?", "Did people keep the mattress?", "How do we pick a page to fix?", "Which number is right?"])
   test(`the knowledge behind the page says everything the page says: ${name}`, async ({ page }) => {
     await question(page, name);
     await page.getByText("See what an AI would be given").click();
@@ -216,10 +216,10 @@ test("people and software are given the same fact, and the same gap", async ({ p
   let r = await record();
   await expect(page.locator(".reply .big")).toHaveText(r.answer);
   await expect(page.locator(".reply q").first()).toHaveText(r.sources[0].quote);
-  await page.getByRole("button", { name: "Who should we hire next?" }).click();
+  await page.getByRole("button", { name: "When does the return window close?" }).click();
   r = await record();
   expect(r.answer).toBeNull();
-  expect(r.notFound).toContain("hire");
+  await expect(page.locator(".reply")).toContainText(r.missing);
 });
 
 for (const width of [320, 375, 1280])
@@ -268,7 +268,7 @@ for (const width of [320, 345, 375])
     await check(STEPS[0][1]);
   });
 
-for (const [id, start] of [["test", /^The new page got 600 store visits\. The old one got 500\./], ["kept", /^No result is on file yet/], ["next", /^No result is on file yet/], ["number", /^The pillow guide has two numbers\. \$36,000/]] as const)
+for (const [id, start] of [["test", /^The new page got 600 store visits\. The old one got 500\./], ["kept", /^No result is on file yet/], ["next", /^Send the team traffic and payouts\./], ["number", /^The pillow guide has two numbers\. \$36,000/]] as const)
   test(`the answer comes first and is all on the screen: ${id}`, async ({ page }) => {
     await page.setViewportSize({ width: 345, height: 740 });
     await page.locator(`#q-${id}`).click();
@@ -286,7 +286,7 @@ for (const [id, start] of [["test", /^The new page got 600 store visits\. The ol
   });
 
 test("the limit on fixing pages is in plain sight", async ({ page }) => {
-  await question(page, "Which page should we fix next?");
+  await question(page, "How do we pick a page to fix?");
   await expect(page.getByRole("button", { name: /It can't prove a new one would\./ })).toBeVisible();
 });
 
@@ -338,10 +338,12 @@ test("typed questions get the line that answers them, or a plain no", async ({ p
 /** Say less: one short sentence to a line, and every line fits a phone. Quoted documents and anything folded away may run on. */
 test("nothing on the way through wraps on a phone, and nothing is heavier than a heading", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  // The one exception: who made this and what it shows is a set sentence shared by three apps. It may take three lines, on the first step only.
+  expect(await page.locator("p.about").evaluate((e) => Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight)))).toBeLessThanOrEqual(3);
   const look = (at: string) => page.evaluate((where) => {
     const bad: string[] = [];
     for (const e of document.querySelectorAll<HTMLElement>("header p, header a, .progress button, main h1, main h2, main p, main label:not(.sr), main button, main summary, main .line, .bar button, .bar a, .hint")) {
-      if (!e.innerText.trim() || !e.checkVisibility()) continue;
+      if (!e.innerText.trim() || !e.checkVisibility() || e.matches(".about, .about *")) continue;
       const style = getComputedStyle(e);
       if (Number(style.fontWeight) > (/^H\d$/.test(e.tagName) || e.matches(".brand, .big, .big *, .answer .line:first-child") ? 650 : 500)) bad.push(`${where} is heavy: ${e.innerText}`);
       if (e.querySelector(".line, .sr") || e.closest(".knowledge[open] > :not(summary)")) continue;
@@ -363,3 +365,93 @@ test("nothing on the way through wraps on a phone, and nothing is heavier than a
   for (const i of [0, 1, 2]) { await page.locator(`#t-${i}`).click(); bad.push(...await look(`asked ${i}`)); }
   expect(bad).toEqual([]);
 });
+
+/* ---------- the five replies, the starters and who made this ---------- */
+const REPLIES = [
+  ["answered", "How long does a page test take?", /^About two and a half weeks/],
+  ["sources disagree", "How small is too small for a test?", /^Under 500 clicks/],
+  ["known gap", "When does the return window close?", /^Nobody wrote that down\.$/],
+  ["closest lines", "Why do requests get stuck?", /^I couldn't find that\.$/],
+  ["no match", "What is the weather in Paris?", /^I couldn't find that\.$/],
+] as const;
+const squash = (s: string) => s.replace(/\s+/g, " ").trim();
+const typed = async (page: Page, q: string) => { await page.getByLabel("Your question").fill(q); await page.keyboard.press("Enter"); };
+
+for (const [kind, q, start] of REPLIES)
+  test(`what is shown, spoken and saved agree: ${kind}`, async ({ page }) => {
+    await toEnd(page);
+    await typed(page, q);
+    await page.getByText("See what an AI would be given").click();
+    const record = JSON.parse(await page.locator("#record").innerText()), reply = page.locator(".reply");
+    await expect(reply.locator(".big")).toHaveText(start);
+    expect(record.reply).toBe(kind);
+    expect(squash((await page.locator("p[role=status]").textContent())!)).toBe(record.says);
+    const shown = squash(await reply.innerText());
+    for (const sentence of record.says.split(/(?<=[.?:]) (?=[A-Z])/)) expect(shown).toContain(sentence);
+    expect(record.answer === null).toBe(!["answered", "sources disagree"].includes(kind));
+    if (kind !== "known gap") expect(shown + record.says).not.toMatch(/nobody (has )?(wrote|written)/i);
+    expect(await reply.locator("q").allInnerTexts()).toEqual((record.sources ?? record.closest?.lines ?? []).map((l: { quote: string }) => l.quote));
+  });
+
+for (const width of [320, 345, 390, 1280])
+  test(`every reply fits and passes axe at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await toEnd(page);
+    for (const [kind, q] of REPLIES) {
+      await typed(page, q);
+      await expect(page.locator(".reply .big")).toBeInViewport({ ratio: 1 });
+      expect(await sideways(page), kind).toBeLessThanOrEqual(0);
+      expect(await scan(page), kind).toEqual([]);
+    }
+  });
+
+test("closest lines are headed as unsure, and a replaced one says so", async ({ page }) => {
+  await toEnd(page);
+  await typed(page, "Can I trust the 200 number?");
+  const near = page.getByRole("list", { name: "These may not answer it." });
+  await expect(near.getByRole("listitem").filter({ hasText: "A test needs at least 200 clicks." })).toContainText("A newer document replaced this: “Under 500 clicks I would not run it.");
+  expect(await near.getByRole("listitem").count()).toBeLessThanOrEqual(3);
+  await expect(page.locator(".reply")).toHaveClass(/none/);
+});
+
+test("nothing related still leaves a question that works, by keyboard", async ({ page }) => {
+  await toEnd(page);
+  await typed(page, "What is the weather in Paris?");
+  await expect(page.locator(".reply")).toContainText('No document says "weather" or "paris".');
+  await page.locator("#works").focus(); await page.keyboard.press("Enter");
+  await expect(page.locator(".reply")).toContainText("Under 500 clicks, don't test.");
+  await expect(page.getByLabel("Your question")).toHaveValue("How small is too small for a test?");
+  // The button that was pressed is gone, so the keyboard has to land somewhere useful.
+  await expect(page.getByLabel("Your question")).toBeFocused();
+});
+
+test("three of the four starters lead to an answer, and the other is called a gap first", async ({ page }) => {
+  await expect(page.locator(".lane")).toHaveCount(4);
+  const gaps: string[] = [];
+  for (const id of await page.locator(".lane").evaluateAll((all) => all.map((e) => e.id))) {
+    const lane = page.locator(`#${id}`), gap = await lane.locator(".gap").count();
+    if (gap) { gaps.push(id); await expect(lane).toContainText("A gap: no result on file yet"); }
+    await lane.click();
+    const answer = expect(page.locator(".answer .cl"));
+    await (gap ? answer : answer.not).toContainText("No result is on file");
+    await page.locator("#back").click();
+  }
+  expect(gaps).toEqual(["q-kept"]);
+});
+
+for (const [width, height] of [[345, 647], [390, 844], [1280, 720]] as const)
+  test(`the first screen says who made this, once, and the first question is still on it, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const about = page.locator("p.about");
+    await expect(about).toHaveText("A demo by Jesse Liebman. It shows how to answer from sources, and admit the gaps. How I made it");
+    await expect(about).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("link", { name: "How I made it" })).toHaveAttribute("href", "https://jesseliebman.github.io/jesse-liebman-portfolio/case-studies/capability-atlas/");
+    expect(await page.evaluate(() => document.querySelector(".lane")!.getBoundingClientRect().bottom <= document.querySelector(".bar")!.getBoundingClientRect().top)).toBe(true);
+    // Not in anything that is announced, and gone after the first step, so a screen reader meets it once.
+    expect(await about.evaluate((e) => !!e.closest("[role=status], [aria-live]"))).toBe(false);
+    await question(page);
+    await expect(about).toBeHidden();
+    await next(page).click();
+    await expect(about).toBeHidden();
+  });

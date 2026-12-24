@@ -8,7 +8,7 @@ export type Field = "answer" | "time" | "need" | "notFor" | "method" | "limit";
 export interface Claim { id: string; cap: string; field: Field; text: string; cites: string[]; note?: string }
 /** A line the page or the question box can say: a claim, the line that opens an answer, or what a word means. */
 export interface Said { id: string; cap: string; text: string; cites: string[]; note?: string; /** What the quotes can't show by themselves. */ basis?: string }
-export interface Capability { id: string; question: string; name: string }
+export interface Capability { id: string; question: string; name: string; /** Said beside the question before anybody presses it, when the documents hold no result. */ gap?: string }
 
 export const COMPANY = "Pillow Fort";
 export const FIELD_LABEL: Record<Field, string> = {
@@ -59,9 +59,9 @@ export const SOURCES: Source[] = [
 
 export const CAPABILITIES: Capability[] = [
   { id: "test", question: "Did the new page work?", name: "Page test" },
-  { id: "kept", question: "Did people keep the mattress?", name: "Kept-sale read" },
-  { id: "next", question: "Which page should we fix next?", name: "Fix-next read" },
+  { id: "next", question: "How do we pick a page to fix?", name: "Fix-next read" },
   { id: "number", question: "Which number is right?", name: "Number check" },
+  { id: "kept", question: "Did people keep the mattress?", name: "Kept-sale read", gap: "A gap: no result on file yet" },
 ];
 
 export const CLAIMS: Claim[] = [
@@ -98,8 +98,12 @@ export const CLAIMS: Claim[] = [
 export const ANSWERS: Said[] = [
   { id: "A1", cap: "test", text: "The new page got 600 store visits. The old one got 500. That's more than luck would explain. It doesn't prove the page did it.", cites: ["K5.1", "K5.4", "K4.5"], basis: "Luck alone could explain a gap of about 61. Nobody wrote down how readers were split, so the page can't get the credit." },
   { id: "A2", cap: "kept", text: "No result is on file yet. The team can find out.", cites: ["K4.2", "K7.2"], basis: `None of the ${SOURCES.length} documents has a result. These lines say what gets counted.` },
-  { id: "A3", cap: "next", text: "No result is on file yet. The team can find out.", cites: ["K4.1", "K7.3"], basis: `None of the ${SOURCES.length} documents has a result. These lines say what gets counted.` },
+  { id: "A5", cap: "next", text: "Send the team traffic and payouts. With both, it took eight working days. Without them, requests stalled.", cites: ["K6.3", "K7.3"], basis: `The team puts what each page earns beside how many visitors it gets. None of the ${SOURCES.length} documents says which page to fix.` },
   { id: "A4", cap: "number", text: "The pillow guide has two numbers. $36,000 is the sales people kept. $52,000 is every sale. Neither is wrong.", cites: ["K2.1", "K2.2"] },
+];
+/** Asked often enough to have a line of its own, though no document holds the result. Only the question box says it. */
+export const NOT_YET: Said[] = [
+  { id: "A3", cap: "next", text: "No result is on file yet. The team can find out.", cites: ["K4.1", "K7.3"], basis: `None of the ${SOURCES.length} documents has a result. These lines say what gets counted.` },
 ];
 /** What a word means, as a sentence the question box can say. */
 export const MEANINGS: Said[] = [

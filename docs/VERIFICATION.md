@@ -127,3 +127,23 @@ axe's best-practice rules, including the one about landmarks, now run on every s
 ### Not done
 
 A real phone, a real screen reader, Safari itself, or anybody seeing it for the first time.
+
+## Closest lines (2026-12-24)
+
+Type check clean; 315 unit tests pass; 82 browser tests pass in Chromium against the production build (59 of the new design and what the site serves, 23 of the first version).
+
+A question nothing answers now gets up to three source lines headed "These may not answer it."
+
+| Questions | Count | Wrong answers | A right line shown |
+|---|---|---|---|
+| Reported as on file but refused | 7 | 0 | 7 |
+| More on file, used while building | 10 | 0 | 10 |
+| Second held-back set: on file | 16 | 0 | 13 |
+| Second held-back set: not on file | 6 | 0 | none exists. 5 showed lines that don't help, 1 was a known gap |
+| Second held-back set: off topic | 6 | 0 | none exists. 2 showed lines that don't help, 4 said nothing was related |
+
+The first two rows were used to build the search, so they say nothing about new questions. The second held-back set (`tests/questions-second-set.ts`) was committed before the search was written and run once, after it was finished. The same author wrote the questions and the search, so it is a check against tuning, not an outside test.
+
+The three on-file questions that showed nothing: "How big was the audience for each version?", "What do people ask your team for most often?" and "Is 25 people enough to say anything?" They were left alone. None of the 16 on-file questions was answered outright.
+
+The older sets still give no wrong answers.

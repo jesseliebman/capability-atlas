@@ -2,7 +2,9 @@ import "./style.css";
 import { el } from "../../src/ui/dom";
 import { answerFor, CAPABILITIES, claimsFor, COUNTED, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF, type Field, type Said } from "./corpus";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
-import { ask, howItWorks, missed, readIf } from "./logic";
+import type { Near } from "./closest";
+import { howItWorks, readIf } from "./logic";
+import { MAY_NOT, recordOf, replyTo, type Reply } from "./reply";
 import { topicMarkdown, topicRecord } from "./topic";
 
 const state = { cap: "", claim: "", asked: "", supposed: 0, team: false };
@@ -28,7 +30,7 @@ function pick(id: string) { choose(id); flow.go(1); }
 const drawPick = (): Kid[] => [
   ...title("What do you want to know?", "You're rebuilding a mattress review page."),
   el("p", { class: "aside" }, `The answers are scattered over ${SOURCES.length} documents.`),
-  el("div", { class: "lanes", role: "group", "aria-label": "Pick a question" }, ...CAPABILITIES.map((c) => el("button", { type: "button", class: "lane", id: `q-${c.id}`, "aria-pressed": String(state.cap === c.id), onclick: () => pick(c.id) }, el("span", {}, c.question), el("span", { class: "arrow", "aria-hidden": "true" }, "→")))),
+  el("div", { class: "lanes", role: "group", "aria-label": "Pick a question" }, ...CAPABILITIES.map((c) => el("button", { type: "button", class: "lane", id: `q-${c.id}`, "aria-pressed": String(state.cap === c.id), onclick: () => pick(c.id) }, el("span", {}, el("span", { class: "line" }, c.question), ...(c.gap ? [" ", el("small", { class: "line gap" }, c.gap)] : [])), el("span", { class: "arrow", "aria-hidden": "true" }, "→")))),
 ];
 
 /* ---------- 2. the answer, and who said it ---------- */
@@ -112,27 +114,30 @@ const drawAnswer = (): Kid[] => {
 };
 
 /* ---------- 3. ask your own ---------- */
-const TRY = ["How small is too small for a test?", "Which revenue number is right?", "Who should we hire next?"];
+const TRY = ["How small is too small for a test?", "Which revenue number is right?", "When does the return window close?"];
 const box = el("input", { id: "q", type: "text", autocomplete: "off", placeholder: "Or type your own" });
-const askIt = (q: string) => { state.asked = q; box.value = q; flow.redraw(); show(".reply"); const a = q ? ask(q) : null; if (a) flow.say(a.ok ? a.lead.text : missed(a)); };
-/** The same line, from the same file, as data. */
-function asSoftware(a: ReturnType<typeof ask>): HTMLElement {
-  const record = a.ok
-    ? { question: state.asked, answer: a.lead.text, sources: a.lead.cites.map((id) => { const l = lineById.get(id)!; return { title: l.source.title, date: l.source.date, quote: l.text }; }), ...(a.lead.note && { disagreement: a.lead.note }), ...(a.lead.basis && { basis: a.lead.basis }) }
-    : { question: state.asked, answer: null, ...(a.gap && { missing: a.gap }), notFound: a.missing };
-  return el("details", { class: "software", open: !!document.querySelector<HTMLDetailsElement>(".software")?.open }, el("summary", {}, "See what an AI would be given"), el("pre", { id: "record", tabindex: "0", "aria-label": "This answer as JSON" }, JSON.stringify(record, null, 1)));
+const askIt = (q: string) => { state.asked = q; box.value = q; flow.redraw(); show(".reply"); if (q) flow.say(replyTo(q).spoken); };
+/** The same reply, as data. */
+function asSoftware(r: Reply): HTMLElement {
+  return el("details", { class: "software", open: !!document.querySelector<HTMLDetailsElement>(".software")?.open }, el("summary", {}, "See what an AI would be given"), el("pre", { id: "record", tabindex: "0", "aria-label": "This answer as JSON" }, JSON.stringify(recordOf(state.asked, r), null, 1)));
 }
-function reply(): HTMLElement {
-  const a = ask(state.asked);
-  if (a.ok) return el("div", { class: "reply" }, el("p", { class: "big" }, ...lines(a.lead.text)), quoteLines(a.lead));
-  return el("div", { class: "reply none" }, el("p", { class: "big" }, missed(a)), el("p", {}, ...lines(a.gap ?? (a.missing.length ? `No document says ${a.missing.map((m) => `"${m}"`).join(" or ")}. It won't guess. Try other words.` : "It won't guess. Try other words."))));
+/** Lines that may have nothing to do with the question. They look like a list of quotes, never like the answer. */
+const nearLines = (near: Near[]) => [
+  el("h2", { id: "near-h" }, MAY_NOT),
+  el("ul", { class: "lines near", "aria-labelledby": "near-h" }, ...near.map(({ line, source, replacedBy }) => el("li", {}, el("q", {}, line.text), el("small", {}, `${source.title}, ${source.date.slice(0, 4)}`), replacedBy ? el("p", { class: "replaced" }, `A newer document replaced this: “${replacedBy.text}”`) : null))),
+];
+function drawReply(r: Reply): HTMLElement {
+  if (r.lead) return el("div", { class: "reply" }, el("p", { class: "big" }, ...lines(r.headline)), quoteLines(r.lead));
+  return el("div", { class: "reply none" }, el("p", { class: "big" }, r.headline),
+    ...(r.near ? nearLines(r.near) : r.detail.map((t) => el("p", {}, t))),
+    r.instead ? el("button", { type: "button", id: "works", class: "link", onclick: () => { askIt(r.instead!); box.focus({ preventScroll: true }); } }, r.instead) : null);
 }
 const drawAsk = (): Kid[] => [
   ...title("Now ask your own.", "The last one has no answer on file."),
   el("div", { class: "asking" },
     el("div", {}, el("div", { class: "tries", role: "group", "aria-label": "Questions to try" }, ...TRY.map((t, i) => el("button", { type: "button", id: `t-${i}`, "aria-pressed": String(state.asked === t), onclick: () => askIt(t) }, t))),
       el("form", { onsubmit: (e) => { e.preventDefault(); askIt(box.value.trim()); } }, el("label", { for: "q", class: "sr" }, "Your question"), box, el("button", { type: "submit", id: "ask-btn" }, "Ask"))),
-    state.asked && el("div", {}, reply(), asSoftware(ask(state.asked)),
+    state.asked && el("div", {}, drawReply(replyTo(state.asked)), asSoftware(replyTo(state.asked)),
       el("p", { class: "behind" }, el("a", { href: "first-version/#/work", target: "_blank", rel: "noopener", id: "workflow" }, "See how a page gets approved", el("span", { class: "sr" }, " (opens in a new tab)")), " (first version)"))),
   state.asked && onward(),
 ];
@@ -140,6 +145,7 @@ const drawAsk = (): Kid[] => [
 /* ---------- the path ---------- */
 const flow = createFlow(document.getElementById("app")!, {
   product: "Capability Atlas",
+  about: "A demo by Jesse Liebman. It shows how to answer from sources, and admit the gaps.",
   note: "Pillow Fort is made up, and so are its numbers.",
   built: `${PORTFOLIO}case-studies/capability-atlas/`,
   allowed: () => (state.cap ? 2 : 0),
