@@ -61,7 +61,7 @@ function drawWhatIf(): HTMLElement {
   return el("section", { class: "whatif", "aria-labelledby": "whatif-h" },
     el("h2", { id: "whatif-h" }, WHAT_IF.title),
     el("div", { class: "counted" }, el("p", { class: "tag" }, "What was counted"), bar("New page", COUNTED.newPage, cut), bar("Old page", COUNTED.oldPage), el("p", { class: "from" }, ...lines(`${COUNTED.readersEach.toLocaleString("en-US")} readers saw each page. These are visits, not sales.`))),
-    el("div", { class: "supposed" }, el("p", { class: "tag" }, "Your what-if"), out, el("label", { for: "whatif" }, WHAT_IF.question), input),
+    el("div", { class: "supposed" }, el("p", { class: "tag" }, "Your turn: drag the slider"), out, el("label", { for: "whatif" }, WHAT_IF.question), input),
     result,
     el("p", { class: "from" }, ...lines(WHAT_IF.why)));
 }
@@ -103,8 +103,8 @@ const drawAnswer = (): Kid[] => {
   return [
     ...title(cap().question, `From ${sourcesOf(cites).length} documents. Press + to see who said it.`),
     list([answer], "answer"),
-    drawKnowledge(),
     tested && drawWhatIf(),
+    drawKnowledge(),
     list(limits),
     el("div", { class: "missing" }, el("h2", {}, "Still missing"), el("p", {}, GAPS[id]!)),
     drawTeam(team, list),
@@ -126,7 +126,7 @@ function asSoftware(a: ReturnType<typeof ask>): HTMLElement {
 function reply(): HTMLElement {
   const a = ask(state.asked);
   if (a.ok) return el("div", { class: "reply" }, el("p", { class: "big" }, ...lines(a.lead.text)), quoteLines(a.lead));
-  return el("div", { class: "reply" }, el("p", { class: "big" }, "Nobody wrote that down."), el("p", {}, ...lines(a.gap ?? (a.missing.length ? `There's nothing about ${a.missing.map((m) => `"${m}"`).join(" or ")}. So it won't make something up.` : "Nothing on file clearly answers it. Try asking a plainer way."))));
+  return el("div", { class: "reply none" }, el("p", { class: "big" }, "Nobody wrote that down."), el("p", {}, ...lines(a.gap ?? (a.missing.length ? `There's nothing about ${a.missing.map((m) => `"${m}"`).join(" or ")}. So it won't make something up.` : "Nothing on file clearly answers it. Try asking a plainer way."))));
 }
 const drawAsk = (): Kid[] => [
   ...title("Now ask your own.", "The last one has no answer on file."),
