@@ -81,7 +81,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   window.addEventListener("popstate", () => fromAddress(true));
 
   root.append(
-    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "By Jesse Liebman"), el("p", { class: "made-up" }, o.note)),
+    el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note)),
     el("nav", { class: "path", "aria-label": "Steps" }, progress),
     screen,
     bar,
@@ -96,3 +96,12 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 
 /** Every screen has one headline, and it takes focus when the screen changes. */
 export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex: "-1" }, text), sub ? el("p", { class: "sub" }, sub) : null];
+
+/** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
+const OTHERS = [
+  ["qf", "Which customers stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
+  ["pf", "Why do people quit early?", "ProductFoundry", "https://jesseliebman.github.io/productfoundry-ai/"],
+] as const;
+export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
+  el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),
+  el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));

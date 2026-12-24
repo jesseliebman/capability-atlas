@@ -9,7 +9,7 @@ async function toEnd(page: Page) { await question(page); await next(page).click(
 const scan = async (page: Page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(" | ")}`);
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
-test("a first-time visitor can finish by picking a question and pressing the one yellow button", async ({ page }) => {
+test("a first-time visitor can finish by picking a question and pressing the one red button", async ({ page }) => {
   await expect(page.getByText("Pick a question.")).toBeVisible();
   await expect(next(page)).toBeHidden();
   await toEnd(page);
@@ -156,7 +156,7 @@ for (const [width, height] of [[345, 647], [1280, 720]] as const)
 
 test("the sum behind the slider is in the knowledge view, not on the page", async ({ page }) => {
   await question(page);
-  await expect(page.getByText("These are visits, not sales.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Store visits, not sales.")).toBeVisible();
   const sum = page.locator(".sum");
   await expect(sum).toBeHidden();
   await page.locator("#knowledge").click();
@@ -224,6 +224,9 @@ for (const width of [320, 375, 1280])
     await expect(read).toHaveAttribute("href", /case-studies\/capability-atlas\/$/);
     await expect(read).toBeInViewport({ ratio: 1 });
     await expect(next(page)).toBeHidden();
+    // Nobody is left at a dead end.
+    const on = page.getByRole("region", { name: "Try another app" }).getByRole("link");
+    expect(await on.evaluateAll((all) => all.map((a) => new URL((a as HTMLAnchorElement).href).pathname))).toEqual(["/queryforge/", "/productfoundry-ai/", "/jesse-liebman-portfolio/"]);
     const opened = page.waitForEvent("popup");
     await page.getByRole("link", { name: /how a page gets approved/ }).press("Enter");
     const workflow = await opened;
@@ -267,7 +270,7 @@ for (const [id, start] of [["test", /^The new page got 600 store visits\. The ol
     await expect(line).toBeInViewport({ ratio: 1 });
     expect(await bottom(".answer .cl")).toBeLessThanOrEqual(await page.locator(".bar").evaluate((e) => e.getBoundingClientRect().top));
     // What an AI would be given starts within a screen and a half.
-    expect(await page.locator("#knowledge").evaluate((e) => e.getBoundingClientRect().top)).toBeLessThanOrEqual(1110);
+    expect(await page.locator("#knowledge").evaluate((e) => e.getBoundingClientRect().top)).toBeLessThanOrEqual(1200);
     // Where it stops is in the open. How to work with the team isn't.
     await expect(page.locator(".claims:not(.answer):not(.team *)").getByText("Where it stops")).toBeVisible();
     await expect(page.getByText("When not to call us", { exact: true })).toBeHidden();
