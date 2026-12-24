@@ -66,7 +66,7 @@ export const ANSWERED_BY: [id: string, needs: string, allows?: string][] = [
   ["A2", "KEEP PEOPLE|HOWMANY|RATE MATTRESS|SALE|BUY", "PAST"], ["A2", "RETURN MATTRESS HOWMANY|RATE", "PEOPLE PAST"], ["A2", "RETURN RATE"], ["A2", "RETURN PEOPLE PAST MATTRESS"],
   ["C07", "KEPTREAD TELL"], ["C08", "HOWLONG KEPTREAD", "TAKE"], ["C08", "HOWLONG TAKE FIND KEEP", "PEOPLE MATTRESS IF"], ["C09", "WHATDO NEED KEPTREAD"], ["C10", "WHEN NOT KEPTREAD", "RUN"], ["C11", "HOWDO KEPTREAD", "HOW WORK RUN"],
   ["C12", "LIMIT|TOOSMALL KEPTREAD", "SMALL HOW PEOPLE"], ["C12", "NUMERAL PEOPLE ENOUGH"],
-  ["M2", "KEEP SALE DEFINE|COUNT", "HOW STILL RETURN WINDOW"],
+  ["M2", "KEEP SALE DEFINE|COUNT", "HOW STILL RETURN WINDOW"], ["M2", "SALE STILL WINDOW", "RETURN HAPPEN COUNT KEEP"],
 
   ["A3", "WHICH PAGE FIX", "NEXT NEED"], ["A3", "WHATDO FIX NEXT", "PAGE"], ["A3", "WHICH PAGE WORST"], ["A3", "WHICH PAGE EARN|MAKE MOST", "REVENUE"],
   ["C13", "FIXREAD TELL"], ["C14", "HOWLONG FIXREAD", "TAKE"], ["C14", "HOWLONG TAKE FIND|PICK PAGE FIX", "WHICH NEXT"], ["C15", "WHATDO NEED PICK FIX", "PAGE WHICH NEXT"], ["C15", "WHATDO NEED FIXREAD"], ["C15", "WHY STALL REQUEST|FIXREAD"],
@@ -79,7 +79,8 @@ export const ANSWERED_BY: [id: string, needs: string, allows?: string][] = [
   ["M1", "MORE READER DEFINE"], ["M3", "RANGE DEFINE"],
 ];
 
-/** Questions that land on something the notes are known to lack. These only choose which gap to name, so extra words don't matter. */
-export const MISSING_FOR: [cap: string, needs: string][] = [
-  ["test", "PAY CHANGE"], ["kept", "WINDOW"], ["kept", "RETURN HOWLONG|WHEN|POLICY"], ["next", "COST FIX|PAGE"], ["number", "OWN DIFFER"], ["number", "WHO DECIDE OWN|NUMBER|DIFFER"],
+/** Questions that land on something the notes are known to lack. These only choose which gap to name, so extra words don't matter,
+ * except the ones in `unless`: with one of those, the question is about something the notes do say. */
+export const MISSING_FOR: [cap: string, needs: string, unless?: string][] = [
+  ["test", "PAY CHANGE"], ["kept", "WINDOW", "SALE STILL"], ["kept", "RETURN HOWLONG|WHEN|POLICY", "COUNT"], ["next", "COST FIX|PAGE"], ["number", "OWN DIFFER"], ["number", "WHO DECIDE OWN|NUMBER|DIFFER", "CHANGE"],
 ];

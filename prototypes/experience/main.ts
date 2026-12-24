@@ -2,7 +2,7 @@ import "./style.css";
 import { el } from "../../src/ui/dom";
 import { answerFor, CAPABILITIES, claimsFor, COUNTED, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF, type Field, type Said } from "./corpus";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
-import { ask, howItWorks, readIf } from "./logic";
+import { ask, howItWorks, missed, readIf } from "./logic";
 import { topicMarkdown, topicRecord } from "./topic";
 
 const state = { cap: "", claim: "", asked: "", supposed: 0, team: false };
@@ -114,7 +114,7 @@ const drawAnswer = (): Kid[] => {
 /* ---------- 3. ask your own ---------- */
 const TRY = ["How small is too small for a test?", "Which revenue number is right?", "Who should we hire next?"];
 const box = el("input", { id: "q", type: "text", autocomplete: "off", placeholder: "Or type your own" });
-const askIt = (q: string) => { state.asked = q; box.value = q; flow.redraw(); show(".reply"); const a = q ? ask(q) : null; if (a) flow.say(a.ok ? a.lead.text : "Nobody wrote that down."); };
+const askIt = (q: string) => { state.asked = q; box.value = q; flow.redraw(); show(".reply"); const a = q ? ask(q) : null; if (a) flow.say(a.ok ? a.lead.text : missed(a)); };
 /** The same line, from the same file, as data. */
 function asSoftware(a: ReturnType<typeof ask>): HTMLElement {
   const record = a.ok
@@ -125,7 +125,7 @@ function asSoftware(a: ReturnType<typeof ask>): HTMLElement {
 function reply(): HTMLElement {
   const a = ask(state.asked);
   if (a.ok) return el("div", { class: "reply" }, el("p", { class: "big" }, ...lines(a.lead.text)), quoteLines(a.lead));
-  return el("div", { class: "reply none" }, el("p", { class: "big" }, "Nobody wrote that down."), el("p", {}, ...lines(a.gap ?? (a.missing.length ? `There's nothing about ${a.missing.map((m) => `"${m}"`).join(" or ")}. So it won't make something up.` : "Nothing on file clearly answers it. Try asking a plainer way."))));
+  return el("div", { class: "reply none" }, el("p", { class: "big" }, missed(a)), el("p", {}, ...lines(a.gap ?? (a.missing.length ? `No document says ${a.missing.map((m) => `"${m}"`).join(" or ")}. It won't guess. Try other words.` : "It won't guess. Try other words."))));
 }
 const drawAsk = (): Kid[] => [
   ...title("Now ask your own.", "The last one has no answer on file."),
