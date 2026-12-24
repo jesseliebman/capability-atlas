@@ -66,3 +66,10 @@ h1 + .sub ~ .aside, .aside, small, .count { font: var(--voice); font-size: 17px;
 .qf { --own: #0a47ad; } .pf { --own: #12382b; } .ca { --own: #a82e18; }
 @media (max-width: 700px) { .onward ul { grid-template-columns: minmax(0, 1fr); } }
 @media print { .onward { display: none; } }
+
+/* a gap says so before it's pressed, and lines that may not answer never look like an answer */
+.gap { display: block; font: var(--voice); font-size: 16px; color: var(--soft); } .lane:hover .gap, .lane[aria-pressed=true] .gap { color: #fff; }
+.none h2 { font-size: 17px; margin: 10px 0; } .near li { box-shadow: inset 3px 0 0 var(--edge); } .near small { font-size: 16px; } .replaced { font-size: 16px; margin-top: 4px; }
+/* who made this and what it shows: one quiet line, on the first step only */
+.top .about { order: 4; width: 100%; font-size: 16px; line-height: 1.4; color: #c9c5b8; padding-bottom: 8px; } .top .about a { font-size: inherit; padding: 4px 0; color: #fff; white-space: nowrap; }
+@media (max-width: 700px) { .top .about { font-size: 15px; } }

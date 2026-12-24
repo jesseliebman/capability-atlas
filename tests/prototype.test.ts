@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ANSWERS, CAPABILITIES, CLAIMS, COUNTED, DEFINITIONS, FIELD_LABEL, GAPS, lineById, MEANINGS, SOURCES, WHAT_IF } from "../prototypes/experience/corpus";
+import { ANSWERS, CAPABILITIES, CLAIMS, COUNTED, DEFINITIONS, FIELD_LABEL, GAPS, lineById, MEANINGS, NOT_YET, SOURCES, WHAT_IF } from "../prototypes/experience/corpus";
 import { ask, howItWorks, LUCK, readIf } from "../prototypes/experience/logic";
 import { topicMarkdown, topicRecord } from "../prototypes/experience/topic";
 
@@ -8,7 +8,7 @@ const got = (q: string) => { const a = ask(q); return a.ok ? `${a.lead.cap}:${a.
 
 describe("experience prototype: knowledge base", () => {
   it("backs every sentence with a line that exists and has not been superseded", () => {
-    for (const c of [...ANSWERS, ...CLAIMS, ...MEANINGS]) {
+    for (const c of [...ANSWERS, ...NOT_YET, ...CLAIMS, ...MEANINGS]) {
       expect(c.cites.length, c.id).toBeGreaterThan(0);
       for (const id of c.cites) { expect(lineById.has(id), `${c.id} ${id}`).toBe(true); expect(lineById.get(id)!.supersededBy, id).toBeUndefined(); }
     }
@@ -37,7 +37,8 @@ describe("experience prototype: the line that opens each answer", () => {
     const said = ANSWERS.find((a) => a.cap === "number")!.cites.map((id) => lineById.get(id)!.text).join(" ");
     for (const n of ["$36,000", "$52,000"]) expect(said).toContain(n);
   });
-  it.each(["kept", "next"])("%s: says no result is on file", (cap) => expect(line(cap)).toMatch(/^No result is on file yet\. The team can find out\./));
+  it("says no result is on file for the one that has none", () => expect(line("kept")).toMatch(/^No result is on file yet\. The team can find out\./));
+  it("says how a page gets picked, and that no document says which one", () => { const a = ANSWERS.find((x) => x.cap === "next")!; expect(a.text).toMatch(/^Send the team traffic and payouts\./); expect(a.basis).toContain("None of the 7 documents says which page to fix."); });
 });
 
 describe("experience prototype: what is missing", () => {
@@ -106,7 +107,7 @@ describe("experience prototype: the knowledge behind a page", () => {
 });
 
 it("experience prototype makes no network call and never injects markup", () => {
-  const src = ["main", "logic", "corpus", "flow", "topic", "wording"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
+  const src = ["main", "logic", "corpus", "flow", "topic", "wording", "closest", "reply"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
   expect(src).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/);
 });
 
