@@ -41,7 +41,9 @@ Static TypeScript, Vite, Vitest. No runtime dependencies. A pure, DOM-free core 
 The front page is the new design. The first version is kept whole at `first-version/`, and old links to its pages still work. Why, and what each one does: [docs/PROTOTYPE_EXPERIENCE.md](docs/PROTOTYPE_EXPERIENCE.md).
 
 ## License
-The code is under the [MIT license](LICENSE). The Archivo font keeps [its own](prototypes/experience/ARCHIVO-LICENSE.txt).
+The source code is under the [MIT License](LICENSE). Original written content, case studies, demonstration narratives, screenshots and visual assets are © 2026 Jesse Liebman, all rights reserved. [LICENSE-CONTENT.md](LICENSE-CONTENT.md) says which is which, including in files that hold both.
+
+The Archivo font has [its own license](prototypes/experience/ARCHIVO-LICENSE.txt).
 
 ## What it does not do
 No accounts or real authentication. No saved drafts (reload resets). No editing of published pages (only deprecation). No AI: the plain-language check is a transparent rule set, not a model. Part of a three-app portfolio: [QueryForge](https://github.com/jesseliebman/queryforge), [ProductFoundry AI](https://github.com/jesseliebman/productfoundry-ai), and this one, indexed by the [portfolio site](https://github.com/jesseliebman/jesse-liebman-portfolio).
