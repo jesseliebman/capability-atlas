@@ -57,7 +57,7 @@ The new page sent 600 readers to a store and the old one sent 500. Those counts 
 
 ## How it ends
 
-The last screen's main button is "Read how I built this", which opens the case study. "Try another" sits beside it and goes back to the first choice without clearing anything. One quiet link opens the first version's write, check, approve and publish workflow in a new tab.
+The last screen's main button is "How I built this", which opens the case study. "Try another" sits beside it and goes back to the first choice without clearing anything. One quiet link opens the first version's write, check, approve and publish workflow in a new tab.
 
 ## Taken out because it got in the way
 

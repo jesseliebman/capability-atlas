@@ -14,11 +14,11 @@ export interface Reading { supposed: number; left: number; low: number; high: nu
 export function readIf(supposed: number): Reading {
   const left = GAP - supposed, holds = left > LUCK;
   const base = { supposed, left, low: Math.round(left - LUCK), high: Math.round(left + LUCK), holds };
-  if (supposed === 0) return { ...base, headline: "The gap is bigger than luck.", text: `The new page had ${GAP} more store visits. Luck alone could explain about ${luck}, and ${GAP} is more than that.` };
-  if (left <= 0) return { ...base, headline: "Who saw it explains the whole gap.", text: `Take those ${supposed} away and there's nothing left to put down to the page.` };
+  if (supposed === 0) return { ...base, headline: "The gap is bigger than luck.", text: `The gap is ${GAP} store visits. Luck alone could explain about ${luck}.` };
+  if (left <= 0) return { ...base, headline: "That explains the whole gap.", text: `Take away ${supposed} and nothing is left.` };
   return holds
-    ? { ...base, headline: "Still bigger than luck.", text: `Take those ${supposed} away and ${left} are left. Luck alone could explain about ${luck}, and ${left} is more than that.` }
-    : { ...base, headline: "Now it could just be luck.", text: `Take those ${supposed} away and ${left} are left. Luck alone could explain about ${luck}, so ${left} isn't enough to go on.` };
+    ? { ...base, headline: "Still bigger than luck.", text: `Take away ${supposed} and ${left} are left. Luck alone could explain about ${luck}.` }
+    : { ...base, headline: "Now it could just be luck.", text: `Take away ${supposed} and ${left} are left. Luck alone could explain about ${luck}.` };
 }
 /** The sum behind the slider, for anybody who wants to check it. Every number comes from the counts. */
 export function howItWorks(): { label: string; text: string }[] {
