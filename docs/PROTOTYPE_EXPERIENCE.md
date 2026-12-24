@@ -57,7 +57,7 @@ The new page sent 600 readers to a store and the old one sent 500. Those counts 
 
 ## How it ends
 
-The last screen's main button is "Read how I built this", which opens the case study. "Try another" sits beside it and goes back to the first choice without clearing anything. One quiet link opens the first version's write, check, approve and publish workflow in a new tab.
+The last screen's main button is "How I built this", which opens the case study. "Try another" sits beside it and goes back to the first choice without clearing anything. One quiet link opens the first version's write, check, approve and publish workflow in a new tab.
 
 ## Taken out because it got in the way
 
@@ -88,7 +88,7 @@ Nothing is saved or sent.
 
 - **A second app beside the first, sharing only the DOM helper.** The first version's workflow, checks and tests are untouched. Cost: two designs to keep working.
 - **A mattress review site instead of the first version's Tidewater Co-op.** The lane is one the author has worked in. Every name, number and document is invented. Cost: two fictional companies.
-- **One family look.** Archivo, ink, off-white and yellow are shared with the portfolio and the other apps. Red is Atlas's own.
+- **One family look.** Overpass, ink, off-white and yellow are shared with the portfolio and the other apps. Red is Atlas's own.
 - **Browser tests for both apps run in CI**, on the build that gets deployed.
 
 ## Still open

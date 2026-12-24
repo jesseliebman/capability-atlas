@@ -26,24 +26,24 @@ describe("experience prototype: the line that opens each answer", () => {
   const line = (cap: string) => ANSWERS.find((a) => a.cap === cap)!.text;
   it("has one for every question", () => expect(ANSWERS.map((a) => a.cap)).toEqual(expect.arrayContaining(CAPABILITIES.map((c) => c.id))));
   it("gives the counts, and says they don't prove the page did it", () => {
-    expect(line("test")).toMatch(new RegExp(`^The new page sent ${COUNTED.newPage} readers to a store, against ${COUNTED.oldPage} from the old one\\. That gap is more than luck would explain`));
+    expect(line("test")).toMatch(new RegExp(`^The new page got ${COUNTED.newPage} store visits\\. The old one got ${COUNTED.oldPage}\\. That's more than luck would explain`));
     expect(line("test")).toContain("doesn't prove the page did it");
     expect(line("test")).not.toMatch(/^yes/i);
     expect(ANSWERS[0]!.basis).toContain(`about ${Math.round(LUCK)}`);
     expect(readIf(0).holds).toBe(true);
   });
   it("gives both figures and what each one counts", () => {
-    expect(line("number")).toMatch(/\$36,000 if you count the sales people kept, or \$52,000 if you count every sale/);
+    expect(line("number")).toMatch(/\$36,000 is the sales people kept\. \$52,000 is every sale\./);
     const said = ANSWERS.find((a) => a.cap === "number")!.cites.map((id) => lineById.get(id)!.text).join(" ");
     for (const n of ["$36,000", "$52,000"]) expect(said).toContain(n);
   });
-  it.each(["kept", "next"])("%s: says no result is on file", (cap) => expect(line(cap)).toMatch(/^No result is on file yet\. The team can find out /));
+  it.each(["kept", "next"])("%s: says no result is on file", (cap) => expect(line(cap)).toMatch(/^No result is on file yet\. The team can find out\./));
 });
 
 describe("experience prototype: what is missing", () => {
   it("names one gap for every capability, and never answers it from a source", () => {
     expect(Object.keys(GAPS).sort()).toEqual(CAPABILITIES.map((c) => c.id).sort());
-    for (const g of Object.values(GAPS)) expect(g).toMatch(/^Nobody has written down/);
+    for (const g of Object.values(GAPS)) expect(g).toMatch(/^Nobody wrote down/);
   });
 });
 

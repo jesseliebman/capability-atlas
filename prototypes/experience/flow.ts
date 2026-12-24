@@ -31,7 +31,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
   const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = o.steps[at]!.next(); if (typeof n === "string" || "again" in n) return; if (n.go) n.go(); else go(at + 1); } });
 
-  const built = el("a", { id: "built", class: "next", href: o.built }, "Read how I built this");
+  const built = el("a", { id: "built", class: "next", href: o.built }, "How I built this");
   const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = o.steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another");
   const bar = el("nav", { class: "bar", "aria-label": "Move between steps" }, count, back, hint, again, next, built);
 

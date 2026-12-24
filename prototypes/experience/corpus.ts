@@ -65,41 +65,41 @@ export const CAPABILITIES: Capability[] = [
 ];
 
 export const CLAIMS: Claim[] = [
-  { id: "C01", cap: "test", field: "answer", text: "How many extra readers the new page sent to a store, compared with the old page over the same days.", cites: ["K4.4"] },
-  { id: "C02", cap: "test", field: "time", text: "About two and a half weeks last time: three days to set up, two weeks to run, one day to read.", cites: ["K5.2"] },
-  { id: "C03", cap: "test", field: "need", text: "A call before launch. Once everyone sees the new page, there is nobody left to compare with.", cites: ["K1.1", "K1.3"] },
-  { id: "C04", cap: "test", field: "notFor", text: "A page that gets fewer than 500 clicks is too small to test. A test that small only catches very large effects.", cites: ["K1.2"], note: "A 2024 slide said 200. The interview is newer and explains why, so 500 replaced it." },
-  { id: "C05", cap: "test", field: "method", text: "Flip a coin for every reader, agree what to count and when to stop, and do not stop early.", cites: ["K1.3", "K3.2"] },
-  { id: "C06", cap: "test", field: "limit", text: "If someone edits the page while the test is running, the whole test can be lost.", cites: ["K5.3"] },
+  { id: "C01", cap: "test", field: "answer", text: "Extra store visits from the new page. Counted against the old, same days.", cites: ["K4.4"] },
+  { id: "C02", cap: "test", field: "time", text: "About two and a half weeks last time. 3 days to set up, 2 weeks to run. One day to read.", cites: ["K5.2"] },
+  { id: "C03", cap: "test", field: "need", text: "Call before launch. After that, nobody is left to compare.", cites: ["K1.1", "K1.3"] },
+  { id: "C04", cap: "test", field: "notFor", text: "Under 500 clicks, don't test. You'd only catch very large effects.", cites: ["K1.2"], note: "A 2024 slide said 200. The interview is newer and says why." },
+  { id: "C05", cap: "test", field: "method", text: "Flip a coin for every reader. Agree what to count, and when to stop. Don't stop early.", cites: ["K1.3", "K3.2"] },
+  { id: "C06", cap: "test", field: "limit", text: "One edit mid-test can ruin it.", cites: ["K5.3"] },
 
-  { id: "C07", cap: "kept", field: "answer", text: "How many buyers kept what they bought, with a range around it.", cites: ["K4.2", "K7.2"] },
+  { id: "C07", cap: "kept", field: "answer", text: "How many buyers kept theirs. It comes with a range for luck.", cites: ["K4.2", "K7.2"] },
   { id: "C08", cap: "kept", field: "time", text: "About five working days.", cites: ["K6.2"] },
-  { id: "C09", cap: "kept", field: "need", text: "How the readers you care about got to the page. The team only compares readers who came the same way.", cites: ["K7.1"] },
-  { id: "C10", cap: "kept", field: "notFor", text: "Sales still inside the store's return window. People can still send those back.", cites: ["K1.4", "K4.2"] },
-  { id: "C11", cap: "kept", field: "method", text: "Compare readers who came the same way, and leave out any sale that can still be returned.", cites: ["K7.1", "K4.2"] },
-  { id: "C12", cap: "kept", field: "limit", text: "Fewer than 30 people is an anecdote, not a result.", cites: ["K7.2"] },
+  { id: "C09", cap: "kept", field: "need", text: "How your readers got to the page. The team compares like with like.", cites: ["K7.1"] },
+  { id: "C10", cap: "kept", field: "notFor", text: "Sales that can still be returned.", cites: ["K1.4", "K4.2"] },
+  { id: "C11", cap: "kept", field: "method", text: "Compare readers who came the same way. Leave out sales that can be returned.", cites: ["K7.1", "K4.2"] },
+  { id: "C12", cap: "kept", field: "limit", text: "Under 30 people is just an anecdote.", cites: ["K7.2"] },
 
-  { id: "C13", cap: "next", field: "answer", text: "What each page earns per visitor, set beside how many visitors it gets.", cites: ["K7.3", "K4.1"] },
-  { id: "C14", cap: "next", field: "time", text: "About eight working days once we have the traffic and payouts.", cites: ["K6.3"] },
-  { id: "C15", cap: "next", field: "need", text: "Traffic and payouts by page. Requests usually arrive without the traffic, and without both they stall.", cites: ["K6.1", "K6.3"] },
-  { id: "C16", cap: "next", field: "notFor", text: "Picking the page whose store pays the most. If nobody finishes buying there, that money never shows up.", cites: ["K1.5"] },
-  { id: "C17", cap: "next", field: "method", text: "Revenue per visitor and visitor count are always reported together.", cites: ["K7.3"] },
-  { id: "C18", cap: "next", field: "limit", text: "It shows which pages earn more. It does not prove a new version would do better. That takes a page test.", cites: ["K4.1", "K1.1", "K1.3"] },
+  { id: "C13", cap: "next", field: "answer", text: "What each page earns per visitor. And how many visitors it gets.", cites: ["K7.3", "K4.1"] },
+  { id: "C14", cap: "next", field: "time", text: "About eight working days. That's with traffic and payouts in hand.", cites: ["K6.3"] },
+  { id: "C15", cap: "next", field: "need", text: "Traffic and payouts for each page. Without both, requests stall.", cites: ["K6.1", "K6.3"] },
+  { id: "C16", cap: "next", field: "notFor", text: "Picking the store that pays the most. Buyers may not finish there.", cites: ["K1.5"] },
+  { id: "C17", cap: "next", field: "method", text: "Revenue per visitor, with the count. Never one without the other.", cites: ["K7.3"] },
+  { id: "C18", cap: "next", field: "limit", text: "It shows which pages earn more. It can't prove a new one would. That takes a page test.", cites: ["K4.1", "K1.1", "K1.3"] },
 
-  { id: "C19", cap: "number", field: "answer", text: "What each version of the number counts, and why they differ.", cites: ["K2.2"] },
+  { id: "C19", cap: "number", field: "answer", text: "What each number counts. Why they differ.", cites: ["K2.2"] },
   { id: "C20", cap: "number", field: "time", text: "About two working days.", cites: ["K6.2"] },
-  { id: "C21", cap: "number", field: "need", text: "Every version of the number you have seen, and where you saw it.", cites: ["K2.1"] },
-  { id: "C22", cap: "number", field: "notFor", text: "Picking the number that looks best. Different counts can all be correct.", cites: ["K2.2"] },
-  { id: "C23", cap: "number", field: "method", text: "Revenue per visitor is money from kept sales, divided by everyone who came to the page.", cites: ["K4.1"] },
-  { id: "C24", cap: "number", field: "limit", text: "Each number has one owner, and changes to it are only reviewed once a month.", cites: ["K4.3"] },
+  { id: "C21", cap: "number", field: "need", text: "Every version you've seen. Where you saw each one.", cites: ["K2.1"] },
+  { id: "C22", cap: "number", field: "notFor", text: "Picking the number that looks best. Different counts can all be right.", cites: ["K2.2"] },
+  { id: "C23", cap: "number", field: "method", text: "Take the money from kept sales. Divide it by everyone who came. That's revenue per visitor.", cites: ["K4.1"] },
+  { id: "C24", cap: "number", field: "limit", text: "Each number has one owner. Changes are reviewed once a month.", cites: ["K4.3"] },
 ];
 
 /** The line that opens each answer page: what the documents say, or that they hold no result. */
 export const ANSWERS: Said[] = [
-  { id: "A1", cap: "test", text: "The new page sent 600 readers to a store, against 500 from the old one. That gap is more than luck would explain, but it doesn't prove the page did it.", cites: ["K5.1", "K5.4", "K4.5"], basis: "The part about luck is a sum on these counts: luck alone could explain a gap of about 61. Nobody wrote down how readers were split between the two pages, so the page can't be given the credit." },
-  { id: "A2", cap: "kept", text: "No result is on file yet. The team can find out how many buyers kept what they bought, with a range around it.", cites: ["K4.2", "K7.2"], basis: `None of the ${SOURCES.length} documents gives a result. These lines say what the team counts.` },
-  { id: "A3", cap: "next", text: "No result is on file yet. The team can find out what each page earns per visitor, beside how many visitors it gets.", cites: ["K4.1", "K7.3"], basis: `None of the ${SOURCES.length} documents gives a result. These lines say what the team counts.` },
-  { id: "A4", cap: "number", text: "The pillow guide made $36,000 if you count the sales people kept, or $52,000 if you count every sale. Neither is wrong. They count different things.", cites: ["K2.1", "K2.2"] },
+  { id: "A1", cap: "test", text: "The new page got 600 store visits. The old one got 500. That's more than luck would explain. It doesn't prove the page did it.", cites: ["K5.1", "K5.4", "K4.5"], basis: "Luck alone could explain a gap of about 61. Nobody wrote down how readers were split, so the page can't get the credit." },
+  { id: "A2", cap: "kept", text: "No result is on file yet. The team can find out.", cites: ["K4.2", "K7.2"], basis: `None of the ${SOURCES.length} documents has a result. These lines say what gets counted.` },
+  { id: "A3", cap: "next", text: "No result is on file yet. The team can find out.", cites: ["K4.1", "K7.3"], basis: `None of the ${SOURCES.length} documents has a result. These lines say what gets counted.` },
+  { id: "A4", cap: "number", text: "The pillow guide has two numbers. $36,000 is the sales people kept. $52,000 is every sale. Neither is wrong.", cites: ["K2.1", "K2.2"] },
 ];
 /** What a word means, as a sentence the question box can say. */
 export const MEANINGS: Said[] = [
@@ -110,10 +110,10 @@ export const MEANINGS: Said[] = [
 
 /** What nobody has written down. Shown as missing, never filled in. */
 export const GAPS: Record<string, string> = {
-  test: "Nobody has written down what to do when a store changes its payout in the middle of a test.",
-  kept: "Nobody has written down how long each store's return window is.",
-  next: "Nobody has written down what it costs to rebuild a page.",
-  number: "Nobody has written down who decides when two owners disagree.",
+  test: "Nobody wrote down a payout-change rule.",
+  kept: "Nobody wrote down the return windows.",
+  next: "Nobody wrote down what a rebuild costs.",
+  number: "Nobody wrote down who settles a tie.",
 };
 
 /** The lines that say what a word means, for each topic. Each one reads "Term: meaning". */
@@ -124,8 +124,8 @@ export const COUNTED = { cap: "test", readersEach: 5000, newPage: 600, oldPage: 
 /** The one thing a visitor can suppose about those counts, and who gives a reason to wonder. */
 export const WHAT_IF = {
   title: "Would that answer hold up?",
-  question: "Some readers were going to a store anyway. What if the new page got more of them?",
-  why: "It doesn't take many to change the answer. That's why the team flips a coin for every reader, so neither page gets more than its share.",
+  question: "How many extra were going anyway?",
+  why: "A few can change the answer. So the team flips a coin.",
   /** What the numbers can't tell anybody. */
   caveats: [
     "These are visits to a store. They don't say anybody bought anything, or what the page earned.",
