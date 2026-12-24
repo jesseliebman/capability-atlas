@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => { await page.goto("./"); });
 const next = (page: Page) => page.locator("#next");
 const question = (page: Page, name = "Did the new page work?") => page.getByRole("button", { name }).click();
 async function toEnd(page: Page) { await question(page); await next(page).click(); }
-const scan = async (page: Page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(" | ")}`);
+const scan = async (page: Page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(" | ")}`);
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
 test("a first-time visitor can finish by picking a question and pressing the one yellow button", async ({ page }) => {
@@ -32,7 +32,10 @@ for (const [width, height] of [[1280, 720], [375, 667]] as const)
   test(`whatever you press, the result is on the screen, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await question(page);
+    await page.locator("#team").click();
+    await expect(page.locator(".team .conflict")).toBeInViewport({ ratio: 1 });
     for (const c of await page.locator(".cl").all()) {
+      if ((await c.getAttribute("aria-expanded")) === "true") await c.click();
       await c.click();
       await expect(page.locator(".claims .lines li").first()).toBeInViewport({ ratio: 1 });
     }
@@ -54,9 +57,12 @@ test("Back and the browser's own Back both return to the step before", async ({ 
 
 test("the source opens right under the sentence you pressed", async ({ page }) => {
   await question(page);
-  await page.getByRole("button", { name: /fewer than 500 clicks/ }).click();
+  await expect(page.locator(".team .cl").first()).toBeHidden();
+  // Two presses from the start: the question, then this. The sentence whose sources disagreed is already open.
+  await page.locator("#team").click();
+  await expect(page.getByRole("button", { name: /fewer than 500 clicks/ })).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator(".claims").getByText("Under 500 clicks I would not run it.", { exact: false })).toBeVisible();
-  await expect(page.locator(".claims .open")).toContainText("Two of them disagreed.");
+  await expect(page.locator(".claims .open")).toContainText("Two documents disagreed.");
   await page.getByRole("button", { name: /About two and a half weeks/ }).click();
   await expect(page.locator(".claims .open")).toContainText("the test ran two weeks");
   await expect(page.getByRole("button", { name: /About two and a half weeks/ })).toBeFocused();
@@ -98,11 +104,12 @@ test("the answer counts the documents it came from, and quotes every one of them
   await expect(page.locator(".sub")).toContainText("scattered over 7 documents");
   await question(page, "Which page should we fix next?");
   const quoted = new Set<string>();
+  await page.locator("#team").click();
   for (const c of await page.locator(".cl").all()) {
     if ((await c.getAttribute("aria-expanded")) === "false") await c.click();
     for (const s of await page.locator(".claims .open .lines small").allInnerTexts()) quoted.add(s.replace(/, \d{4}$/, ""));
   }
-  await expect(page.locator(".sub")).toContainText(`put together from ${quoted.size} documents`);
+  await expect(page.locator(".sub")).toContainText(`Put together from ${quoted.size} documents`);
 });
 
 const topic = async (page: Page) => JSON.parse(await page.locator("#topic").innerText());
@@ -160,7 +167,7 @@ test("the sum behind the slider is in the knowledge view, not on the page", asyn
 test("only the question with counts behind it has a slider, and it starts over with the question", async ({ page }) => {
   await question(page);
   await page.getByRole("slider").fill("70");
-  await page.locator(".cl").nth(1).click();
+  await page.locator(".cl").first().click();
   await expect(page.getByRole("slider")).toHaveValue("70");
   await page.locator("#back").click();
   await question(page, "Which number is right?");
@@ -173,7 +180,7 @@ test("only the question with counts behind it has a slider, and it starts over w
 for (const name of ["Did the new page work?", "Did people keep the mattress?", "Which page should we fix next?", "Which number is right?"])
   test(`the knowledge behind the page says everything the page says: ${name}`, async ({ page }) => {
     await question(page, name);
-    await page.getByText("View the knowledge behind this page").click();
+    await page.getByText("See what an AI would be given").click();
     const record = await topic(page), quotes = record.sources.flatMap((s: { quotes: { text: string }[] }) => s.quotes.map((q) => q.text));
     expect(record.question).toBe(name);
     expect(record.facts).toHaveLength(6);
@@ -181,7 +188,11 @@ for (const name of ["Did the new page work?", "Did people keep the mattress?", "
     const json = await saved(page, "Download JSON"), md = await saved(page, "Download Markdown");
     expect(json.name).toMatch(/\.json$/); expect(md.name).toMatch(/\.md$/);
     expect(JSON.parse(json.text)).toEqual(record);
-    for (const c of await page.locator(".cl").all()) {
+    const line = await page.locator(".answer .cl").innerText();
+    expect(record.answer.text).toBe(line);
+    expect(md.text).toContain(`## The answer\n\n${line}`);
+    await page.locator("#team").click();
+    for (const c of await page.locator(".claims:not(.answer) .cl").all()) {
       if ((await c.getAttribute("aria-expanded")) === "false") await c.click();
       const [label, ...text] = (await c.innerText()).split("\n").filter(Boolean);
       expect(record.facts).toContainEqual(expect.objectContaining({ label, text: text.join(" ") }));
@@ -193,7 +204,7 @@ for (const name of ["Did the new page work?", "Did people keep the mattress?", "
 test("people and software are given the same fact, and the same gap", async ({ page }) => {
   await toEnd(page);
   await page.getByRole("button", { name: "How small is too small for a test?" }).click();
-  await page.getByText("What a search engine or an AI gets").click();
+  await page.getByText("See what an AI would be given").click();
   const record = async () => JSON.parse(await page.locator("#record").innerText());
   let r = await record();
   await expect(page.locator(".reply .big")).toHaveText(r.answer);
@@ -226,3 +237,90 @@ for (const width of [320, 375, 1280])
     await expect(page.locator("#q-test")).toHaveAttribute("aria-pressed", "true");
     await expect(read).toBeHidden();
   });
+
+const STEPS = [["#question", "Step 1 of 3: Your question"], ["#answer/test", "Step 2 of 3: The answer"], ["#ask/test", "Step 3 of 3: Ask your own"]] as const;
+for (const width of [320, 345, 375])
+  test(`the step is always named, and the bottom bar stays one row, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    const check = async (name: string) => {
+      await expect(page.getByText(name, { exact: true })).toBeInViewport({ ratio: 1 });
+      const bar = await page.locator(".bar").boundingBox();
+      expect(bar!.height, name).toBeLessThanOrEqual(84);
+      const controls = await page.locator(".bar button:visible, .bar a:visible, .progress button").evaluateAll((all) => all.map((e) => ({ h: e.getBoundingClientRect().height, y: e.getBoundingClientRect().top, bar: !!e.closest(".bar") })));
+      for (const c of controls) expect(c.h, name).toBeGreaterThanOrEqual(44);
+      expect(new Set(controls.filter((c) => c.bar).map((c) => Math.round(c.y))).size, name).toBeLessThanOrEqual(1);
+    };
+    for (const [hash, name] of STEPS) { await page.goto("about:blank"); await page.goto(`./${hash}`); await check(name); }
+    await page.locator("#t-0").click();
+    await check(STEPS[2][1]);
+    for (const id of ["#back", "#again", "#built"]) await expect(page.locator(id)).toBeInViewport({ ratio: 1 });
+    await page.goto("about:blank"); await page.goto("./#answer/kept"); await page.locator("#back").click();
+    await check(STEPS[0][1]);
+  });
+
+for (const [id, start] of [["test", /^The new page sent 600 readers to a store, against 500/], ["kept", /^No result is on file yet/], ["next", /^No result is on file yet/], ["number", /^The pillow guide made \$36,000/]] as const)
+  test(`the answer comes first and is all on the screen: ${id}`, async ({ page }) => {
+    await page.setViewportSize({ width: 345, height: 740 });
+    await page.locator(`#q-${id}`).click();
+    const line = page.locator(".answer .cl"), bottom = (s: string) => page.locator(s).evaluate((e) => e.getBoundingClientRect().bottom);
+    await expect(line).toHaveText(start);
+    await expect(line).toBeInViewport({ ratio: 1 });
+    expect(await bottom(".answer .cl")).toBeLessThanOrEqual(await page.locator(".bar").evaluate((e) => e.getBoundingClientRect().top));
+    // What an AI would be given starts within a screen and a half.
+    expect(await page.locator("#knowledge").evaluate((e) => e.getBoundingClientRect().top)).toBeLessThanOrEqual(1110);
+    // Where it stops is in the open. How to work with the team isn't.
+    await expect(page.locator(".claims:not(.answer):not(.team *)").getByText("Where it stops")).toBeVisible();
+    await expect(page.getByText("When not to call us", { exact: true })).toBeHidden();
+    if ((await line.getAttribute("aria-expanded")) === "false") await line.click();
+    expect(await page.locator(".answer .open q").count()).toBeGreaterThan(0);
+  });
+
+test("the limit on fixing pages is in plain sight", async ({ page }) => {
+  await question(page, "Which page should we fix next?");
+  await expect(page.getByRole("button", { name: /It does not prove a new version would do better\./ })).toBeVisible();
+});
+
+test("the questions without counts point to the one that has them", async ({ page }) => {
+  for (const id of ["kept", "next", "number"]) {
+    await page.goto("about:blank"); await page.goto(`./#answer/${id}`);
+    await expect(page.getByRole("slider")).toHaveCount(0);
+    await page.locator("#to-counts").click();
+    await expect(page).toHaveURL(/#answer\/test$/);
+    await expect(page.getByRole("slider")).toBeVisible();
+    await expect(page.locator("#to-counts")).toHaveCount(0);
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`#answer/${id}$`));
+    await expect(page.getByRole("slider")).toHaveCount(0);
+  }
+});
+
+test("a reload, a copied address and a damaged one all match the step shown", async ({ page }) => {
+  await question(page, "Which number is right?");
+  await expect(page).toHaveURL(/#answer\/number$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Which number is right?");
+  await next(page).click();
+  await page.reload();
+  await expect(page).toHaveURL(/#ask\/number$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Now ask your own.");
+  await page.locator("#back").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Which number is right?");
+  for (const bad of ["#answer", "#answer/nonsense", "#ask/%E0%A4%A", "#nowhere", "#answer/"]) {
+    await page.goto("about:blank"); await page.goto(`./${bad}`);
+    await expect(page.locator("#hint")).toHaveText("Pick a question.");
+    await expect(page).toHaveURL(/#question$/);
+  }
+  // An old address typed over a new one still reaches the first version.
+  await page.evaluate(() => { location.hash = "#/work"; });
+  await expect(page).toHaveURL(/first-version\/#\/work$/);
+});
+
+test("typed questions get the line that answers them, or a plain no", async ({ page }) => {
+  await page.goto("about:blank"); await page.goto("./#ask/test");
+  const ask = async (q: string) => { await page.getByLabel("Your question").fill(q); await page.keyboard.press("Enter"); return page.locator(".reply"); };
+  for (const q of ["How many clicks does a fair test need?", "Is 300 clicks enough?"]) { const r = await ask(q); await expect(r).toContainText("fewer than 500 clicks"); await expect(r).toContainText("A 2024 slide said 200."); }
+  const none = await ask("How long is each store's return window?");
+  await expect(none).toContainText("Nobody here has written that down.");
+  await expect(none).toContainText("Nobody has written down how long each store's return window is.");
+  await expect(none).not.toContainText("five working days");
+});

@@ -1,14 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CAPABILITIES, CLAIMS, COUNTED, DEFINITIONS, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF } from "../prototypes/experience/corpus";
+import { ANSWERS, CAPABILITIES, CLAIMS, COUNTED, DEFINITIONS, FIELD_LABEL, GAPS, lineById, MEANINGS, SOURCES, WHAT_IF } from "../prototypes/experience/corpus";
 import { ask, howItWorks, LUCK, readIf } from "../prototypes/experience/logic";
 import { topicMarkdown, topicRecord } from "../prototypes/experience/topic";
 
-const got = (q: string) => { const a = ask(q); return a.ok ? `${a.cap.id}:${a.lead.id}` : "none"; };
+const got = (q: string) => { const a = ask(q); return a.ok ? `${a.lead.cap}:${a.lead.id}` : "none"; };
 
 describe("experience prototype: knowledge base", () => {
   it("backs every sentence with a line that exists and has not been superseded", () => {
-    for (const c of CLAIMS) {
+    for (const c of [...ANSWERS, ...CLAIMS, ...MEANINGS]) {
       expect(c.cites.length, c.id).toBeGreaterThan(0);
       for (const id of c.cites) { expect(lineById.has(id), `${c.id} ${id}`).toBe(true); expect(lineById.get(id)!.supersededBy, id).toBeUndefined(); }
     }
@@ -22,6 +22,24 @@ describe("experience prototype: knowledge base", () => {
   });
 });
 
+describe("experience prototype: the line that opens each answer", () => {
+  const line = (cap: string) => ANSWERS.find((a) => a.cap === cap)!.text;
+  it("has one for every question", () => expect(ANSWERS.map((a) => a.cap)).toEqual(expect.arrayContaining(CAPABILITIES.map((c) => c.id))));
+  it("gives the counts, and says they don't prove the page did it", () => {
+    expect(line("test")).toMatch(new RegExp(`^The new page sent ${COUNTED.newPage} readers to a store, against ${COUNTED.oldPage} from the old one\\. That gap is more than luck would explain`));
+    expect(line("test")).toContain("doesn't prove the page did it");
+    expect(line("test")).not.toMatch(/^yes/i);
+    expect(ANSWERS[0]!.basis).toContain(`about ${Math.round(LUCK)}`);
+    expect(readIf(0).holds).toBe(true);
+  });
+  it("gives both figures and what each one counts", () => {
+    expect(line("number")).toMatch(/\$36,000 if you count the sales people kept, or \$52,000 if you count every sale/);
+    const said = ANSWERS.find((a) => a.cap === "number")!.cites.map((id) => lineById.get(id)!.text).join(" ");
+    for (const n of ["$36,000", "$52,000"]) expect(said).toContain(n);
+  });
+  it.each(["kept", "next"])("%s: says no result is on file", (cap) => expect(line(cap)).toMatch(/^No result is on file yet\. The team can find out /));
+});
+
 describe("experience prototype: what is missing", () => {
   it("names one gap for every capability, and never answers it from a source", () => {
     expect(Object.keys(GAPS).sort()).toEqual(CAPABILITIES.map((c) => c.id).sort());
@@ -33,13 +51,14 @@ describe("experience prototype: question box", () => {
   it.each([
     ["How long does a page test take?", "test:C02"],
     ["How small is too small for a test?", "test:C04"],
-    ["Which revenue number is right?", "number:C19"],
+    ["Which revenue number is right?", "number:A4"],
     ["What do you need to pick what to fix?", "next:C15"],
-    ["Did people keep the mattress?", "kept:C07"],
-    ["Did my new page work?", "test:C01"],
+    ["Did people keep the mattress?", "kept:A2"],
+    ["Did my new page work?", "test:A1"],
     ["how do you define revenue per visitor", "number:C23"],
   ])("%s", (q, want) => expect(got(q)).toBe(want));
   it.each(["Who should we hire next?", "What is the weather in Paris?", "", "the of and", "Can you fix my laptop?", "What is our parental leave policy?"])("says nothing is written down: %s", (q) => expect(got(q)).toBe("none"));
+  it("names the gap a question lands on", () => { const a = ask("How long is each store's return window?"); expect(!a.ok && a.gap).toBe(GAPS.kept); });
   it("names the words it could not find", () => { const a = ask("Who should we hire next?"); expect(!a.ok && a.missing).toContain("hire"); });
 });
 
@@ -77,15 +96,35 @@ describe("experience prototype: the knowledge behind a page", () => {
     const r = topicRecord(id), md = topicMarkdown(id), quotes = r.sources.flatMap((s) => s.quotes), have = new Set(quotes.map((q) => q.id));
     expect(r.facts).toHaveLength(6);
     expect(r.definitions).toHaveLength(DEFINITIONS[id]!.length);
-    for (const x of [...r.facts, ...r.definitions, ...(r.interactive ? [r.interactive, r.interactive.counted] : [])]) for (const s of x.sources) expect(have.has(s), s).toBe(true);
+    for (const x of [r.answer, ...r.facts, ...r.definitions, ...(r.interactive ? [r.interactive, r.interactive.counted] : [])]) for (const s of x.sources) expect(have.has(s), s).toBe(true);
     for (const q of quotes) expect(q.text).toBe(lineById.get(q.id)!.text);
-    for (const t of [r.question, r.missing, ...r.caveats, ...r.facts.map((f) => f.text), ...r.definitions.map((d) => d.meaning), ...quotes.map((q) => q.text), ...(r.interactive?.readings.map((x) => x.conclusion) ?? [])]) expect(md).toContain(t);
+    expect(r.answer.text).toBe(ANSWERS.find((a) => a.cap === id)!.text);
+    for (const t of [r.question, r.answer.text, r.missing, ...r.caveats, ...r.facts.map((f) => f.text), ...r.definitions.map((d) => d.meaning), ...quotes.map((q) => q.text), ...(r.interactive?.readings.map((x) => x.conclusion) ?? [])]) expect(md).toContain(t);
   });
   it("keeps the slide that lost, and says what replaced it", () => expect(topicRecord("test").sources.flatMap((s) => s.quotes)).toContainEqual({ id: "K3.1", text: "A test needs at least 200 clicks.", replacedBy: "K1.2" }));
   it("describes the slider only where there is one", () => expect(CAPABILITIES.filter((c) => topicRecord(c.id).interactive).map((c) => c.id)).toEqual(["test"]));
 });
 
 it("experience prototype makes no network call and never injects markup", () => {
-  const src = ["main", "logic", "corpus", "flow", "topic"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
+  const src = ["main", "logic", "corpus", "flow", "topic", "wording"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
   expect(src).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/);
+});
+
+describe("head tags", () => {
+  const SITE = "https://jesseliebman.github.io/capability-atlas/";
+  it.each([["prototypes/experience/index.html", SITE], ["index.html", `${SITE}first-version/`]])("%s", (file, url) => {
+    const html = readFileSync(file, "utf8"), meta = (name: string) => new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`).exec(html)?.[1];
+    for (const name of ["og:title", "og:description", "og:image:alt"]) expect(meta(name), name).toBeTruthy();
+    expect(meta("og:type")).toBe("website");
+    expect(meta("og:url")).toBe(url);
+    expect(html).toContain(`<link rel="canonical" href="${url}" />`);
+    expect(meta("og:image")).toBe(`${SITE}share.png`);
+    expect(meta("twitter:card")).toBe("summary_large_image");
+    expect(html).toMatch(/<link rel="icon" href="[./]+icon\.svg"/);
+  });
+  it("has a 1200 by 630 share picture under 300KB", () => {
+    const png = readFileSync("prototypes/experience/public/share.png");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    expect(png.length).toBeLessThan(300_000);
+  });
 });

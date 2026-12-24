@@ -30,7 +30,7 @@ npm run dev        # the new design (npm run dev:first-version for the first one
 npm test           # core logic and UI journey tests, including an axe accessibility audit
 npm run typecheck
 npm run build      # both apps in dist/, checked
-npm run e2e        # 53 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge)
+npm run e2e        # 64 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge, E2E_BROWSER=firefox or webkit)
 ```
 
 ## How it is built
@@ -39,6 +39,11 @@ Static TypeScript, Vite, Vitest. No runtime dependencies. A pure, DOM-free core 
 ## Two designs, one build
 
 The front page is the new design. The first version is kept whole at `first-version/`, and old links to its pages still work. Why, and what each one does: [docs/PROTOTYPE_EXPERIENCE.md](docs/PROTOTYPE_EXPERIENCE.md).
+
+## Copyright
+© 2026 Jesse Liebman. All rights reserved. This is a portfolio project, not open source: you're welcome to try the demo and read the code, but not to reuse it. See [LICENSE](LICENSE).
+
+The Archivo font has [its own license](prototypes/experience/ARCHIVO-LICENSE.txt).
 
 ## What it does not do
 No accounts or real authentication. No saved drafts (reload resets). No editing of published pages (only deprecation). No AI: the plain-language check is a transparent rule set, not a model. Part of a three-app portfolio: [QueryForge](https://github.com/jesseliebman/queryforge), [ProductFoundry AI](https://github.com/jesseliebman/productfoundry-ai), and this one, indexed by the [portfolio site](https://github.com/jesseliebman/jesse-liebman-portfolio).

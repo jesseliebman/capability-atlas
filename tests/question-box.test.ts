@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { ANSWERS, CLAIMS, MEANINGS } from "../prototypes/experience/corpus";
+import { ask, ideasIn } from "../prototypes/experience/logic";
+import { ANSWERED_BY, IDEA_OF, FILLER } from "../prototypes/experience/wording";
+import { HELD_BACK } from "./questions-held-back";
+import { QUESTIONS, TRAPS, type Asked } from "./questions";
+
+const got = (q: string) => { const a = ask(q); return a.ok ? a.lead.id : ""; };
+const mark = ({ q, want }: Asked) => { const id = got(q); return id ? (want.includes(id) ? "right" : "wrong") : want.length ? "honest miss" : "right"; };
+
+for (const [group, asked] of Object.entries(QUESTIONS))
+  describe(`question box: ${group}`, () => {
+    it.each(asked.map((a) => [a.q, a] as const))("%s", (_, a) => expect(`${mark(a)}: ${got(a.q)}`).toBe(`right: ${a.want.length ? got(a.q) || "an answer" : ""}`));
+  });
+
+describe("question box: the questions held back until the matching was finished", () => {
+  it.each(HELD_BACK.map((a) => [a.q, a] as const))("never answers a different question: %s", (_, a) => expect(mark(a)).not.toBe("wrong"));
+  // The two it misses are left as they were found. Fixing them would turn this into one more set it was built for.
+  it("misses two", () => expect(HELD_BACK.filter((a) => mark(a) === "honest miss").map((a) => a.q)).toEqual(["How quickly can you tell me which number is right?", "What do you need from me before a test?"]));
+});
+
+describe("question box: how it decides", () => {
+  it.each(TRAPS.map((t) => t.q))("doesn't answer: %s", (q) => expect(got(q)).toBe(""));
+  it("covers at least 40 questions in four groups", () => { expect(Object.keys(QUESTIONS)).toHaveLength(4); expect(Object.values(QUESTIONS).flat().length).toBeGreaterThanOrEqual(40); });
+  it("only ever says a line that is on file, word for word", () => {
+    const said = new Set([...ANSWERS, ...CLAIMS, ...MEANINGS].map((l) => l.text));
+    for (const { q } of Object.values(QUESTIONS).flat()) { const a = ask(q); if (a.ok) expect(said.has(a.lead.text), q).toBe(true); }
+  });
+  it("can reach every fact", () => expect([...new Set(ANSWERED_BY.map(([id]) => id))].sort()).toEqual([...ANSWERS, ...CLAIMS, ...MEANINGS].map((l) => l.id).sort()));
+  it("one word it can't place is enough to stop it answering", () => { expect(got("Did the new page work?")).toBe("A1"); expect(got("Did the new page work in Paris?")).toBe(""); });
+  it("never gives 500 clicks or 200 without the other", () => { for (const { q } of QUESTIONS["sources that conflict"].slice(0, 7)) { const a = ask(q); expect(a.ok && `${a.lead.text} ${a.lead.note}`).toMatch(/500.*200/); } });
+  it("reads each word one way", () => { for (const w of FILLER) expect(IDEA_OF.has(w), w).toBe(false); expect([...ideasIn("How long is each store's return window?").ideas]).toEqual(["HOWLONG", "STORE", "RETURN", "WINDOW"]); });
+});

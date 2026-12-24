@@ -1,0 +1,95 @@
+/**
+ * Questions for the question box, written down before the matching was changed.
+ * `want` lists every line that answers the question. An empty list means nobody wrote the answer down, so the only right reply is to say so.
+ * C01 to C24 are the facts in corpus.ts. A1 to A4 are the lines that open each answer page: A1 test, A2 kept, A3 next, A4 number.
+ */
+export type Group = "different wording" | "information that is missing" | "sources that conflict" | "related but irrelevant";
+export interface Asked { q: string; want: string[] }
+
+export const QUESTIONS: Record<Group, Asked[]> = {
+  "different wording": [
+    { q: "Did the redesigned page do better than the old one?", want: ["A1"] },
+    { q: "Did my new page work?", want: ["A1"] },
+    { q: "How did the new page do?", want: ["A1"] },
+    { q: "Is the new page better than the old page?", want: ["A1"] },
+    { q: "How many readers did the new page send to a store?", want: ["A1"] },
+    { q: "Could the gap just be luck?", want: ["A1"] },
+    { q: "Should we flip a coin?", want: ["C05"] },
+    { q: "Can I stop a test early?", want: ["C05"] },
+    { q: "How does a page test work?", want: ["C05"] },
+    { q: "How long does a page test take?", want: ["C02"] },
+    { q: "How many weeks does a test take?", want: ["C02"] },
+    { q: "Can I test a page after it launches?", want: ["C03"] },
+    { q: "Can I edit the page while the test is running?", want: ["C06"] },
+    { q: "What does revenue per visitor mean?", want: ["C23"] },
+    { q: "How do you calculate revenue per visitor?", want: ["C23"] },
+    { q: "How many people kept the mattress?", want: ["A2"] },
+    { q: "What share of buyers kept what they bought?", want: ["A2"] },
+    { q: "How long does a kept-sale read take?", want: ["C08"] },
+    { q: "What should we fix first?", want: ["A3"] },
+    { q: "Which page earns the most?", want: ["A3"] },
+    { q: "Should we fix the page whose store pays the most?", want: ["C16"] },
+    { q: "What do you need to pick what to fix?", want: ["C15"] },
+  ],
+  "information that is missing": [
+    { q: "How long is each store's return window?", want: [] },
+    { q: "How many days do people have to send a mattress back?", want: [] },
+    { q: "When does the return window close?", want: [] },
+    { q: "What is the return policy at each store?", want: [] },
+    { q: "What do we do when a store changes its payout in the middle of a test?", want: [] },
+    { q: "What happens if the payout changes during a test?", want: [] },
+    { q: "A store changed what it pays us mid-test. Now what?", want: [] },
+    { q: "Do we stop the test if a store changes its payout?", want: [] },
+    { q: "How much does it cost to rebuild a page?", want: [] },
+    { q: "What does it cost to fix a page?", want: [] },
+    { q: "What is the price of a new page?", want: [] },
+    { q: "Do we have the budget to rebuild the page?", want: [] },
+    { q: "Who decides when two owners disagree?", want: [] },
+    { q: "What happens when the owners of a number disagree?", want: [] },
+    { q: "Who has the final say on which number is right?", want: [] },
+    { q: "Who settles it if two teams own the same number?", want: [] },
+    { q: "Who should we hire next?", want: [] },
+    { q: "How were readers split between the two pages?", want: [] },
+  ],
+  "sources that conflict": [
+    { q: "How many clicks does a fair test need?", want: ["C04"] },
+    { q: "Is 300 clicks enough?", want: ["C04"] },
+    { q: "What is the minimum number of clicks?", want: ["C04"] },
+    { q: "How many clicks do we need?", want: ["C04"] },
+    { q: "How small is too small for a test?", want: ["C04"] },
+    { q: "Is 200 clicks enough for a test?", want: ["C04"] },
+    { q: "Is it 200 or 500 clicks?", want: ["C04"] },
+    { q: "Which revenue number is right?", want: ["A4"] },
+    { q: "Why do the dashboard and Partnerships disagree?", want: ["A4"] },
+    { q: "How much did the pillow guide make?", want: ["A4"] },
+    { q: "Is the dashboard wrong?", want: ["A4"] },
+    { q: "Which number do I tell the boss?", want: ["A4"] },
+  ],
+  "related but irrelevant": [
+    { q: "How long can people return a mattress?", want: [] },
+    { q: "How long do people keep a mattress?", want: [] },
+    { q: "Why did people send the mattress back?", want: [] },
+    { q: "How long does it take to fix a page?", want: [] },
+    { q: "Which store pays the most?", want: [] },
+    { q: "How many clicks did the new page get?", want: [] },
+    { q: "Did the new page sell more mattresses?", want: [] },
+    { q: "Who edited the page during the test?", want: [] },
+    { q: "Did somebody stop the last test early?", want: [] },
+    { q: "What was our revenue last month?", want: [] },
+    { q: "Which mattress is best for back pain?", want: [] },
+    { q: "Who owns the dashboard?", want: [] },
+    { q: "How many tests did we run this year?", want: [] },
+    { q: "Do I need a page test?", want: [] },
+    { q: "What is our revenue per visitor?", want: [] },
+    { q: "Will the next page work?", want: [] },
+  ],
+};
+
+/** Found by trying many more questions while building. In each one, the order of the words or one extra word changes what is asked. */
+export const TRAPS: Asked[] = [
+  "How many readers need a test?", "Should we launch after the test?", "Can I launch after the test?", "Is my number right?", "How do tests help?", "How much did the new page make?",
+  "Do people keep buying?", "Can you make the new page work?", "Can you work on the new page?", "Can you help with the new page?", "Can we improve the new page?",
+  "Did the store send readers to the new page?", "How many people returned to buy a mattress?", "Did customers come back?", "Can a test ruin the page?", "Should I test an edited page?",
+  "What do I need to click?", "How small is the test?", "Did we flip a coin?", "Did you stop the test early?", "Does the new page work on phones?", "Did the old page work?", "What tests do we need?",
+  "Is $300 enough?", "Is it $40,000?", "Can people return the mattress?", "Which store did readers go to?", "What is our number?", "Will a test help?", "Is the test random?", "When does the test stop?", "Who can change a number?",
+].map((q) => ({ q, want: [] }));

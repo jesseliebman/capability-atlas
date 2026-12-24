@@ -56,7 +56,7 @@ Date: 2026-12-21 · Build: v0.1.0
 
 ## Known gaps
 - No testing with a real screen reader (NVDA, JAWS, VoiceOver); announcements are verified as DOM text in status regions only.
-- E2E runs in Chrome only (not Firefox or Safari), and at two phone widths rather than on real devices.
+- The first version's browser tests run in Chrome only, and at two phone widths rather than on real devices. The front page also runs in Firefox and WebKit (see the last section).
 - The readiness checks cannot judge meaning. A page can pass and still be vague.
 - The three live widgets are samples with invented rules.
 - One scripted scenario and one fictional company.
@@ -71,3 +71,55 @@ Chromium only. Not checked with a screen reader, on a real phone, or with somebo
 
 ## Shorter path (2026-12-23)
 Type check clean; 128 unit tests pass; 53 browser tests pass against the production build (27 of the new design, 23 of the first version and 3 of what the site serves). The tour and its tests are gone. Not done: a real phone, a real screen reader, Safari itself.
+
+## Answers first (2026-12-24)
+
+Type check clean; 258 unit tests pass; 64 browser tests pass in Chrome against the production build (38 of the new design, 23 of the first version and 3 of what the site serves).
+
+### The question box
+
+The questions in `tests/questions.ts` were written down before the matching was changed. "Right" is the line that answers it, or "nobody has written that down" when nobody did. An honest miss says "nobody has written that down" when somebody had. Wrong is a confident answer to a different question.
+
+| Group | Questions | Before: right, miss, wrong | Now: right, miss, wrong |
+|---|---|---|---|
+| Different wording | 22 | 11, 5, 6 | 22, 0, 0 |
+| Information that is missing | 18 | 8, 0, 10 | 18, 0, 0 |
+| Sources that conflict | 12 | 4, 3, 5 | 12, 0, 0 |
+| Related but irrelevant | 16 | 1, 0, 15 | 16, 0, 0 |
+| **All** | **68** | **24, 8, 36** | **68, 0, 0** |
+| Held back, run once at the end | 14 | not run | 12, 2, 0 |
+
+"Before" counts the old service descriptions as right answers to the four starting questions, which flatters it.
+
+The held-back questions were written with the others and by the same author, so they are a check against tuning, not an outside test. The two misses are "How quickly can you tell me which number is right?" and "What do you need from me before a test?" They were left alone. Another 32 trick questions, found while building, are in the tests as well: each must get no answer.
+
+The matching is a hand-kept list. Somebody's own wording will miss more often than these do.
+
+### Other browsers
+
+Run by `cross-browser.yml` on Ubuntu, front page only (41 tests), 2026-12-24.
+
+| Browser | Result |
+|---|---|
+| Firefox 162.0.1 (Playwright build 1589) | 41 passed |
+| WebKit 27.2 (Playwright build 2413) | 41 passed, after one fix. The first run failed one test: reaching the slider by keyboard at 1280px left its result behind the bottom bar. The page now scrolls it into view |
+
+The accessibility checks ran in both, with nothing skipped. This WebKit is the engine Safari is built on, not Safari.
+
+### Contrast that axe couldn't judge
+
+axe returned 33 "incomplete" results over every step, at 345 and 1280px. Each was measured from its computed colors. None is under 4.5:1.
+
+| What | Text on background | Ratio |
+|---|---|---|
+| Arrows on the four questions | `#141311` on white | 18.57 |
+| Bar labels, slider question and amount, sentences, quotes, limits, "Still missing", slider notes, data view label | `#141311` on white | 18.57 |
+| Source names under quotes | `#55524a` on white | 7.80 |
+| "Your what-if" | `#a82e18` on white | 6.84 |
+| The reply as data | white on `#141311` | 18.57 |
+
+axe's best-practice rules, including the one about landmarks, now run on every step with no violations.
+
+### Not done
+
+A real phone, a real screen reader, Safari itself, or anybody seeing it for the first time.

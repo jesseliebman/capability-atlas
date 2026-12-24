@@ -9,7 +9,7 @@
 | `/` | The new design | `prototypes/experience/` | `e2e-prototype/` |
 | `/first-version/` | The first version, unchanged | `src/ui/`, `index.html` | `e2e/` |
 
-They share only the DOM helper. Links to the first version's pages used to start with `#/` at the front address; those are sent on to `first-version/`. The build's last step, `scripts/check-build.mjs`, fails if the wrong app is at the front, so a deploy stops too.
+They share only the DOM helper. Links to the first version's pages used to start with `#/` at the front address; those are sent on to `first-version/`. The new design's own addresses are `#question`, `#answer/<topic>` and `#ask/<topic>`, and a damaged one goes back to `#question`. The build's last step, `scripts/check-build.mjs`, fails if the wrong app is at the front, so a deploy stops too.
 
 ## Shape of the first version
 ```
