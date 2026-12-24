@@ -1,0 +1,25 @@
+name: Firefox and WebKit
+# Separate from CI, and not a required check: a failure here is reported but doesn't block a merge.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  front-page:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run e2e -- --project "front page"
+        env:
+          E2E_BROWSER: ${{ matrix.browser }}
