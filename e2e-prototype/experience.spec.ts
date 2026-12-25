@@ -97,7 +97,8 @@ for (const width of [320, 345, 375, 390, 768, 1280])
   test(`no sideways scroll and no accessibility violations on any step at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const check = async (at: string) => { expect(await sideways(page), at).toBeLessThanOrEqual(0); expect(await scan(page), at).toEqual([]); };
+    // Measured from the end of the page, where nothing is left half under the bar at the bottom.
+    const check = async (at: string) => { await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); expect(await sideways(page), at).toBeLessThanOrEqual(0); expect(await scan(page), at).toEqual([]); };
     await check("start");
     await question(page);
     await check("answer");
@@ -344,7 +345,7 @@ test("typed questions get the line that answers them, or a plain no", async ({ p
 test("nothing on the way through wraps on a phone, and nothing is heavier than a heading", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // The one exception: who made this and what it shows is a set sentence shared by three apps. It may take three lines, on the first step only.
-  expect(await page.locator("p.about").evaluate((e) => Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight)))).toBeLessThanOrEqual(3);
+  expect(await page.locator(".about").evaluate((e) => Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight)))).toBeLessThanOrEqual(3);
   const look = (at: string) => page.evaluate((where) => {
     const bad: string[] = [];
     for (const e of document.querySelectorAll<HTMLElement>("header p, header a, .progress button, main h1, main h2, main p, main label:not(.sr), main button, main summary, main .line, .bar button, .bar a, .hint")) {
@@ -448,11 +449,14 @@ test("three of the four starters lead to an answer, and the other is called a ga
 for (const [width, height] of [[345, 647], [390, 844], [1280, 720]] as const)
   test(`the first screen says who made this, once, and the first question is still on it, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    const about = page.locator("p.about");
+    // It sits under the questions, so the top of a phone screen has room for the first one.
+    const about = page.locator(".about");
     await expect(about).toHaveText("A demo by Jesse Liebman. It shows how to answer from sources, and admit the gaps. How I made it");
-    await expect(about).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("link", { name: "How I made it" })).toHaveAttribute("href", "https://jesseliebman.github.io/jesse-liebman-portfolio/case-studies/capability-atlas/");
     expect(await page.evaluate(() => document.querySelector(".lane")!.getBoundingClientRect().bottom <= document.querySelector(".bar")!.getBoundingClientRect().top)).toBe(true);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await expect(about).toBeInViewport({ ratio: 1 });
+    expect(await about.evaluate((e) => e.getBoundingClientRect().bottom - document.querySelector(".bar")!.getBoundingClientRect().top)).toBeLessThan(1);
     // Not in anything that is announced, and gone after the first step, so a screen reader meets it once.
     expect(await about.evaluate((e) => !!e.closest("[role=status], [aria-live]"))).toBe(false);
     await question(page);

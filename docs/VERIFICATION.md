@@ -188,3 +188,15 @@ Type check clean; 374 unit tests (4 new) and 119 browser tests pass in Chrome ag
 The 75 and 95 word caps are unchanged. The test now also covers the last screen once the answer is found, and the path where the wrong question is picked. The links to the other apps on the last screen are left out of that count.
 
 Not done: a real phone, a real screen reader, or anybody seeing it for the first time. "Under two minutes" hasn't been timed with a person.
+
+## The menu holds the answer (2026-12-25)
+
+Type check clean; 386 unit tests (12 new) and 126 browser tests pass in Chrome against the production build (33 front page, 70 second version, 23 first version). The changed screens were looked at in 345x740 and 1440x900 windows, and both paths into the second version were walked through at both sizes with no console errors.
+
+The first heading at 345px starts 135px down on every screen of both versions. It was 241px on the first screen and 170px on the rest.
+
+Found and fixed: eight questions that share words with a listed gap were told "Nobody wrote that down." They are now tests.
+
+The second version's axe check now measures from the end of each page, as the new-document one already did. With a shorter header, the bar at the bottom covered one control where the page happened to be scrolled.
+
+Not done: Firefox and WebKit, a real phone, a real screen reader, or anybody seeing it for the first time.

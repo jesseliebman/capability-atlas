@@ -26,9 +26,9 @@ export interface Item {
 }
 export const ITEMS: Item[] = [
   { id: "report", file: "report_FINAL_v2.xlsx", inside: "Sales by store. Nothing about the coupon.", name: "Weekly sales report", question: "working", tells: "What each store sold last week.", status: "In use", trust: "High. It's a count.", limit: "Online sales aren't in it.", who: "The reporting lead" },
-  { id: "survey", file: "Survey, 38 slides", inside: "What customers said. Nobody asked about the coupon.", name: "Customer survey", question: "difference", tells: "Why customers say they bought.", status: "In use", trust: "Some. Only some customers answered.", limit: "It's what people say, not what they did.", who: "The research lead" },
+  { id: "survey", file: "Survey, 38 slides", inside: "Why customers say they bought. Nobody asked about the coupon.", name: "Customer survey", question: "difference", tells: "Why customers say they bought.", status: "In use", trust: "Some. Only some customers answered.", limit: "It's what people say, not what they did.", who: "The research lead" },
   { id: "forecast", file: "DRAFT don't share", inside: "A guess at next month's sales.", name: "Sales forecast", question: "next", tells: "What we'll probably sell next month.", status: "On trial", trust: "Not much yet. Nobody has checked it against real sales.", limit: "It's a range, not a promise.", who: "The planning lead" },
-  { id: "test", file: "notes from March", inside: "Yes. Stores picked at random got the coupon, and outsold the rest.", name: "Coupon test", question: "difference", tells: "Whether the coupon brought in sales.", status: "In use", trust: "High. Stores were picked at random, and the gap was bigger than luck usually makes.", limit: "It only covers that one coupon.", who: "The testing lead" },
+  { id: "test", file: "notes from March", inside: "It's from a test of the coupon. The menu will show what it says.", name: "Coupon test", question: "difference", tells: "Whether the coupon brought in sales.", status: "In use", trust: "High. Stores were picked at random, and the gap was bigger than luck usually makes.", limit: "It only covers that one coupon.", who: "The testing lead" },
   { id: "dashboard", file: "dashboard link (old?)", inside: "Sales went up in March. It doesn't say why.", name: "Sales dashboard", question: "working", tells: "What changed since yesterday.", status: "In use", trust: "Some. It's a count, but nobody has checked it's up to date.", limit: "It can't tell you why.", who: "The reporting lead" },
   { id: "planner", file: "idea for later", inside: "One line about planning the budget.", name: "Budget planner", question: "next", tells: "Where the next dollar should go.", status: "Just an idea", trust: "None yet. Nobody has built it.", limit: "You can't use it yet.", who: "The planning lead" },
 ];
@@ -43,7 +43,22 @@ export const ASKED_UNDER: QuestionId = "difference";
 /** What the menu gives back at the end: the answer, and why to believe it. */
 export const ANSWERED = "Yes. Randomly picked stores sold more with it.";
 
+/** The line in the file that backs the answer, who wrote it and when. Made up, like the file, and the page says so beside it. */
+export const SOURCE = { line: "We picked stores at random. The ones with the coupon outsold the rest.", by: "The testing lead", date: "March 27, 2026", note: "Made up for this demo." } as const;
+
 export const GAP = "Nobody has a plan to keep this current.";
+/** What the author would do about it. It hasn't been done, so the page puts "What I'd do next" in front of it. */
+export const NEXT = "Give each item an owner and a check-by date, and mark it when the date passes.";
+
+/** What the second version still does and this one doesn't. Both open under this page's own address. */
+export const EARLIER = {
+  title: "Try an earlier version",
+  about: "It uses a different made-up company, a site that reviews mattresses.",
+  links: [
+    { id: "own-question", href: "second-version/#ask/test", label: "Ask it your own question", shows: "See who said it, and where sources disagree" },
+    { id: "fill-gap", href: "second-version/#new-document", label: "See a new document fill a gap", shows: "You decide which facts to believe" },
+  ],
+} as const;
 
 /** What the author did at each step, with nothing in it that hasn't happened. */
 export const DID = {

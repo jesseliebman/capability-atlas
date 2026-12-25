@@ -107,10 +107,15 @@ Tests are in `tests/menu.test.ts` and `e2e-menu/menu.spec.ts`.
 
 - **MN-01** The leader's question is on the first, second and last screens, in the same words.
 - **MN-02** Every trust label gives its reason. "High" is only used where the reason holds up: a file whose name or contents doubt it can't have it.
-- **MN-03** The coupon test says what made it fair, wherever it gives the answer: stores were picked at random. Its page also says the gap was bigger than luck usually makes.
+- **MN-03** The pile says which file is the right one and keeps its answer back. The menu gives the answer and what made the test fair: stores were picked at random. Its page also says the gap was bigger than luck usually makes.
 - **MN-04** Picking a question the leader didn't ask is allowed. The next two screens say that neither file covers the coupon, and Back leads to picking again.
-- **MN-05** Pressing the wrong thing on the menu says what it is and why it isn't the answer. The menu stays open.
+- **MN-05** Pressing anything on the menu says how far to trust it, where it stops and who to ask. The wrong thing also says why it isn't the answer. The menu stays open.
 - **MN-06** The last screen gives the answer, why to believe it, and the same file before and after: its old name and what the hunt took, its new name and what the menu took. The counts are what the visitor did, even when the menu took more presses.
 - **MN-07** A visit that starts from a link or a reload isn't told about a hunt. Nothing is known about it.
-- **MN-08** At most 75 words on a screen, and 95 with something opened. The links to the other apps, after the end, aren't counted.
+- **MN-08** At most 75 words on a screen, and 95 with something opened. On the menu, 105 with something pressed and 180 with the answer. The links to the earlier version and the other apps aren't counted.
 - **MN-09** No sideways scroll and no axe violations at 320, 375, 390, 768 and 1280px. Whatever is pressed, its result is in sight.
+- **MN-10** The pile and the question screen agree: the survey and the coupon test are both about whether something made a difference, and only the coupon test answers the question.
+- **MN-11** The answer shows the line behind it, the role that wrote it and its date, and says they're made up.
+- **MN-12** What's missing leads to what the author would do next, never worded as done.
+- **MN-13** The last screen links to the question box and to the new document in the second version, and says it has a different made-up company.
+- **MN-14** At 345px the first heading starts within 155px of the top, on both versions.
