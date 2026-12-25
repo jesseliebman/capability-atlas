@@ -9,9 +9,13 @@ Run it with `npm run dev`. The code is in `prototypes/menu/`. It shares the fram
 | Screen | What you do | What it shows |
 |---|---|---|
 | Pile | Hunt through six files for one answer | The team has the answer, and nobody could guess where |
-| Question | Pick what people ask | The same files, sorted by question and given plain names |
+| Question | Pick the kind of question the leader is asking | The same files, sorted by question and given plain names. A wrong pick says neither file covers the coupon |
 | Answer | Open one | How ready it is, how far to trust it, where it stops, who to ask |
-| Menu | Find the same answer again | It's one press away. The counts at the end are what you really did |
+| Menu | Find the same answer again | The answer, why to believe it, and the same file before and after. The counts are what you really did |
+
+## How trust is decided
+
+A label can't be higher than its reason. The coupon test is "High" because stores were picked at random and the gap was bigger than luck usually makes. The dashboard is a count, but its link is marked "old?", so it's "Some". The forecast hasn't been checked against real sales, so it's "Not much yet".
 
 ## What is real
 

@@ -75,7 +75,7 @@ Static TypeScript app, Vite, Vitest, no runtime dependencies. A pure, DOM-free c
 ## Definition of done
 All 32 criteria met or explicitly recorded as not met in `VERIFICATION.md` with the reason. The portfolio is updated with the demo link and case study only after this.
 
-## The front page (added 2026-12-24)
+## The front page (added 2026-12-24, now at `second-version/`)
 The criteria above are for the first version. These are for the new design. Tests are in `tests/replies.test.ts`, `tests/question-box.test.ts` and `e2e-prototype/experience.spec.ts`.
 
 - **FP-01** Only a gap listed in `GAPS` says "Nobody wrote that down", on the page, in the spoken message and in the record. Any other miss says "I couldn't find that."
@@ -101,3 +101,16 @@ The second path, at `#new-document`. Tests are in `tests/authoring.test.ts` and 
 - **NK-09** The page says the facts were prepared for the demo and not extracted by AI, and that the two roles are made up.
 - **NK-10** A reload clears every decision. Nothing is stored or sent. Nothing decided here reaches the first three steps.
 - **NK-11** Every screen fits with no axe violations at 320, 345, 390 and 1280px, the whole path works by keyboard, and every decision is announced.
+
+## The front page is a menu (added 2026-12-25)
+Tests are in `tests/menu.test.ts` and `e2e-menu/menu.spec.ts`.
+
+- **MN-01** The leader's question is on the first, second and last screens, in the same words.
+- **MN-02** Every trust label gives its reason. "High" is only used where the reason holds up: a file whose name or contents doubt it can't have it.
+- **MN-03** The coupon test says what made it fair, wherever it gives the answer: stores were picked at random. Its page also says the gap was bigger than luck usually makes.
+- **MN-04** Picking a question the leader didn't ask is allowed. The next two screens say that neither file covers the coupon, and Back leads to picking again.
+- **MN-05** Pressing the wrong thing on the menu says what it is and why it isn't the answer. The menu stays open.
+- **MN-06** The last screen gives the answer, why to believe it, and the same file before and after: its old name and what the hunt took, its new name and what the menu took. The counts are what the visitor did, even when the menu took more presses.
+- **MN-07** A visit that starts from a link or a reload isn't told about a hunt. Nothing is known about it.
+- **MN-08** At most 75 words on a screen, and 95 with something opened. The links to the other apps, after the end, aren't counted.
+- **MN-09** No sideways scroll and no axe violations at 320, 375, 390, 768 and 1280px. Whatever is pressed, its result is in sight.
