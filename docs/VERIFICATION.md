@@ -147,3 +147,13 @@ The first two rows were used to build the search, so they say nothing about new 
 The three on-file questions that showed nothing: "How big was the audience for each version?", "What do people ask your team for most often?" and "Is 25 people enough to say anything?" They were left alone. None of the 16 on-file questions was answered outright.
 
 The older sets still give no wrong answers.
+
+## A new document arrives (2026-12-25)
+
+Type check clean; 361 unit tests pass (46 of them new); 95 browser tests pass in Chromium against the production build (72 of the new design and what the site serves, 23 of the first version). 13 of the browser tests are new: approve all, reject all, keep both, edit, announcements, keyboard, the record, addresses and reload, nothing reaching the rest of the app, and every screen at 320, 345, 390 and 1280px with axe.
+
+The rules tests ask every question in every test set, before and after. With nothing approved, or everything rejected, all the replies are identical to the published ones. With everything approved, no answer that was already given changes except the one that was replaced.
+
+Found by the new tests and fixed: keeping the old fact was announced as "Rejected", and different closest lines were counted as a changed answer.
+
+Not done: a real phone, a real screen reader, Safari itself, or anybody seeing it for the first time. The three minutes is an estimate, not a measurement.

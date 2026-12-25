@@ -59,6 +59,18 @@ The new page sent 600 readers to a store and the old one sent 500. Those counts 
 
 The last screen's main button is "How I built this", which opens the case study. "Try another" sits beside it and goes back to the first choice without clearing anything. One quiet link opens the first version's write, check, approve and publish workflow in a new tab. Under the answer are the other two apps, by the question each one answers, and the way back to the site.
 
+## A new document arrives
+
+The first three screens show finished knowledge. A second path, five screens long, shows how it gets that way. One link leads to it from the last step, under the reply, and `#new-document` opens it directly. Nobody who skips it sees anything else that's different.
+
+1. **Email.** A made-up email says something nobody had written down.
+2. **Facts.** Three proposed facts, each beside its line. One is right. One says "always" where the line says "usually". One has no line, so it can't be approved.
+3. **Conflict.** Meeting notes disagree with the wiki. Replace the old fact, keep it, or keep both.
+4. **Answers.** The same four questions, before and after, with the approval that made the difference. One gap closes and one stays open.
+5. **Record.** Every step, who took it and why. It saves as JSON.
+
+The facts were written by hand for this demo. No AI extracted them, and the page says so. The two people, the clock and the ten-letter reason come from the first version's rules.
+
 ## Taken out because it got in the way
 
 It took nine presses to reach the end. Five of them walked through how a fair test works, one coin flip at a time. That is a good lesson about testing pages, and this app is about finding answers. The "could your own page be tested?" calculator went with it. Both are in the history. The slider in that walkthrough changed the old page's count, so it was replaced with the one above instead of brought back.

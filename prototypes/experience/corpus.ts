@@ -7,7 +7,7 @@ export interface Source { id: string; title: string; kind: string; date: string;
 export type Field = "answer" | "time" | "need" | "notFor" | "method" | "limit";
 export interface Claim { id: string; cap: string; field: Field; text: string; cites: string[]; note?: string }
 /** A line the page or the question box can say: a claim, the line that opens an answer, or what a word means. */
-export interface Said { id: string; cap: string; text: string; cites: string[]; note?: string; /** What the quotes can't show by themselves. */ basis?: string }
+export interface Said { id: string; cap: string; text: string; cites: string[]; note?: string; /** What the quotes can't show by themselves. */ basis?: string; /** Set when two documents disagree and nobody has settled it: what each one says. */ sides?: string[] }
 export interface Capability { id: string; question: string; name: string; /** Said beside the question before anybody presses it, when the documents hold no result. */ gap?: string }
 
 export const COMPANY = "Pillow Fort";

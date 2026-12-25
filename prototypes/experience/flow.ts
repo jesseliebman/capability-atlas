@@ -8,75 +8,83 @@ export const PORTFOLIO = "https://jesseliebman.github.io/jesse-liebman-portfolio
 export type Kid = Node | string | null | undefined | false;
 export interface Next { label: string; go?: () => void }
 /** The last step: where the story goes next, and a way to go round again that keeps what you did. */
-export interface End { again: () => void }
+export interface End { again: () => void; /** "Try another" unless this says something else. */ label?: string }
 export interface Step {
   id: string;
   label: string;
   draw: () => Kid[];
   /** The one button. A string instead means there is something to do first, and says what. */
   next: () => Next | End | string;
-  /** Return true to handle Back inside the step. */
-  back?: () => boolean;
+  /** Where Back goes from the first step of a path, when that is out of the path. */
+  back?: () => void;
 }
 /** `picked` goes in the address after the step, as in #answer/test. `restore` is given it back, and "" when there is none. */
-export interface FlowOptions { picked: () => string; restore: (picked: string) => void; product: string; note: string; /** Whose demo this is and what it shows. Said once, on the first step, with a link to the case study. */ about: string; /** The case study, offered on the last step too. */ built: string; steps: Step[]; allowed: () => number }
+export interface FlowOptions { picked: () => string; restore: (picked: string) => void; product: string; note: string; /** Whose demo this is and what it shows. Said once, on the first step, with a link to the case study. */ about: string; /** The case study, offered on the last step too. */ built: string; steps: Step[]; allowed: () => number; /** A second path with its own steps, reached by its address. Every step of it opens on its own. */ side: Step[] }
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
-  let at = 0, seen = 0;
+  let at = 0, steps = o.steps;
+  /** How far somebody has got in each path. */
+  const seen = new Map<Step[], number>();
+  const reachable = () => (steps === o.steps ? o.allowed() : steps.length - 1);
   const live = el("p", { class: "sr", role: "status" });
   const screen = el("main", { id: "main", tabindex: "-1" });
   const progress = el("ol", { class: "progress" });
   const count = el("p", { class: "count" });
   const hint = el("p", { class: "hint", id: "hint" });
-  const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { if (o.steps[at]!.back?.()) return redraw(); go(at - 1); } }, "Back");
-  const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = o.steps[at]!.next(); if (typeof n === "string" || "again" in n) return; if (n.go) n.go(); else go(at + 1); } });
+  const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { const out = steps[at]!.back; if (out) out(); else go(at - 1); } }, "Back");
+  const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = steps[at]!.next(); if (typeof n === "string" || "again" in n) return; if (n.go) n.go(); else go(at + 1); } });
 
   const built = el("a", { id: "built", class: "next", href: o.built }, "How I built this");
-  const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = o.steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another");
+  const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another");
   const about = el("p", { class: "about" }, o.about, " ", el("a", { id: "about", href: o.built }, "How I made it"));
   const bar = el("nav", { class: "bar", "aria-label": "Move between steps" }, count, back, hint, again, next, built);
 
   function redraw() {
-    const step = o.steps[at]!, focus = document.activeElement?.id;
+    const step = steps[at]!, focus = document.activeElement?.id;
     screen.replaceChildren(el("section", { class: `screen s-${step.id}` }, el("div", { class: "in" }, ...step.draw())));
     refresh();
     if (focus && document.activeElement?.id !== focus) document.getElementById(focus)?.focus({ preventScroll: true });
   }
   /** Only the step names and the button, so typing in a box never redraws the box. */
   function refresh() {
-    const reach = o.allowed(), n = o.steps[at]!.next();
-    progress.replaceChildren(...o.steps.map((x, i) => el("li", {}, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > Math.min(seen, reach), onclick: () => go(i) }, el("span", { class: "sr" }, `Step ${i + 1}: `), x.label))));
-    count.textContent = `Step ${at + 1} of ${o.steps.length}: ${o.steps[at]!.label}`;
-    back.hidden = at === 0;
-    about.hidden = at !== 0;
+    const reach = Math.min(seen.get(steps) ?? 0, reachable()), n = steps[at]!.next();
+    progress.replaceChildren(...steps.map((x, i) => el("li", {}, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > reach, onclick: () => go(i) }, el("span", { class: "sr" }, `Step ${i + 1}: `), x.label))));
+    count.textContent = `Step ${at + 1} of ${steps.length}: ${steps[at]!.label}`;
+    back.hidden = at === 0 && !steps[0]!.back;
+    about.hidden = at !== 0 || steps !== o.steps;
     const end = typeof n !== "string" && "again" in n;
     built.hidden = again.hidden = !end;
+    if (end) again.textContent = n.label ?? "Try another";
     next.hidden = typeof n === "string" || end;
     hint.textContent = typeof n === "string" ? n : "";
     hint.hidden = typeof n !== "string";
     if (typeof n !== "string" && !("again" in n)) next.textContent = n.label;
   }
   function show(i: number, focus = true) {
-    at = Math.max(0, Math.min(i, o.steps.length - 1, o.allowed()));
-    seen = Math.max(seen, at);
+    at = Math.max(0, Math.min(i, steps.length - 1, reachable()));
+    seen.set(steps, Math.max(seen.get(steps) ?? 0, at));
     redraw();
     window.scrollTo({ top: 0, behavior: "instant" });
     if (focus) screen.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
-    document.title = `${o.steps[at]!.label} · ${o.product}`;
+    document.title = `${steps[at]!.label} · ${o.product}`;
   }
-  const address = (i: number) => `#${o.steps[i]!.id}${i && o.picked() ? `/${o.picked()}` : ""}`;
+  const address = (i: number) => `#${steps[i]!.id}${steps === o.steps && i && o.picked() ? `/${o.picked()}` : ""}`;
   function go(i: number) {
-    const to = Math.max(0, Math.min(i, o.steps.length - 1, o.allowed()));
+    const to = Math.max(0, Math.min(i, steps.length - 1, reachable()));
     // Some preview frames refuse address changes. The steps still have to work there.
     if (address(to) !== (location.hash || address(0))) try { history.pushState(null, "", address(to)); } catch { /* only the browser's own Back is lost */ }
     show(to);
   }
+  /** Goes to a step of either path by its name. */
+  function open(id: string) { steps = o.side.some((x) => x.id === id) ? o.side : o.steps; go(steps.findIndex((x) => x.id === id)); }
   /** Shows what the address asks for. If it can't, the address is put right to match what is shown. */
   function fromAddress(focus: boolean) {
     // Addresses that start with #/ belong to the first version. index.html sends them there.
     if (location.hash.startsWith("#/")) return;
-    const [id, picked = ""] = location.hash.slice(1).split("/"), i = Math.max(0, o.steps.findIndex((x) => x.id === id));
-    if (i) o.restore(picked);
+    const [id, picked = ""] = location.hash.slice(1).split("/"), side = o.side.some((x) => x.id === id);
+    steps = side ? o.side : o.steps;
+    const i = Math.max(0, steps.findIndex((x) => x.id === id));
+    if (i && !side) o.restore(picked);
     show(i, focus);
     if (location.hash && location.hash !== address(at)) try { history.replaceState(null, "", address(at)); } catch { /* as above */ }
   }
@@ -90,7 +98,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     live);
   document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); screen.focus(); });
   return {
-    go, redraw, refresh,
+    go, open, redraw, refresh,
     start: () => fromAddress(false),
     say: (t: string) => { live.textContent = t; },
   };
