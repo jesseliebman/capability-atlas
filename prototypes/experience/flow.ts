@@ -110,7 +110,7 @@ export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex
 /** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
 export const OTHERS = [
   ["qf", "Which channels bring customers who stick around?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
-  ["pf", "Why do people quit early?", "ProductFoundry", "https://jesseliebman.github.io/productfoundry-ai/"],
+  ["pf", "What does our best ad say?", "ProductFoundry", "https://jesseliebman.github.io/productfoundry-ai/"],
 ] as const;
 export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
   el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),
