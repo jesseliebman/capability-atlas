@@ -33,7 +33,7 @@ test("approve all: one gap closes, one stays open, and every changed answer name
   for (const [i, [was, now, who, line]] of expected.entries()) {
     await press(page, `a-${i}`);
     await expect(before(page)).toContainText(was!); await expect(after(page).locator(".big")).toContainText(now!);
-    await expect(page.locator(".because")).toContainText(who!); await expect(after(page)).toContainText(line!.replace(/[“”]/g, ""));
+    await expect(page.locator(".trail li.done")).toHaveCount(4); await expect(page.locator(".trail")).toContainText(who!); await expect(after(page)).toContainText(line!.replace(/[“”]/g, ""));
   }
   await press(page, "a-3");
   await expect(after(page)).toContainText("After: still a gap"); await expect(after(page)).toContainText("Nobody wrote down a payout-change rule.");
@@ -50,7 +50,7 @@ test("reject all: every answer stays as it was", async ({ page }) => {
   await next(page).click(); await reject(page, "P4"); await expect(page.locator("#card-P4")).toContainText("Kept the old one");
   await next(page).click();
   await expect(page.locator(".sub")).toHaveText("No answer changed. No new fact is approved. 2 gaps are still open.");
-  for (const i of [0, 1, 2, 3]) { await press(page, `a-${i}`); await expect(before(page)).toContainText("The same."); await expect(page.locator(".because")).toHaveCount(0); }
+  for (const i of [0, 1, 2, 3]) { await press(page, `a-${i}`); await expect(before(page)).toContainText("The same."); await expect(after(page)).not.toContainText(/You (changed|approved|replaced|kept both)/); await expect(page.locator(".because")).toHaveText(i < 2 ? ["The new email covers this, but that fact isn't approved."] : []); await expect(page.locator(".trail li.done")).toHaveCount(i === 3 ? 0 : 2); await expect(page.locator(".trail li.stopped").first()).toContainText(["You rejected this", "You rejected this", "You kept the old one", "No document does."][i]!); }
   await page.locator("#again-q").fill("How many nights do people have to return a mattress?"); await page.keyboard.press("Enter");
   await expect(before(page)).toContainText("The same."); await expect(page.locator("main")).not.toContainText("100 nights");
 });
@@ -79,7 +79,7 @@ test("an edit needs a reason, and the answer uses the edited words", async ({ pa
   await expect(page.locator("#card-P2")).toContainText("Approved with a change"); await expect(page.locator("#card-P2 .warn")).toHaveCount(0); await expect(page.locator("main img")).toHaveCount(0);
   await page.goto("./#new-answers"); await press(page, "a-1");
   await expect(after(page).locator(".big")).toContainText("usually arrives <img");
-  await expect(page.locator(".because")).toContainText("You changed and approved this, as Riley Reviewer.");
+  await expect(page.locator(".trail")).toContainText("You changed and approved this, as Riley Reviewer.");
 });
 
 test("each decision is announced, in the accessibility tree, and leaves the keyboard on Undo", async ({ page }) => {
@@ -174,3 +174,19 @@ for (const [width, height] of [[320, 740], [345, 740], [390, 844], [1280, 800]] 
     await page.locator("#again-q").fill("Why do requests get stuck?"); await page.keyboard.press("Enter"); await check("closest lines");
     await next(page).click(); await press(page, "steps"); await check("record");
   });
+
+test("the first screen leads to who decides, and the answer shows how far each fact got", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("./");
+  await expect(page.locator("#to-new")).toBeInViewport({ ratio: 1 });
+  await page.locator("#to-new").press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A new document arrived.");
+  // Nothing decided: the line and the fact are there, and it waits for a person.
+  await open(page, "new-answers"); await press(page, "a-0");
+  const stops = page.locator(".trail li");
+  await expect(stops).toHaveCount(4); await expect(page.locator(".trail li.waiting")).toHaveCount(2); await expect(stops.nth(2)).toContainText("Nobody has yet.");
+  await expect(after(page)).toContainText("Nobody wrote that down."); await expect(after(page)).toContainText("The new email covers this, but that fact isn't approved.");
+  await page.locator("#again-q").fill("What is the weather in Paris?"); await page.keyboard.press("Enter");
+  await expect(page.locator(".after")).toBeVisible(); await expect(page.locator(".trail")).toHaveCount(0);
+  await page.goBack(); await expect(page).not.toHaveURL(/weather/i);
+});

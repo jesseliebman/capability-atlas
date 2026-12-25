@@ -1,7 +1,7 @@
 import { el } from "../../src/ui/dom";
-import { APPROVER, compare, decide, dropped, historyRecord, inForce, linesOf, may, PREPARED, PROPOSER, ROLES, start, undo, type Choice, type Compared, type Entry, type Outcome } from "./authoring";
+import { APPROVER, compare, decide, dropped, historyRecord, inForce, linesOf, may, PREPARED, PROPOSER, ROLES, start, trail, undo, type Choice, type Compared, type Entry, type Outcome, type StopId } from "./authoring";
 import { lineById } from "./corpus";
-import { claimAgainst, EMAIL, NOTES, SAME_QUESTIONS, type Proposal } from "./documents";
+import { claimAgainst, DOCUMENTS, EMAIL, NOTES, SAME_QUESTIONS, type Proposal } from "./documents";
 import { drawReply, fold, save, show } from "./drawing";
 import { title, type createFlow, type Kid, type Step } from "./flow";
 
@@ -12,6 +12,7 @@ import { title, type createFlow, type Kid, type Step } from "./flow";
 type Flow = ReturnType<typeof createFlow>;
 const DONE: Record<Outcome, string> = { approved: "Approved", edited: "Approved with a change", rejected: "Rejected", replaced: "Replaced the old one", "kept both": "Kept both" };
 const KEPT = "Kept the old one";
+const NOT_IN = "The new email covers this, but that fact isn't approved.";
 
 export function reviewSteps(flow: () => Flow): Step[] {
   let s = start();
@@ -108,11 +109,31 @@ export function reviewSteps(flow: () => Flow): Step[] {
   const box = el("input", { id: "again-q", type: "text", autocomplete: "off", placeholder: "Or type your own" });
   const askAgain = (q: string) => { asked = q; box.value = q; flow().redraw(); show(".after"); if (q) { const c = compare(s, q); flow().say(`${c.change}. ${c.after.spoken}`); } };
   /** The answer and its line are right above this, so it only says who, unless the fact isn't the answer shown. */
-  const because = (c: Compared): Kid[] => c.because.length ? [el("div", { class: "because" }, ...c.because.map(({ proposal: p, decided: d }) => el("p", {}, c.after.lead?.id === p.id ? `You ${DID_IT[d.outcome]}, as ${d.who}.` : `You ${SAID[d.outcome]} “${d.text}”, as ${d.who}.`)),
-    ...c.because.map(({ proposal: p, decided: d }) => warning(p, d.text)).filter(Boolean).map((w) => el("p", { class: "warn" }, w)))] : [];
+  const because = (c: Compared): Kid[] => {
+    const p = trail(s, c.question)?.proposal, others = c.because.filter((f) => c.after.lead?.id !== f.proposal.id).map(({ decided: d }) => el("p", {}, `You ${SAID[d.outcome]} “${d.text}”, as ${d.who}.`));
+    // "Nobody wrote that down" is about what has been checked. When the new email covers it, the page has to say so.
+    const waiting = p && !c.after.lead ? [el("p", {}, NOT_IN)] : [];
+    const warns = c.because.map(({ proposal: x, decided: d }) => warning(x, d.text)).filter(Boolean).map((w) => el("p", { class: "warn" }, w)), all = [...waiting, ...others, ...warns];
+    return all.length ? [el("div", { class: "because" }, ...all)] : [];
+  };
+  /** From a line in a document to an answer, and where it stopped if it did. */
+  function drawTrail(c: Compared): HTMLElement | false {
+    const t = trail(s, c.question);
+    if (!t) return false;
+    const { proposal: p, decided: d } = t, kept = p?.against && d?.outcome === "rejected";
+    const says: Record<StopId, [string, string]> = {
+      line: ["A document covers it", p ? DOCUMENTS.find((x) => x.id === p.doc)!.title : "No document does."],
+      fact: ["Somebody proposes the fact", !p ? "Nothing to propose." : d?.outcome === "edited" ? `${PROPOSER.name} wrote: “${p.text}”` : `${PROPOSER.name} did.`],
+      decision: ["Somebody else decides", !p ? "Nothing to decide." : !d ? "Nobody has yet." : kept ? `You kept the old one, as ${d.who}.` : `You ${DID_IT[d.outcome]}, as ${d.who}.`],
+      answer: ["The answer uses it", !p || !d || d.outcome === "rejected" ? "Not this one." : d.outcome === "kept both" ? "Beside the old one." : "Yes."],
+    };
+    const word = { done: "Done", stopped: "Stopped", waiting: "Not reached" };
+    return el("section", { class: "trail", "aria-labelledby": "trail-h" }, el("h2", { id: "trail-h" }, "How a fact gets in"),
+      el("ol", {}, ...t.stops.map((x) => el("li", { class: x.state }, el("strong", {}, el("span", { class: "sr" }, `${word[x.state]}: `), says[x.id][0]), " ", el("span", {}, says[x.id][1])))));
+  }
   const drawCompared = (c: Compared): HTMLElement => el("div", { class: "compared" },
     el("section", { class: "before", "aria-labelledby": "before-h" }, el("h2", { id: "before-h" }, "Before"), el("p", {}, c.because.length ? c.before.headline : "The same.")),
-    el("section", { class: "after", "aria-labelledby": "after-h" }, el("h2", { id: "after-h" }, `After: ${c.change.toLowerCase()}`), drawReply(c.after, { k: c.k, id: "near-after", folded: true, more: because(c) })));
+    el("section", { class: "after", "aria-labelledby": "after-h" }, el("h2", { id: "after-h" }, `After: ${c.change.toLowerCase()}`), drawReply(c.after, { k: c.k, id: "near-after", folded: true, more: because(c) })), drawTrail(c));
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const drawAgain = (): Kid[] => {
     const all = SAME_QUESTIONS.map((q) => compare(s, q)), changed = all.filter((c) => c.because.length && c.change !== "New lines to check").length, closed = all.filter((c) => c.change === "Gap closed").length, open = all.filter((c) => c.after.kind === "known gap").length;

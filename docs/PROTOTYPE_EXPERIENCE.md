@@ -62,12 +62,12 @@ The last screen's main button is "How I built this", which opens the case study.
 
 ## A new document arrives
 
-The first three screens show finished knowledge. A second path, five screens long, shows how it gets that way. One link leads to it from the last step, under the reply, and `#new-document` opens it directly. Nobody who skips it sees anything else that's different.
+The first three screens show finished knowledge. A second path, five screens long, shows how it gets that way. A quiet link under the first questions leads to it, another sits under the reply on the last step, and `#new-document` opens it directly.
 
 1. **Email.** A made-up email says something nobody had written down.
 2. **Facts.** Three proposed facts, one open at a time, each beside its line. One is right. One says "always" where the line says "usually". One has no line, so it can't be approved.
 3. **Conflict.** Meeting notes disagree with the wiki. The screen shows only where they differ, "Once a month" or "Every Friday", and both lines open under it. Replace the old fact, keep it, or keep both.
-4. **Answers.** The same four questions, before and after, with the approval that made the difference. One gap closes and one stays open.
+4. **Answers.** The same four questions, before and after, with the approval that made the difference and four stops that show how far the fact got. One gap closes and one stays open.
 5. **Record.** Where each fact stands. Every step, who took it and why opens under it. It saves as JSON.
 
 The facts were written by hand for this demo. No AI extracted them, and the page says so. The two people, the clock and the ten-letter reason come from the first version's rules.

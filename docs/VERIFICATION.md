@@ -165,3 +165,9 @@ Not done: a real phone, a real screen reader, Safari itself, or anybody seeing i
 Words in sight on each screen at 1280px, with everything folded, before and after this change: fixing a page 155 to 72, which number 129 to 72, kept mattress 124 to 60, new page 112 to 76, email 113 to 62, facts 125 to 78, conflict 93 to 45, a changed answer 151 to 84, and the record after three decisions 279 to 66. A browser test caps each screen.
 
 Type check clean; 362 unit tests and 96 browser tests pass in Chrome against the production build. Firefox and WebKit were not run for this change.
+
+## How a fact gets in (2026-12-25)
+- Type check clean. 365 unit tests and 97 browser tests in Chrome pass, first version included.
+- The four stops are checked against the real reply for every question in every test set, under four sets of decisions.
+- Looked at by eye at 1280 and 390 pixels: approved, rejected, and a question no document answers.
+- Not checked: a real phone, Safari itself, a screen reader, or whether a first-time visitor presses the new link.

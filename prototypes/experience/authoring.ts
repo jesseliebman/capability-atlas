@@ -116,6 +116,20 @@ export function compare(s: State, question: string): Compared {
   return { question, before, after, k, because: each.length ? each : facts, change };
 }
 
+/** The four things that have to happen before a fact is in an answer, and how far this one got. */
+export type StopId = "line" | "fact" | "decision" | "answer";
+export interface Stop { id: StopId; state: "done" | "stopped" | "waiting" }
+export interface Trail { /** The fact the question turns on. Without one, no document says it. */ proposal?: Proposal; decided?: Decided; stops: Stop[] }
+/** Follows the fact this question turns on, whether or not it got in. Only a fact that would be the answer counts, so nothing is guessed. */
+export function trail(s: State, question: string): Trail | null {
+  const others = (p: Proposal) => inForce(s).filter((f) => f.proposal !== p);
+  const p = s.proposals.find((x) => linesOf(x).length && replyTo(question, knowledge([...others(x), { proposal: x, decided: { outcome: x.against ? "replaced" : "approved", text: x.text, at: s.now, who: APPROVER.name } }])).lead?.id === x.id);
+  const stops = (...states: Stop["state"][]): Stop[] => (["line", "fact", "decision", "answer"] as const).map((id, i) => ({ id, state: states[i]! }));
+  if (!p) return replyTo(question, knowledge(inForce(s))).kind === "known gap" ? { stops: stops("stopped", "waiting", "waiting", "waiting") } : null;
+  const d = s.decided[p.id];
+  return { proposal: p, ...(d && { decided: d }), stops: !d ? stops("done", "done", "waiting", "waiting") : d.outcome === "rejected" ? stops("done", "done", "stopped", "stopped") : stops("done", "done", "done", "done") };
+}
+
 const HEDGES = ["usually", "often", "mostly", "most", "about", "almost", "sometimes", "may", "might"];
 /** Words that soften the line and are missing from the fact. It advises and never blocks: whether it matters is for a person to say. */
 export function dropped(text: string, lines: Line[]): string[] {

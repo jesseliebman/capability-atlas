@@ -22,6 +22,7 @@ const drawPick = (): Kid[] => [
   ...title("What do you want to know?", "You're rebuilding a mattress review page."),
   el("p", { class: "aside" }, `The answers are scattered over ${SOURCES.length} documents.`),
   el("div", { class: "lanes", role: "group", "aria-label": "Pick a question" }, ...CAPABILITIES.map((c) => el("button", { type: "button", class: "lane", id: `q-${c.id}`, "aria-pressed": String(state.cap === c.id), onclick: () => pick(c.id) }, el("span", {}, el("span", { class: "line" }, c.question), ...(c.gap ? [" ", el("small", { class: "line gap" }, c.gap)] : [])), el("span", { class: "arrow", "aria-hidden": "true" }, "→")))),
+  el("a", { class: "door", id: "to-new", href: "#new-document" }, el("span", {}, el("strong", {}, "Who decides what gets in here?"), " ", el("small", {}, "You do. A new document arrived.")), el("span", { class: "arrow", "aria-hidden": "true" }, "→")),
 ];
 
 /* ---------- 2. the answer, and who said it ---------- */
