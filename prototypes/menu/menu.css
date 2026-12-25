@@ -1,0 +1,20 @@
+/* Only what the four screens add. Everything else comes from the second version's style.css. */
+.asked { font-size: 20px; margin-top: 14px; } .asked span { font: var(--voice); color: var(--soft); } .asked q { font-weight: 600; }
+.reply.good { background: #dcefe3; } .reply.good .big { color: #17603c; } .reply.good .big::before { content: "\2713"; display: inline-block; width: 1.3em; }
+/* 1: a pile looks like a pile */
+.pile { background: var(--bone); border-radius: 8px; margin-top: 18px; padding: 22px; max-width: 860px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; } .pile li { display: grid; } .pile li:nth-child(3n+1) { transform: rotate(-2deg); } .pile li:nth-child(3n+2) { transform: translateY(6px) rotate(1.2deg); } .pile li:nth-child(4n) { transform: translateY(-3px) rotate(2deg); }
+.pile button { background: #fff; border: 1px solid var(--soft); border-radius: 3px; box-shadow: 2px 3px 0 var(--line); min-height: 64px; padding: 10px 14px; text-align: left; font-weight: 500; overflow-wrap: anywhere; } .pile button:hover { border-color: var(--ink); } .pile .seen { background: var(--bone); color: var(--soft); } .pile [aria-pressed=true] { border: 2px solid var(--accent); background: #fff; color: var(--ink); }
+.inside, .stop { margin-top: 18px; max-width: 860px; }
+/* 2 */
+.asking .tries button { padding-block: 14px; font-weight: 600; } .sorted { margin-top: 10px; } .sorted li { border-top: 1px solid var(--line); padding: 8px 0; } .sorted s { display: block; font-size: 16px; color: var(--soft); } .sorted strong { font-weight: 600; font-size: 19px; }
+/* 3 */
+.parts { max-width: 900px; margin-top: 20px; } @media (min-width: 701px) { .parts .cl { grid-template-columns: 200px minmax(0, 1fr) 110px; align-items: center; } } .parts > li { padding-inline: 14px; } .parts strong { font-weight: 600; } .parts .said { font-weight: 400; } .parts .more { padding: 0 14px 16px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 24px; } .parts dt { font: var(--voice); font-size: 17px; color: var(--soft); } .parts dd { font-weight: 500; }
+/* how ready something is: a word first, a colour second */
+.status { font-style: normal; font-size: 15px; font-weight: 600; line-height: 1.3; border-radius: 4px; padding: 2px 8px; width: fit-content; color: var(--ink); background: #dcefe3; } .s-trial { background: #fff3c4; } .s-idea { background: #fff; box-shadow: inset 0 0 0 1px var(--soft); }
+/* 4: everything, under the question it answers */
+.menu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; } .menu h2 { font-size: 19px; line-height: 1.25; padding-bottom: 8px; border-bottom: 3px solid var(--accent); } .menu li { display: grid; margin-top: 10px; }
+.menu button { text-align: left; background: var(--tint); border: 1.5px solid transparent; border-radius: 8px; padding: 12px 14px; min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; } .menu strong { font-weight: 600; } .menu button:hover, .menu [aria-pressed=true] { border-color: var(--accent); }
+.still { margin-top: 16px; font-size: 17px; } .still b { font-weight: 600; }
+/* on every screen: the real step behind it */
+.did { margin-top: 18px; max-width: 760px; font-size: 17px; line-height: 1.4; } .did b { font-weight: 600; color: var(--accent); }
+@media (max-width: 700px) { .asked { font-size: 18px; } .pile { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 14px; gap: 12px; } .pile button { padding: 8px 10px; min-height: 60px; font-size: 16px; } .parts .more, .menu { grid-template-columns: minmax(0, 1fr); } .menu { gap: 14px; } .menu li { margin-top: 6px; } .menu button { padding-block: 8px; } }

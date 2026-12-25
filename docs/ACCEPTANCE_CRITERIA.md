@@ -101,7 +101,3 @@ The second path, at `#new-document`. Tests are in `tests/authoring.test.ts` and 
 - **NK-09** The page says the facts were prepared for the demo and not extracted by AI, and that the two roles are made up.
 - **NK-10** A reload clears every decision. Nothing is stored or sent. Nothing decided here reaches the first three steps.
 - **NK-11** Every screen fits with no axe violations at 320, 345, 390 and 1280px, the whole path works by keyboard, and every decision is announced.
-- **NK-12** The first screen has one quiet link to this path, under the questions. It fits on the screen at 390 by 844, and the first question stays where it was.
-- **NK-13** Each reply on the fourth screen shows how far its fact got: a document covers it, somebody proposes it, somebody else decides, the answer uses it. All four are done exactly when the answer is that fact, for every question in every test set. A question no fact is about shows none of it, unless it is a known gap.
-- **NK-14** When a gap stays open but the new email covers it, the reply says the fact isn't approved. It doesn't leave "Nobody wrote that down" standing alone.
-- **FP-09** The link to QueryForge asks the question QueryForge opens on, worded the way the homepage words it.

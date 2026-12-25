@@ -166,8 +166,17 @@ Words in sight on each screen at 1280px, with everything folded, before and afte
 
 Type check clean; 362 unit tests and 96 browser tests pass in Chrome against the production build. Firefox and WebKit were not run for this change.
 
-## How a fact gets in (2026-12-25)
-- Type check clean. 365 unit tests and 97 browser tests in Chrome pass, first version included.
-- The four stops are checked against the real reply for every question in every test set, under four sets of decisions.
-- Looked at by eye at 1280 and 390 pixels: approved, rejected, and a question no document answers.
-- Not checked: a real phone, Safari itself, a screen reader, or whether a first-time visitor presses the new link.
+
+## The menu becomes the front page (2026-12-25)
+
+Type check clean; 369 unit tests pass (7 new). 110 browser tests pass in Chrome against the production build: 17 for the front page, 70 for the second version at its new address, 23 for the first version. The front page is checked with axe at 320, 375, 768 and 1280px, and each of its screens is capped at 75 words.
+
+Not done: Firefox and WebKit for the new screens, a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## The ferry company goes (2026-12-25)
+
+The ferry version went live with Firefox and WebKit passing in CI. The front page now uses a weekly sales report on a team's Confluence page. Type check clean; 369 unit tests and 111 browser tests pass in Chrome against the production build (18 front page, 70 second version, 23 first version). Firefox and WebKit haven't run on this change yet.
+
+## The front page is sorted by question (2026-12-25)
+
+A pile of files, the question, the page that answers it, the menu. Type check clean; 370 unit tests and 114 browser tests pass in Chrome against the production build (21 front page, 70 second version, 23 first version). The 75-word cap still holds for every screen, and opening something on the last two stays under 95. Firefox and WebKit haven't run on this change yet, and nobody has seen it for the first time.

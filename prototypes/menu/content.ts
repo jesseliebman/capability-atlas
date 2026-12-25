@@ -1,0 +1,50 @@
+/**
+ * What a team knows, before and after. The steps are the author's own. The files are made up, and are things any office
+ * has, so nobody has to learn a business first. Nothing here comes from an employer.
+ */
+
+/** What somebody comes to ask. The new page is built around these. */
+export type QuestionId = "working" | "difference" | "next";
+export interface Question { id: QuestionId; ask: string }
+export const QUESTIONS: Question[] = [
+  { id: "working", ask: "What's working?" },
+  { id: "difference", ask: "Did it make a difference?" },
+  { id: "next", ask: "What should we do next?" },
+];
+export const question = (id: string) => QUESTIONS.find((q) => q.id === id);
+
+/** How ready something is. */
+export type Status = "In use" | "On trial" | "Just an idea";
+
+/** One thing the team has: the name of the file it sits in, and what it is once somebody has sorted it out. */
+export interface Item {
+  id: string; file: string;
+  /** What you learn by opening the file. */ inside: string;
+  name: string; question: QuestionId; tells: string; status: Status;
+  /** What backs the answer, and so how far to trust it. */ trust: string;
+  limit: string; who: string;
+}
+export const ITEMS: Item[] = [
+  { id: "report", file: "report_FINAL_v2.xlsx", inside: "Sales by store. Nothing about the coupon.", name: "Weekly sales report", question: "working", tells: "What each store sold last week.", status: "In use", trust: "High. It's a count.", limit: "Online sales aren't in it.", who: "The reporting lead" },
+  { id: "survey", file: "Survey, 38 slides", inside: "What customers said. Nobody asked about the coupon.", name: "Customer survey", question: "difference", tells: "Why customers say they bought.", status: "In use", trust: "Some. Only some customers answered.", limit: "It's what people say, not what they did.", who: "The research lead" },
+  { id: "forecast", file: "DRAFT don't share", inside: "A guess at next month's sales.", name: "Sales forecast", question: "next", tells: "What we'll probably sell next month.", status: "On trial", trust: "Some. It's an estimate.", limit: "It's a range, not a promise.", who: "The planning lead" },
+  { id: "test", file: "notes from March", inside: "Yes. Stores with the coupon sold more than stores without it.", name: "Coupon test", question: "difference", tells: "Whether the coupon brought in sales.", status: "In use", trust: "High. We tested it.", limit: "It only covers that one coupon.", who: "The testing lead" },
+  { id: "dashboard", file: "dashboard link (old?)", inside: "Sales went up in March. It doesn't say why.", name: "Sales dashboard", question: "working", tells: "What changed since yesterday.", status: "In use", trust: "High. It's a count.", limit: "It can't tell you why.", who: "The reporting lead" },
+  { id: "planner", file: "idea for later", inside: "One line about planning the budget.", name: "Budget planner", question: "next", tells: "Where the next dollar should go.", status: "Just an idea", trust: "None yet. Nobody has built it.", limit: "You can't use it yet.", who: "The planning lead" },
+];
+export const item = (id: string) => ITEMS.find((i) => i.id === id);
+export const under = (q: string) => ITEMS.filter((i) => i.question === q);
+
+/** The one question a leader asks at the start, and again at the end. */
+export const ASKED = "Did the coupon bring in sales?";
+export const ANSWER = "test";
+
+export const GAP = "Nobody has a plan to keep this current.";
+
+/** What the author did at each step, with nothing in it that hasn't happened. */
+export const DID = {
+  files: "In my first week at a new job, I noted that my team had no menu of what it offered.",
+  sort: "I built our main page around three questions people bring us.",
+  page: "I put how ready each thing is, and what backs the answer, on our page.",
+  menu: "Months later, a leader asked every area to tell its story. So I rebuilt our Confluence.",
+} as const;

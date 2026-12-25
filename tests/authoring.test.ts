@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MIN_COMMENT } from "../src/core/workflow";
-import { APPROVER, compare, decide, dropped, historyRecord, inForce, knowledge, linesOf, may, PREPARED, PROPOSER, start, trail, undo, type Choice, type State } from "../prototypes/experience/authoring";
+import { APPROVER, compare, decide, dropped, historyRecord, inForce, knowledge, linesOf, may, PREPARED, PROPOSER, start, undo, type Choice, type State } from "../prototypes/experience/authoring";
 import { closest } from "../prototypes/experience/closest";
 import { CLAIMS, GAPS, SOURCES } from "../prototypes/experience/corpus";
 import { claimAgainst, DOCUMENTS, PROPOSALS, SAME_QUESTIONS } from "../prototypes/experience/documents";
@@ -148,25 +148,4 @@ describe("authoring: who, when and why", () => {
     expect(r.facts.map((f) => [f.fact, f.status, f.proposedBy, f.decidedBy])).toEqual([["P1", "approved", "Alex Author", "Riley Reviewer"], ["P2", "approved", "Alex Author", "Riley Reviewer"], ["P3", "waiting", "Alex Author", undefined], ["P4", "replaced", "Alex Author", "Riley Reviewer"]]);
     expect(r.answers.map((a) => a.because)).toEqual([["P1"], ["P2"], ["P4"], []]);
   });
-});
-
-describe("authoring: how far a fact got", () => {
-  const states = (s: State, q: string) => trail(s, q)?.stops.map((x) => x.state).join(" ");
-  it("stops where it stopped", () => {
-    expect(states(start(), WINDOW)).toBe("done done waiting waiting");
-    expect(states(approveAll(), WINDOW)).toBe("done done done done");
-    expect(states(rejectAll(), WINDOW)).toBe("done done stopped stopped");
-    expect(states(undone(approveAll(), "P1"), WINDOW)).toBe("done done waiting waiting");
-    expect(states(did(start(), "P4", { do: "both" }), REVIEWED)).toBe("done done done done");
-    expect(states(approveAll(), PAYOUT)).toBe("stopped waiting waiting waiting");
-    expect(trail(approveAll(), PAYOUT)!.proposal).toBeUndefined();
-  });
-  it("reaches the answer exactly when the answer is that fact, for every question and four sets of decisions", () => {
-    for (const s of [start(), approveAll(), rejectAll(), did(start(), "P4", { do: "both" })]) for (const q of EVERY) {
-      const t = trail(s, q), lead = compare(s, q).after.lead, all = t?.stops.every((x) => x.state === "done") ?? false;
-      expect(all, q).toBe(!!lead && PROPOSALS.some((p) => p.id === lead.id));
-      if (all) expect(t!.proposal!.id, q).toBe(lead!.id);
-    }
-  });
-  it("never follows a fact with no line behind it", () => { for (const q of EVERY) expect(trail(start(), q)?.proposal?.id).not.toBe("P3"); });
 });

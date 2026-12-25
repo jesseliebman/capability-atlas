@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Capability Atlas: turn a team's Confluence page from a pile of files into answers people can find. Based on a real rebuild. The files shown are made up." />
+    <title>Capability Atlas</title>
+    <link rel="canonical" href="https://jesseliebman.github.io/capability-atlas/" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jesseliebman.github.io/capability-atlas/" />
+    <meta property="og:title" content="Capability Atlas" />
+    <meta property="og:description" content="Capability Atlas: turn a team's Confluence page from a pile of files into answers people can find. Based on a real rebuild. The files shown are made up." />
+    <meta property="og:image" content="https://jesseliebman.github.io/capability-atlas/share.png" />
+    <meta property="og:image:alt" content="Capability Atlas. A pile of files becomes a menu. Based on a real rebuild." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Addresses the two earlier versions used when they were here. They still open the right page. -->
+    <script>
+      function earlier() {
+        var h = location.hash;
+        if (h.startsWith("#/")) location.replace("first-version/" + h);
+        else if (/^#(question|answer|ask|new-[a-z]+)(\/|$)/.test(h)) location.replace("second-version/" + h);
+      }
+      earlier(); addEventListener("hashchange", earlier);
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="app"></div>
+    <noscript>Capability Atlas needs JavaScript to run.</noscript>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

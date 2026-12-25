@@ -22,7 +22,6 @@ const drawPick = (): Kid[] => [
   ...title("What do you want to know?", "You're rebuilding a mattress review page."),
   el("p", { class: "aside" }, `The answers are scattered over ${SOURCES.length} documents.`),
   el("div", { class: "lanes", role: "group", "aria-label": "Pick a question" }, ...CAPABILITIES.map((c) => el("button", { type: "button", class: "lane", id: `q-${c.id}`, "aria-pressed": String(state.cap === c.id), onclick: () => pick(c.id) }, el("span", {}, el("span", { class: "line" }, c.question), ...(c.gap ? [" ", el("small", { class: "line gap" }, c.gap)] : [])), el("span", { class: "arrow", "aria-hidden": "true" }, "→")))),
-  el("a", { class: "door", id: "to-new", href: "#new-document" }, el("span", {}, el("strong", {}, "Who decides what gets in here?"), " ", el("small", {}, "You do. A new document arrived.")), el("span", { class: "arrow", "aria-hidden": "true" }, "→")),
 ];
 
 /* ---------- 2. the answer, and who said it ---------- */
@@ -119,7 +118,7 @@ const drawAsk = (): Kid[] => [
       el("form", { onsubmit: (e) => { e.preventDefault(); askIt(box.value.trim()); } }, el("label", { for: "q", class: "sr" }, "Your question"), box, el("button", { type: "submit", id: "ask-btn" }, "Ask"))),
     state.asked && el("div", {}, drawReply(replyTo(state.asked), { instead: (q) => { askIt(q); box.focus({ preventScroll: true }); } }), asSoftware(replyTo(state.asked)),
       el("p", { class: "behind way-in" }, el("a", { href: "#new-document", id: "to-review" }, "See how a gap gets filled")),
-      el("p", { class: "behind" }, el("a", { href: "first-version/#/work", target: "_blank", rel: "noopener", id: "workflow" }, "See how a page gets approved", el("span", { class: "sr" }, " (opens in a new tab)")), " (first version)"))),
+      el("p", { class: "behind" }, el("a", { href: "../first-version/#/work", target: "_blank", rel: "noopener", id: "workflow" }, "See how a page gets approved", el("span", { class: "sr" }, " (opens in a new tab)")), " (first version)"))),
   state.asked && onward(),
 ];
 
