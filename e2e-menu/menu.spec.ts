@@ -14,18 +14,22 @@ async function inSight(page: Page, what: Locator) {
 test("somebody can finish, and every screen says what to do first", async ({ page }) => {
   await expect(page.locator("#hint")).toHaveText("Open a file."); await expect(next(page)).toBeHidden();
   await page.locator("#f-report").click(); await expect(page.locator(".inside")).toContainText("Not this one.");
-  await page.locator("#f-test").click(); await expect(page.locator(".inside")).toContainText("Found it.");
+  await page.locator("#f-survey").click(); await expect(page.locator(".inside")).toContainText("Nobody asked about the coupon.");
+  // The pile says which file it is. The answer waits for the menu.
+  await page.locator("#f-test").click(); await expect(page.locator(".inside")).toContainText("This is the right file."); await expect(page.locator("main")).not.toContainText(/sold more|outsold/);
   await next(page).click();
   await expect(page.locator("#hint")).toHaveText("Pick one."); await expect(next(page)).toBeHidden();
   await page.locator("#q-difference").click(); await expect(page.locator(".sorted li")).toHaveText([/notes from March|Survey/, /notes from March|Survey/]);
+  await expect(page.locator(".after")).toContainText("Both are about whether something made a difference. Only the coupon test answers this question.");
   await next(page).click(); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Did it make a difference?");
   await page.locator("#p-test").click(); await expect(page.locator("#part-test")).toContainText("High. Stores were picked at random, and the gap was bigger than luck usually makes.");
   await next(page).click(); await expect(page.locator("#hint")).toHaveText("Find the answer.");
   await page.locator("#m-report").click(); await expect(page.locator(".stop")).toContainText("Try another question."); await expect(page.locator("#again")).toBeHidden();
   await page.locator("#m-survey").click(); await expect(page.locator(".stop")).toContainText("Right question.");
   await page.locator("#m-test").click(); await expect(page.locator(".stop")).toContainText("Yes. Randomly picked stores sold more with it.");
-  await expect(page.locator(".changed > div")).toHaveText(["Before: notes from March 2 files opened.", "Now: Coupon test Under its question. 3 presses."]);
-  await expect(page.locator(".still")).toContainText("Nobody has a plan to keep this current.");
+  await expect(page.locator(".changed > div")).toHaveText(["Before: notes from March 3 files opened.", "Now: Coupon test Under its question. 3 presses."]);
+  await expect(page.locator(".source")).toHaveText("We picked stores at random. The ones with the coupon outsold the rest.The testing lead, March 27, 2026. Made up for this demo.");
+  await expect(page.locator(".still")).toHaveText(["Still missing: Nobody has a plan to keep this current.", "What I'd do next: Give each item an owner and a check-by date, and mark it when the date passes."]);
   await expect(page.locator("#built")).toBeVisible();
   await page.locator("#again").click(); await expect(page.locator("#hint")).toHaveText("Open a file."); await expect(page.locator(".seen")).toHaveCount(0);
 });
@@ -44,7 +48,7 @@ for (const [q, name] of [["working", "Sales dashboard"], ["next", "Sales forecas
     await page.locator(`#q-${q}`).click(); await expect(page.locator(".after")).toContainText("not with the coupon"); await expect(page.locator(".after")).toContainText(name);
     await expect(page.locator('p[role="status"]')).toContainText("not with the coupon");
     await next(page).click(); await expect(page.locator(".off")).toHaveText("Neither covers the coupon. Go back to pick again.");
-    await page.locator("#back").click(); await page.locator("#q-difference").click(); await expect(page.locator(".after .big")).toHaveText("These two help.");
+    await page.locator("#back").click(); await page.locator("#q-difference").click(); await expect(page.locator(".after .big")).toHaveText("Both are about whether something made a difference.");
     await next(page).click(); await expect(page.locator(".off")).toHaveCount(0);
   });
 
@@ -97,19 +101,23 @@ for (const [width, height] of [[1280, 720], [390, 844], [375, 667]] as const)
   });
 
 test("no screen is a wall of text", async ({ page }) => {
-  const words = async () => (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length, seen: number[] = [];
+  const count = (e: Element) => (e as HTMLElement).innerText.split(/\s+/).filter(Boolean).length;
+  // The links to the earlier version are counted by themselves, at the end.
+  const words = async () => (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length - (await page.locator(".earlier").count() ? await page.locator(".earlier").evaluate(count) : 0), seen: number[] = [];
   await page.locator("#f-test").click(); seen.push(await words()); await next(page).click();
   await page.locator("#q-difference").click(); seen.push(await words()); await next(page).click();
   seen.push(await words()); await page.locator("#p-survey").click(); const open = [await words()];
-  await next(page).click(); seen.push(await words()); await page.locator("#m-report").click(); open.push(await words());
+  await next(page).click(); seen.push(await words()); await page.locator("#m-report").click(); const pressed = await words();
+  // The answer brings its line, its limits and who to ask. So does anything pressed on the menu. Those two have caps of their own.
   // Leaves out the links to the other apps, which come after the end.
-  await page.locator("#m-test").click(); open.push(await words() - await page.locator(".onward").evaluate((e) => (e as HTMLElement).innerText.split(/\s+/).filter(Boolean).length));
+  await page.locator("#m-test").click(); const found = await words() - await page.locator(".onward").evaluate(count);
   await page.locator("#back").click(); await page.locator("#p-test").click(); open.push(await words());
   await page.locator("#back").click(); await page.locator("#q-working").click(); seen.push(await words());
   await next(page).click(); seen.push(await words()); await page.locator("#p-dashboard").click(); open.push(await words());
   for (const n of seen) expect(n, String(seen)).toBeLessThanOrEqual(75);
   // Opening something adds what you asked for, and not much else.
   for (const n of open) expect(n, String(open)).toBeLessThanOrEqual(95);
+  expect(pressed).toBeLessThanOrEqual(105); expect(found).toBeLessThanOrEqual(180);
 });
 
 for (const width of [320, 375, 390, 768, 1280])
@@ -126,8 +134,35 @@ for (const width of [320, 375, 390, 768, 1280])
     await next(page).click(); await page.locator("#m-report").click(); await check("menu, not it"); await page.locator("#m-test").click(); await check("menu, found");
   });
 
+for (const [id, name, trust, limit, who] of [["report", "Weekly sales report", "High. It's a count.", "Online sales aren't in it.", "The reporting lead."], ["survey", "Customer survey", "Some. Only some customers answered.", "It's what people say, not what they did.", "The research lead."], ["planner", "Budget planner", "None yet. Nobody has built it.", "You can't use it yet.", "The planning lead."], ["test", "Coupon test", "High. Stores were picked at random", "It only covers that one coupon.", "The testing lead."]] as const)
+  test(`pressing something on the menu says how far to trust it, where it stops and who to ask: ${name}`, async ({ page }) => {
+    await toMenu(page); await page.locator(`#m-${id}`).click();
+    const facts = page.locator(".stop .more > div"), said = page.locator('p[role="status"]');
+    await expect(facts).toHaveCount(3);
+    for (const [i, [ask, say]] of ([["Can I trust it?", trust], ["Where does it stop?", limit], ["Who do I ask?", who]] as const).entries()) { await expect(facts.nth(i)).toContainText(ask); await expect(facts.nth(i)).toContainText(say); await expect(said).toContainText(say); }
+  });
+
+for (const [name, url, heading] of [["Ask it your own question", /second-version\/#ask\/test$/, "Now ask your own."], ["See a new document fill a gap", /second-version\/#new-document$/, "A new document arrived."]] as const)
+  test(`the last screen leads to what the earlier version does, and Back returns: ${name}`, async ({ page }) => {
+    await toMenu(page);
+    await expect(page.locator(".earlier")).toContainText("a different made-up company");
+    await page.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(url); await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    if (name.startsWith("Ask")) { await page.getByLabel("Your question").fill("How long does a page test take?"); await page.keyboard.press("Enter"); await expect(page.locator(".reply")).toContainText("About two and a half weeks"); }
+    await page.goBack(); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Now anyone can find it."); await expect(page.getByRole("link", { name })).toBeVisible();
+  });
+
+test("the top of a phone screen is the name, one line and the steps", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  for (const at of ["./", "./second-version/", "./second-version/#new-document"]) {
+    await page.goto("about:blank"); await page.goto(at);
+    expect(await page.getByRole("heading", { level: 1 }).evaluate((e) => e.getBoundingClientRect().top), at).toBeLessThanOrEqual(155);
+    expect(await page.locator(".made-up").evaluate((e) => Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))), at).toBe(1);
+  }
+});
+
 test("every screen says what really happened, and that the example is made up", async ({ page }) => {
-  const real = async (words: string) => { await expect(page.locator(".did")).toContainText(words); await expect(page.locator(".made-up")).toContainText("Based on a real Confluence rebuild. The files shown are made up."); };
+  const real = async (words: string) => { await expect(page.locator(".did")).toContainText(words); await expect(page.locator(".made-up")).toContainText("Based on a real rebuild. The files are made up."); };
   await real("In my first week"); await page.locator("#f-report").click(); await next(page).click();
   await real("three questions"); await page.locator("#q-working").click(); await next(page).click();
   await real("what backs the answer"); await next(page).click();

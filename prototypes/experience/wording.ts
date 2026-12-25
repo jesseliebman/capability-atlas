@@ -18,10 +18,10 @@ const IDEAS: Record<string, string> = {
   READER: "reader readers visitor visitors visits traffic", PEOPLE: "people person customer customers buyer buyers", CLICK: "click clicks", STORE: "store stores shop shops", SEND: "send sends sent", MORE: "more extra",
   MIN: "minimum least fewest smallest lowest", SMALL: "small few little", ENOUGH: "enough sufficient", COIN: "coin coins flip flipping flipped", SPLIT: "split divide divided assign assigned", STOP: "stop stops stopping stopped end ending", EARLY: "early",
   LAUNCH: "launch launches launched live", REPORT: "report reporting", CALL: "call calling contact", EDIT: "edit edits edited editing tweak modify", CHANGE: "change changes changed changing", SPOIL: "spoil spoils spoiled ruin ruins ruined", LIMIT: "limits limitations caveats", PROVE: "prove proves proof",
-  KEEP: "keep keeps kept keeping", RETURN: "return returns returned returning refund refunds refunded", MATTRESS: "mattress mattresses", SALE: "sale sales sold", BUY: "buy buys bought", RATE: "rate share percent percentage", WINDOW: "window", POLICY: "policy", RANGE: "range",
+  KEEP: "keep keeps kept keeping", RETURN: "return returns returned returning refund refunds refunded", MATTRESS: "mattress mattresses", SALE: "sale sales sold", BUY: "buy buys bought", RATE: "rate share percent percentage", WINDOW: "window windows", POLICY: "policy", RANGE: "range",
   FIX: "fix fixing rebuild rebuilding", WORST: "worst", PICK: "pick picking choose choosing use using", EARN: "earn earns earned earning", PAY: "pay pays paid payout payouts", MOST: "most highest biggest bigger higher", BEST: "best", STALL: "stall stalls stalled", REQUEST: "request requests",
   NUMBER: "number numbers figure figures", REVENUE: "revenue money", RIGHT: "right correct wrong", DIFFER: "differ differs different disagree disagrees conflict", DASHBOARD: "dashboard partnerships", GUIDE: "guide pillow", BOSS: "boss", COUNT: "count counts counted counting",
-  DEFINE: "mean means meaning define defined definition definitions", CALC: "calculate calculated measure measured", REVIEW: "review reviewed", OWN: "own owns owner owners", DECIDE: "decide decides settle settles", COST: "cost costs price budget",
+  DEFINE: "mean means meaning define defined definition definitions", CALC: "calculate calculated measure measured", REVIEW: "review reviewed", OWN: "own owns owner owners", DECIDE: "decide decides settle settles", TIE: "tie ties", COST: "cost costs price budget",
 };
 export const IDEA_OF = new Map(Object.entries(IDEAS).flatMap(([idea, words]) => words.split(" ").map((w) => [w, idea] as const)));
 
@@ -80,7 +80,7 @@ export const ANSWERED_BY: [id: string, needs: string, allows?: string][] = [
 ];
 
 /** Questions that land on something the notes are known to lack. These only choose which gap to name, so extra words don't matter,
- * except the ones in `unless`: with one of those, the question is about something the notes do say. */
+ * except the ones in `unless`: with one of those, the question is about something else, and nobody checked whether that is on file. */
 export const MISSING_FOR: [cap: string, needs: string, unless?: string][] = [
-  ["test", "PAY CHANGE"], ["kept", "WINDOW", "SALE STILL"], ["kept", "RETURN HOWLONG|WHEN|POLICY", "COUNT"], ["next", "COST FIX|PAGE"], ["number", "OWN DIFFER"], ["number", "WHO DECIDE OWN|NUMBER|DIFFER", "CHANGE"],
+  ["test", "PAY CHANGE", "PAGE MOST PAST HOWOFTEN"], ["kept", "WINDOW", "SALE STILL WHY"], ["kept", "RETURN HOWLONG|WHEN|POLICY", "COUNT PAGE PAST"], ["next", "COST FIX|PAGE", "SALE CLICK READER"], ["number", "OWN DIFFER", "WHY"], ["number", "WHO DECIDE OWN|NUMBER|DIFFER|TIE", "CHANGE"],
 ];

@@ -8,10 +8,10 @@ Run it with `npm run dev`. The code is in `prototypes/menu/`. It shares the fram
 
 | Screen | What you do | What it shows |
 |---|---|---|
-| Pile | Hunt through six files for one answer | The team has the answer, and nobody could guess where |
-| Question | Pick the kind of question the leader is asking | The same files, sorted by question and given plain names. A wrong pick says neither file covers the coupon |
+| Pile | Hunt through six files for the right one | The team has the answer, and nobody could guess where. The answer itself waits for the menu |
+| Question | Pick the kind of question the leader is asking | The same files, sorted by question and given plain names. Both files under the right question are about what made a difference, and only the coupon test answers it. A wrong pick says neither covers the coupon |
 | Answer | Open one | How ready it is, how far to trust it, where it stops, who to ask |
-| Menu | Find the same answer again | The answer, why to believe it, and the same file before and after. The counts are what you really did |
+| Menu | Find the answer | For anything pressed: how far to trust it, where it stops, who to ask. For the answer: the line behind it, who wrote it and when, and the same file before and after. The counts are what you really did. Then what I'd do to keep it current, and two links to the second version |
 
 ## How trust is decided
 
@@ -21,4 +21,4 @@ A label can't be higher than its reason. The coupon test is "High" because store
 
 The line that starts "What I did" on each screen. It comes from the author's own notes and from the page they built.
 
-Everything else is made up: the files, the questions, the coupon and the answers. No employer's names, numbers, tools or wording are used. The demo doesn't claim that onboarding got faster or that people asked fewer questions, because neither has been seen.
+Everything else is made up: the files, the questions, the coupon, the answers, and the quoted line with its date. No employer's names, numbers, tools or wording are used. The demo doesn't claim that onboarding got faster or that people asked fewer questions, because neither has been seen.
