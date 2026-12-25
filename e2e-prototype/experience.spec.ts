@@ -6,6 +6,8 @@ test.beforeEach(async ({ page }) => { await page.goto("./"); });
 const next = (page: Page) => page.locator("#next");
 const question = (page: Page, name = "Did the new page work?") => page.getByRole("button", { name }).click();
 async function toEnd(page: Page) { await question(page); await next(page).click(); }
+/** The slider is one press away, under the counts. */
+const openTest = (page: Page) => page.locator("#holds").click();
 const scan = async (page: Page) => (await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((x) => x.target).join(" | ")}`);
 const sideways = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
@@ -34,7 +36,7 @@ for (const [width, height] of [[1280, 720], [375, 667]] as const)
     await question(page);
     await page.locator("#team").click();
     await expect(page.locator(".team .conflict")).toBeInViewport({ ratio: 1 });
-    for (const c of await page.locator(".cl").all()) {
+    for (const c of await page.locator(".claims .cl").all()) {
       if ((await c.getAttribute("aria-expanded")) === "true") await c.click();
       await c.click();
       await expect(page.locator(".claims .lines li").first()).toBeInViewport({ ratio: 1 });
@@ -99,7 +101,7 @@ for (const width of [320, 345, 375, 390, 768, 1280])
     await check("start");
     await question(page);
     await check("answer");
-    await page.getByRole("slider").fill("60");
+    await openTest(page); await page.getByRole("slider").fill("60");
     await page.locator("#knowledge").click();
     await check("answer, slider moved and everything open"); await next(page).click(); await check("ask");
     await page.getByRole("button", { name: "When does the return window close?" }).click();
@@ -123,7 +125,7 @@ const topic = async (page: Page) => JSON.parse(await page.locator("#topic").inne
 const saved = async (page: Page, button: string) => { const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: button }).click()]); return { name: file.suggestedFilename(), text: readFileSync(await file.path(), "utf8") }; };
 
 test("the slider changes what the counts mean, never the counts", async ({ page }) => {
-  await question(page);
+  await question(page); await openTest(page);
   const counted = page.locator(".counted"), result = page.locator(".result"), bars = () => page.locator(".count-bar").evaluateAll((b) => b.map((x) => x.getBoundingClientRect().width));
   const words = await counted.innerText(), widths = await bars(), heard = new Set<string>();
   await expect(result).toContainText("The gap is bigger than luck.");
@@ -141,10 +143,12 @@ test("the slider changes what the counts mean, never the counts", async ({ page 
 });
 
 for (const [width, height] of [[345, 647], [1280, 720]] as const)
-  test(`the slider is in plain sight and its result stays on the screen, by keyboard, at ${width}px`, async ({ page }) => {
+  test(`the way to the slider is in plain sight and its result stays on the screen, by keyboard, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await question(page);
     await expect(page.getByRole("heading", { name: "Would that answer hold up?" })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("slider")).toHaveCount(0);
+    await page.locator("#holds").focus(); await page.keyboard.press("Enter"); await expect(page.locator("#holds")).toBeFocused();
     const slider = page.getByRole("slider", { name: /How many extra were going anyway/ });
     for (let i = 0; i < 30 && !(await slider.evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
     await expect(slider).toBeFocused();
@@ -172,7 +176,7 @@ test("the sum behind the slider is in the knowledge view, not on the page", asyn
 });
 
 test("only the question with counts behind it has a slider, and it starts over with the question", async ({ page }) => {
-  await question(page);
+  await question(page); await openTest(page);
   await page.getByRole("slider").fill("70");
   await page.locator(".cl").first().click();
   await expect(page.getByRole("slider")).toHaveValue("70");
@@ -180,7 +184,7 @@ test("only the question with counts behind it has a slider, and it starts over w
   await question(page, "Which number is right?");
   await expect(page.getByRole("slider")).toHaveCount(0);
   await page.locator("#back").click();
-  await question(page);
+  await question(page); await expect(page.getByRole("slider")).toHaveCount(0); await openTest(page);
   await expect(page.getByRole("slider")).toHaveValue("0");
 });
 
@@ -357,7 +361,7 @@ test("nothing on the way through wraps on a phone, and nothing is heavier than a
   const bad = await look("start");
   for (const id of ["test", "kept", "next", "number"]) {
     await page.locator(`#q-${id}`).click();
-    await page.locator("#team").click();
+    await page.locator("#team").click(); if (id === "test") await openTest(page);
     for (const x of id === "test" ? ["0", "20", "60", "100"] : [""]) { if (x) await page.getByRole("slider").fill(x); bad.push(...await look(`${id} ${x}`)); }
     await page.locator("#back").click();
   }
@@ -464,8 +468,7 @@ test("no screen asks for more than a few seconds of reading", async ({ page }) =
   const open = async (at: string) => { await page.goto("about:blank"); await page.goto(`./#${at}`); };
   await look("question", 60);
   for (const id of ["kept", "next", "number"]) { await open(`answer/${id}`); await expect(page.locator("main q:visible")).toHaveCount(0); await look(id, 80); }
-  // The one with the slider holds two things: the answer and the test of it.
-  await open("answer/test"); await look("test", 110);
-  for (const [id, most] of [["new-document", 80], ["new-facts", 110], ["new-conflict", 60], ["new-answers", 80], ["new-record", 80]] as const) { await open(id); await look(id, most); }
+  await open("answer/test"); await look("test", 80);
+  for (const [id, most] of [["new-document", 80], ["new-facts", 80], ["new-conflict", 60], ["new-answers", 80], ["new-record", 80]] as const) { await open(id); await look(id, most); }
   expect(over).toEqual([]);
 });

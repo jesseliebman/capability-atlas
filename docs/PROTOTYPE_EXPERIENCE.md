@@ -42,7 +42,7 @@ All of it reads one file, `prototypes/experience/corpus.ts`. A browser test chec
 
 ## The one slider
 
-It's on "Did the new page work?", right after the answer. **It teaches one thing: a result is only as strong as the unfairness it can survive.**
+It's on "Did the new page work?", beside the answer. The two counts are in sight, and pressing "Would that answer hold up?" opens the slider. **It teaches one thing: a result is only as strong as the unfairness it can survive.**
 
 The new page sent 600 readers to a store and the old one sent 500. Those counts never move. The slider asks what if the new page got more of the readers who were going to a store anyway, and takes that many off the gap.
 
@@ -65,7 +65,7 @@ The last screen's main button is "How I built this", which opens the case study.
 The first three screens show finished knowledge. A second path, five screens long, shows how it gets that way. One link leads to it from the last step, under the reply, and `#new-document` opens it directly. Nobody who skips it sees anything else that's different.
 
 1. **Email.** A made-up email says something nobody had written down.
-2. **Facts.** Three proposed facts, each beside its line. One is right. One says "always" where the line says "usually". One has no line, so it can't be approved.
+2. **Facts.** Three proposed facts, one open at a time, each beside its line. One is right. One says "always" where the line says "usually". One has no line, so it can't be approved.
 3. **Conflict.** Meeting notes disagree with the wiki. The screen shows only where they differ, "Once a month" or "Every Friday", and both lines open under it. Replace the old fact, keep it, or keep both.
 4. **Answers.** The same four questions, before and after, with the approval that made the difference. One gap closes and one stays open.
 5. **Record.** Where each fact stands. Every step, who took it and why opens under it. It saves as JSON.

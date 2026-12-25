@@ -8,13 +8,13 @@ import { recordOf, replyTo, type Reply } from "./reply";
 import { reviewSteps } from "./review";
 import { topicMarkdown, topicRecord } from "./topic";
 
-const state = { cap: "", claim: "", asked: "", supposed: 0, team: false };
+const state = { cap: "", claim: "", asked: "", supposed: 0, testing: false, team: false };
 const cap = () => CAPABILITIES.find((c) => c.id === state.cap) ?? CAPABILITIES[0]!;
 
 /* ---------- 1. pick a question ---------- */
 function choose(id: string) {
   // Every quote starts folded, so the answer is all there is to read.
-  Object.assign(state, { cap: id, claim: "", asked: "", supposed: 0, team: false });
+  Object.assign(state, { cap: id, claim: "", asked: "", supposed: 0, testing: false, team: false });
   box.value = "";
 }
 function pick(id: string) { choose(id); flow.go(1); }
@@ -48,10 +48,11 @@ function drawWhatIf(): HTMLElement {
   }
   update();
   return el("section", { class: "whatif", "aria-labelledby": "whatif-h" },
-    el("h2", { id: "whatif-h" }, WHAT_IF.title),
+    // The counts are enough to read the answer. Testing it is one press more.
+    el("h2", { id: "whatif-h" }, el("button", { type: "button", id: "holds", class: "cl", "aria-expanded": String(state.testing), onclick: () => { state.testing = !state.testing; flow.redraw(); show(".whatif"); } }, WHAT_IF.title)),
     el("div", { class: "counted" }, bar("New page", COUNTED.newPage, cut), bar("Old page", COUNTED.oldPage), el("p", { class: "aside" }, "Store visits, not sales.")),
-    el("div", { class: "supposed" }, el("label", { for: "whatif" }, WHAT_IF.question), el("p", { class: "aside" }, "Drag to find out."), out, input),
-    result);
+    state.testing && el("div", { class: "supposed" }, el("label", { for: "whatif" }, WHAT_IF.question), el("p", { class: "aside" }, "Drag to find out."), out, input),
+    state.testing && result);
 }
 
 const download = (name: string, type: string, text: string) => { save(name, type, text); flow.say(`Saved ${name} to your downloads.`); };
@@ -98,7 +99,7 @@ const drawAnswer = (): Kid[] => {
       el("div", { class: "limits" }, list(limits), el("div", { class: "missing" }, el("h2", {}, "Still missing"), el("p", {}, GAPS[id]!)))),
     drawKnowledge(),
     drawTeam(team, list),
-    !tested && el("div", { class: "pointer" }, el("button", { type: "button", id: "to-counts", class: "link", onclick: () => pick(COUNTED.cap) }, "Try the one with a slider")),
+    !tested && el("div", { class: "pointer" }, el("button", { type: "button", id: "to-counts", class: "link", onclick: () => { choose(COUNTED.cap); state.testing = true; flow.go(1); } }, "Try the one with a slider")),
   ];
 };
 

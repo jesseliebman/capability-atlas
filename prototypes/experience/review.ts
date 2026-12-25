@@ -17,6 +17,8 @@ export function reviewSteps(flow: () => Flow): Step[] {
   let s = start();
   /** The one form that is open, and what was typed in it. */
   let form: { id: string; do: "edit" | "reject"; text: string; reason: string; error: string } | null = null;
+  /** The fact being checked. One at a time: the first one waiting, unless somebody opened another. */
+  let current = "";
   let asked = "";
   const proposal = (id: string) => s.proposals.find((p) => p.id === id)!;
   const focus = (id: string) => document.getElementById(id)?.focus({ preventScroll: true });
@@ -30,7 +32,7 @@ export function reviewSteps(flow: () => Flow): Step[] {
       if (form) { form.error = r.reason; after(id, r.reason, c.do === "edit" && !/reason/.test(r.reason) ? "form-text" : "form-reason"); } else flow().say(r.reason);
       return;
     }
-    s = r.value; form = null;
+    s = r.value; form = null; current = "";
     const d = s.decided[id]!;
     const p = proposal(id);
     after(id, [p.against && d.outcome === "rejected" ? `${KEPT}: ${claimAgainst(p).text}` : `${DONE[d.outcome]}: ${d.text}`, d.outcome === "rejected" ? "" : warning(p, d.text)].filter(Boolean).join(" "), `undo-${id}`);
@@ -38,7 +40,7 @@ export function reviewSteps(flow: () => Flow): Step[] {
   function takeBack(id: string) {
     const r = undo(s, id);
     if (!r.ok) return;
-    s = r.value;
+    s = r.value; form = null; current = id;
     after(id, "Undone. This fact is waiting again, and no answer uses it.", proposal(id).against ? `replace-${id}` : may(s, id, "approve").allowed ? `approve-${id}` : `reject-${id}`);
   }
   const openForm = (id: string, how: "edit" | "reject") => { form = { id, do: how, text: proposal(id).text, reason: "", error: "" }; flow().redraw(); show(`#card-${id}`); focus(how === "edit" ? "form-text" : "form-reason"); };
@@ -66,11 +68,12 @@ export function reviewSteps(flow: () => Flow): Step[] {
   const factText = (p: Proposal) => { const d = s.decided[p.id]; return [el("p", { class: "fact" }, d?.text ?? p.text), d?.outcome === "edited" ? el("p", { class: "aside" }, `It was: ${p.text}`) : null]; };
 
   function drawCard(p: Proposal, n: number): HTMLElement {
-    const ok = may(s, p.id, "approve").allowed, why = ok ? undefined : `why-${p.id}`, d = s.decided[p.id];
-    // Once it's decided the line has done its job, unless the fact still doesn't match it.
-    const needsLine = !d || (d.outcome !== "rejected" && !!warning(p, d.text));
+    const ok = may(s, p.id, "approve").allowed, why = ok ? undefined : `why-${p.id}`;
+    const d = s.decided[p.id], open = p.id === (current || facts().find((x) => !s.decided[x.id])?.id);
+    // A fact that's waiting its turn is one line to press.
+    if (!d && !open) return el("section", { class: "card waiting", id: `card-${p.id}`, "aria-labelledby": `h-${p.id}` }, el("h2", { id: `h-${p.id}` }, `Fact ${n}`), el("button", { type: "button", id: `open-${p.id}`, class: "cl", "aria-expanded": "false", onclick: () => { current = p.id; form = null; flow().redraw(); show(`#card-${p.id}`); focus(`reject-${p.id}`); } }, p.text));
     return el("section", { class: "card", id: `card-${p.id}`, "aria-labelledby": `h-${p.id}` },
-      el("div", { class: "pair" }, el("div", {}, el("h2", { id: `h-${p.id}` }, `Fact ${n}`), ...factText(p)), needsLine && drawLine(p)),
+      el("div", { class: "pair" }, el("div", {}, el("h2", { id: `h-${p.id}` }, `Fact ${n}`), ...factText(p)), !d && drawLine(p)),
       ...(s.decided[p.id] ? drawDecided(p) : form?.id === p.id ? [drawForm(p)] : [el("div", { class: "acts" }, button(`approve-${p.id}`, "Approve", () => take(p.id, { do: "approve" }), !ok, why), button(`edit-${p.id}`, "Edit", () => openForm(p.id, "edit"), !ok, why), button(`reject-${p.id}`, "Reject", () => openForm(p.id, "reject")))]));
   }
 
@@ -109,7 +112,7 @@ export function reviewSteps(flow: () => Flow): Step[] {
     ...c.because.map(({ proposal: p, decided: d }) => warning(p, d.text)).filter(Boolean).map((w) => el("p", { class: "warn" }, w)))] : [];
   const drawCompared = (c: Compared): HTMLElement => el("div", { class: "compared" },
     el("section", { class: "before", "aria-labelledby": "before-h" }, el("h2", { id: "before-h" }, "Before"), el("p", {}, c.because.length ? c.before.headline : "The same.")),
-    el("section", { class: "after", "aria-labelledby": "after-h" }, el("h2", { id: "after-h" }, `After: ${c.change.toLowerCase()}`), drawReply(c.after, { k: c.k, id: "near-after", more: because(c) })));
+    el("section", { class: "after", "aria-labelledby": "after-h" }, el("h2", { id: "after-h" }, `After: ${c.change.toLowerCase()}`), drawReply(c.after, { k: c.k, id: "near-after", folded: true, more: because(c) })));
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const drawAgain = (): Kid[] => {
     const all = SAME_QUESTIONS.map((q) => compare(s, q)), changed = all.filter((c) => c.because.length && c.change !== "New lines to check").length, closed = all.filter((c) => c.change === "Gap closed").length, open = all.filter((c) => c.after.kind === "known gap").length;

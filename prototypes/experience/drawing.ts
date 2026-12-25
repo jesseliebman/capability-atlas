@@ -31,8 +31,8 @@ const nearLines = (near: Near[], id: string) => [
   el("ul", { class: "lines near", "aria-labelledby": id }, ...near.map(({ line, source, replacedBy }) => el("li", {}, el("q", {}, line.text), el("small", {}, `${source.title}, ${source.date.slice(0, 4)}`), replacedBy ? el("p", { class: "replaced" }, `A newer document replaced this: “${replacedBy.text}”`) : null))),
 ];
 /** `instead` is what to do with the question offered when nothing is related. Without it, that question and the sentence before it are left out. `more` goes under the reply, inside its box. */
-export function drawReply(r: Reply, o: { k?: Knowledge; id?: string; instead?: (q: string) => void; more?: Kid[] } = {}): HTMLElement {
-  if (r.lead) return el("div", { class: "reply" }, el("p", { class: "big" }, ...lines(r.headline)), ...(r.lead.sides ?? []).map((t) => el("p", { class: "side" }, t)), quoteLines(r.lead, o.k), ...(o.more ?? []));
+export function drawReply(r: Reply, o: { k?: Knowledge; id?: string; instead?: (q: string) => void; more?: Kid[]; /** Folds the quotes away, where the answer has already been checked against them. */ folded?: boolean } = {}): HTMLElement {
+  if (r.lead) return el("div", { class: "reply" }, el("p", { class: "big" }, ...lines(r.headline)), ...(r.lead.sides ?? []).map((t) => el("p", { class: "side" }, t)), o.folded ? fold("after-lines", "See who said it", quoteLines(r.lead, o.k)) : quoteLines(r.lead, o.k), ...(o.more ?? []));
   return el("div", { class: "reply none" }, el("p", { class: "big" }, r.headline),
     ...(r.near ? nearLines(r.near, o.id ?? "near-h") : (r.instead && !o.instead ? r.detail.slice(0, -1) : r.detail).map((t) => el("p", {}, t))),
     r.instead && o.instead ? el("button", { type: "button", id: "works", class: "link", onclick: () => o.instead!(r.instead!) }, r.instead) : null, ...(o.more ?? []));

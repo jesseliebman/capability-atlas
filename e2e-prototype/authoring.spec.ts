@@ -68,6 +68,9 @@ test("keep both: the answer shows the disagreement, and undo gives back the old 
 
 test("an edit needs a reason, and the answer uses the edited words", async ({ page }) => {
   await open(page, "new-facts");
+  // One fact is open at a time, and any other opens with a press.
+  await expect(page.locator("#edit-P1")).toBeVisible(); await expect(page.locator("#edit-P2")).toHaveCount(0);
+  await press(page, "open-P2"); await expect(page.locator("#edit-P1")).toHaveCount(0); await expect(page.locator("#reject-P2")).toBeFocused();
   await press(page, "edit-P2"); await expect(page.locator("#form-text")).toBeFocused();
   await press(page, "form-ok"); await expect(page.locator("#form-error")).toContainText("Change the fact first");
   // Typed text is only ever text.
@@ -84,9 +87,9 @@ test("each decision is announced, in the accessibility tree, and leaves the keyb
   const heard = async (text: string) => { const s = page.getByRole("status"); await expect(s).toContainText(text); expect(squash(await s.ariaSnapshot())).toContain(text); };
   await press(page, "approve-P1"); await heard("Approved: People have 100 nights to return a mattress"); await expect(page.locator("#undo-P1")).toBeFocused();
   await press(page, "undo-P1"); await heard("Undone. This fact is waiting again, and no answer uses it."); await expect(page.locator("#approve-P1")).toBeFocused();
-  await press(page, "approve-P2"); await heard("Look again. The line says “usually”.");
+  await press(page, "open-P2"); await press(page, "approve-P2"); await heard("Look again. The line says “usually”.");
   await press(page, "undo-P2"); await press(page, "edit-P2"); await page.locator("#form-text").fill("The refund usually arrives in ten days."); await page.locator("#form-reason").fill(WHY); await press(page, "form-ok"); await heard("Approved with a change: The refund usually arrives in ten days.");
-  await press(page, "reject-P3"); await press(page, "form-ok"); await heard("Give a reason of 10 letters or more."); await page.locator("#form-reason").fill(WHY); await press(page, "form-ok"); await heard("Rejected: Most people decide");
+  await press(page, "open-P3"); await press(page, "reject-P3"); await press(page, "form-ok"); await heard("Give a reason of 10 letters or more."); await page.locator("#form-reason").fill(WHY); await press(page, "form-ok"); await heard("Rejected: Most people decide");
   await expect(page.locator("#undo-P3")).toBeFocused();
   await next(page).click();
   await press(page, "replace-P4"); await heard("Replaced the old one: Each number"); await press(page, "undo-P4"); await expect(page.locator("#replace-P4")).toBeFocused();
@@ -152,6 +155,8 @@ for (const [width, height] of [[320, 740], [345, 740], [390, 844], [1280, 800]] 
     test.slow();
     await page.setViewportSize({ width, height }); await page.emulateMedia({ reducedMotion: "reduce" });
     const check = async (at: string) => {
+      // At the end of the page nothing is left under the bar at the bottom, so every control is measured whole.
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0);
       expect(await scan(page), at).toEqual([]);
       const controls = await page.locator(".bar button:visible, .bar a:visible, .progress button, main button:visible").evaluateAll((all) => all.map((e) => ({ id: e.id, h: e.getBoundingClientRect().height, y: Math.round((e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 2), bar: !!e.closest(".bar") })));
