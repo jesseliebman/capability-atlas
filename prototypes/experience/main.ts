@@ -118,7 +118,7 @@ const drawAsk = (): Kid[] => [
       el("form", { onsubmit: (e) => { e.preventDefault(); askIt(box.value.trim()); } }, el("label", { for: "q", class: "sr" }, "Your question"), box, el("button", { type: "submit", id: "ask-btn" }, "Ask"))),
     state.asked && el("div", {}, drawReply(replyTo(state.asked), { instead: (q) => { askIt(q); box.focus({ preventScroll: true }); } }), asSoftware(replyTo(state.asked)),
       el("p", { class: "behind way-in" }, el("a", { href: "#new-document", id: "to-review" }, "See how a gap gets filled")),
-      el("p", { class: "behind" }, el("a", { href: "first-version/#/work", target: "_blank", rel: "noopener", id: "workflow" }, "See how a page gets approved", el("span", { class: "sr" }, " (opens in a new tab)")), " (first version)"))),
+      el("p", { class: "behind" }, el("a", { href: "../first-version/#/work", target: "_blank", rel: "noopener", id: "workflow" }, "See how a page gets approved", el("span", { class: "sr" }, " (opens in a new tab)")), " (first version)"))),
   state.asked && onward(),
 ];
 

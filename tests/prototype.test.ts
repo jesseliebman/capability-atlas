@@ -112,18 +112,18 @@ it("experience prototype makes no network call and never injects markup", () => 
 
 describe("head tags", () => {
   const SITE = "https://jesseliebman.github.io/capability-atlas/";
-  it.each([["prototypes/experience/index.html", SITE], ["index.html", `${SITE}first-version/`]])("%s", (file, url) => {
+  it.each([["prototypes/menu/index.html", SITE, SITE], ["prototypes/experience/index.html", `${SITE}second-version/`, `${SITE}second-version/`], ["index.html", `${SITE}first-version/`, SITE]])("%s", (file, url, picture) => {
     const html = readFileSync(file, "utf8"), meta = (name: string) => new RegExp(`<meta (?:property|name)="${name}" content="([^"]+)"`).exec(html)?.[1];
     for (const name of ["og:title", "og:description", "og:image:alt"]) expect(meta(name), name).toBeTruthy();
     expect(meta("og:type")).toBe("website");
     expect(meta("og:url")).toBe(url);
     expect(html).toContain(`<link rel="canonical" href="${url}" />`);
-    expect(meta("og:image")).toBe(`${SITE}share.png`);
+    expect(meta("og:image")).toBe(`${picture}share.png`);
     expect(meta("twitter:card")).toBe("summary_large_image");
     expect(html).toMatch(/<link rel="icon" href="[./]+icon\.svg"/);
   });
-  it("has a 1200 by 630 share picture under 300KB", () => {
-    const png = readFileSync("prototypes/experience/public/share.png");
+  it.each(["menu", "experience"])("%s has a 1200 by 630 share picture under 300KB", (app) => {
+    const png = readFileSync(`prototypes/${app}/public/share.png`);
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
     expect(png.length).toBeLessThan(300_000);
   });

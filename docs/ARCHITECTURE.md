@@ -2,14 +2,15 @@
 
 ## What the site serves
 
-`npm run build` makes both apps in one folder, and that folder is what gets deployed.
+`npm run build` makes all three apps in one folder, and that folder is what gets deployed.
 
 | Address | App | Code | Browser tests |
 |---|---|---|---|
-| `/` | The new design | `prototypes/experience/` | `e2e-prototype/` |
+| `/` | The menu | `prototypes/menu/` | `e2e-menu/` |
+| `/second-version/` | The question-and-answer app | `prototypes/experience/` | `e2e-prototype/` |
 | `/first-version/` | The first version, unchanged | `src/ui/`, `index.html` | `e2e/` |
 
-They share only the DOM helper. Links to the first version's pages used to start with `#/` at the front address; those are sent on to `first-version/`. The new design's own addresses are `#question`, `#answer/<topic>` and `#ask/<topic>`, and a damaged one goes back to `#question`. The build's last step, `scripts/check-build.mjs`, fails if the wrong app is at the front, so a deploy stops too.
+The first version shares only the DOM helper with the others. The menu also uses the second version's frame (`flow.ts`) and styles, so a change there reaches both. Links to the first version's pages used to start with `#/` at the front address; those are sent on to `first-version/`, and the second version's old addresses are sent on to `second-version/`. The menu's addresses are `#links`, `#conflict/<choice>`, `#page/<choice>` and `#map/<choice>`. The second version's addresses are `#question`, `#answer/<topic>` and `#ask/<topic>`, and a damaged one goes back to `#question`. The build's last step, `scripts/check-build.mjs`, fails if the wrong app is at the front, so a deploy stops too.
 
 ## Shape of the first version
 ```
