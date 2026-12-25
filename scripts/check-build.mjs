@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 /** Each page must have its own title and load a script that holds words only that app has. */
 const PAGES = [
-  { dir: "dist", title: "Capability Atlas", words: "Marigold Ferries" },
+  { dir: "dist", title: "Capability Atlas", words: "Weekly sales report" },
   { dir: "dist/second-version", title: "Capability Atlas · Second version", words: "Pillow Fort" },
   { dir: "dist/first-version", title: "Capability Atlas · Capability discovery demo", words: "Workbench" },
 ];
