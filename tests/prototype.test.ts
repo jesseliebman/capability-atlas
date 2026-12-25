@@ -26,10 +26,9 @@ describe("experience prototype: the line that opens each answer", () => {
   const line = (cap: string) => ANSWERS.find((a) => a.cap === cap)!.text;
   it("has one for every question", () => expect(ANSWERS.map((a) => a.cap)).toEqual(expect.arrayContaining(CAPABILITIES.map((c) => c.id))));
   it("gives the counts, and says they don't prove the page did it", () => {
-    expect(line("test")).toMatch(new RegExp(`^The new page got ${COUNTED.newPage} store visits\\. The old one got ${COUNTED.oldPage}\\. That's more than luck would explain`));
-    expect(line("test")).toContain("doesn't prove the page did it");
+    expect(line("test")).toMatch(new RegExp(`^The new page got ${COUNTED.newPage} store visits\\. The old one got ${COUNTED.oldPage}\\. That doesn't prove the page did it\\.$`));
     expect(line("test")).not.toMatch(/^yes/i);
-    expect(ANSWERS[0]!.basis).toContain(`about ${Math.round(LUCK)}`);
+    expect(ANSWERS[0]!.basis).toContain(`about ${Math.round(LUCK)}, so this is more than luck`);
     expect(readIf(0).holds).toBe(true);
   });
   it("gives both figures and what each one counts", () => {

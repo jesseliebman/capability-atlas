@@ -25,10 +25,11 @@ Pillow Fort is a fictional site that reviews mattresses. When a reader buys one,
 
 Three screens: pick a question, read the answer and who said it, ask your own. The button that moves you on is solid red and always in the same corner. Going back is one button, the browser's own Back works too, and a reload comes back to the same question. There is no tour: three screens don't need one.
 
-Browser tests hold two rules at phone and laptop size:
+Browser tests hold three rules:
 
 1. Whatever a press changes is on the screen when you press it.
 2. Every screen shows what to do next without scrolling.
+3. Every screen has a limit on the words you can see before you open anything. Quotes, the full record and what's made up are one press away.
 
 ## From scattered to searchable
 
@@ -65,9 +66,9 @@ The first three screens show finished knowledge. A second path, five screens lon
 
 1. **Email.** A made-up email says something nobody had written down.
 2. **Facts.** Three proposed facts, each beside its line. One is right. One says "always" where the line says "usually". One has no line, so it can't be approved.
-3. **Conflict.** Meeting notes disagree with the wiki. Replace the old fact, keep it, or keep both.
+3. **Conflict.** Meeting notes disagree with the wiki. The screen shows only where they differ, "Once a month" or "Every Friday", and both lines open under it. Replace the old fact, keep it, or keep both.
 4. **Answers.** The same four questions, before and after, with the approval that made the difference. One gap closes and one stays open.
-5. **Record.** Every step, who took it and why. It saves as JSON.
+5. **Record.** Where each fact stands. Every step, who took it and why opens under it. It saves as JSON.
 
 The facts were written by hand for this demo. No AI extracted them, and the page says so. The two people, the clock and the ten-letter reason come from the first version's rules.
 

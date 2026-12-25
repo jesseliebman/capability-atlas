@@ -14,6 +14,9 @@ export const show = (selector: string) => {
   e?.scrollIntoView({ block: e.getBoundingClientRect().height > innerHeight - 134 ? "start" : "nearest", behavior: "instant" });
 };
 
+/** Something most people can skip, one press away. It stays open when the screen is drawn again. */
+export const fold = (id: string, summary: string, ...kids: Kid[]) => el("details", { class: "fold", open: !!document.querySelector<HTMLDetailsElement>(`details:has(> #${id})`)?.open }, el("summary", { id }, summary), ...kids);
+
 /** One short sentence to a line, so nothing has to be read as a block. */
 export const lines = (text: string) => text.split(/(?<=[.?]) (?=[A-Z$\d])/).flatMap((t, i) => [i ? " " : null, el("span", { class: "line" }, t)]);
 

@@ -159,3 +159,9 @@ The rules tests ask every question in every test set, before and after. With not
 Found by the new tests and fixed: keeping the old fact was announced as "Rejected", and different closest lines were counted as a changed answer.
 
 Not done: a real phone, a real screen reader, Safari itself, or anybody seeing it for the first time. The three minutes is an estimate, not a measurement.
+
+## Less to read
+
+Words in sight on each screen at 1280px, before anything is opened, before and after this change: fixing a page 155 to 72, which number 129 to 72, kept mattress 124 to 60, new page 112 to 106, email 113 to 62, facts 125 to 105, conflict 93 to 45, and the record after three decisions 279 to 66. A browser test caps each screen.
+
+Type check clean; 362 unit tests and 96 browser tests pass in Chrome against the production build. Firefox and WebKit were not run for this change.

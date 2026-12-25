@@ -1,8 +1,8 @@
 import { el } from "../../src/ui/dom";
 import { APPROVER, compare, decide, dropped, historyRecord, inForce, linesOf, may, PREPARED, PROPOSER, ROLES, start, undo, type Choice, type Compared, type Entry, type Outcome } from "./authoring";
-import { GAPS, lineById } from "./corpus";
+import { lineById } from "./corpus";
 import { claimAgainst, EMAIL, NOTES, SAME_QUESTIONS, type Proposal } from "./documents";
-import { drawReply, lines, save, show } from "./drawing";
+import { drawReply, fold, save, show } from "./drawing";
 import { title, type createFlow, type Kid, type Step } from "./flow";
 
 /**
@@ -58,18 +58,19 @@ export function reviewSteps(flow: () => Flow): Step[] {
   function drawDecided(p: Proposal): Kid[] {
     const d = s.decided[p.id]!, warn = d.outcome === "rejected" ? "" : warning(p, d.text);
     return [
-      el("p", { class: `state ${d.outcome === "rejected" ? "off" : "on"}` }, p.against && d.outcome === "rejected" ? KEPT : DONE[d.outcome]),
+      el("div", { class: "outcome" }, el("p", { class: `state ${d.outcome === "rejected" ? "off" : "on"}` }, p.against && d.outcome === "rejected" ? KEPT : DONE[d.outcome]), button(`undo-${p.id}`, "Undo", () => takeBack(p.id))),
       d.reason && el("p", {}, `Why: ${d.reason}`), warn && el("p", { class: "warn" }, warn),
-      el("div", { class: "acts" }, button(`undo-${p.id}`, "Undo", () => takeBack(p.id))),
     ];
   }
-  const drawLine = (p: Proposal, from: string) => { const l = linesOf(p); return l.length ? el("div", {}, el("h3", {}, "The line it came from"), el("ul", { class: "lines" }, ...l.map((x) => el("li", {}, el("q", {}, x.text), el("small", {}, from))))) : el("div", {}, el("h3", {}, "The line it came from"), el("p", { class: "warn", id: `why-${p.id}` }, "No line says this, so it can't be approved.")); };
+  const drawLine = (p: Proposal) => { const l = linesOf(p); return l.length ? el("div", {}, el("h3", {}, "The email says"), el("ul", { class: "lines" }, ...l.map((x) => el("li", {}, el("q", {}, x.text))))) : el("div", {}, el("h3", {}, "The email says"), el("p", { class: "warn", id: `why-${p.id}` }, "Nothing about this, so it can't be approved.")); };
   const factText = (p: Proposal) => { const d = s.decided[p.id]; return [el("p", { class: "fact" }, d?.text ?? p.text), d?.outcome === "edited" ? el("p", { class: "aside" }, `It was: ${p.text}`) : null]; };
 
-  function drawCard(p: Proposal, n: number, of: number): HTMLElement {
-    const ok = may(s, p.id, "approve").allowed, why = ok ? undefined : `why-${p.id}`;
+  function drawCard(p: Proposal, n: number): HTMLElement {
+    const ok = may(s, p.id, "approve").allowed, why = ok ? undefined : `why-${p.id}`, d = s.decided[p.id];
+    // Once it's decided the line has done its job, unless the fact still doesn't match it.
+    const needsLine = !d || (d.outcome !== "rejected" && !!warning(p, d.text));
     return el("section", { class: "card", id: `card-${p.id}`, "aria-labelledby": `h-${p.id}` },
-      el("div", { class: "pair" }, el("div", {}, el("h2", { id: `h-${p.id}` }, `Proposed fact ${n} of ${of}`), ...factText(p)), drawLine(p, "Email, 2026")),
+      el("div", { class: "pair" }, el("div", {}, el("h2", { id: `h-${p.id}` }, `Fact ${n}`), ...factText(p)), needsLine && drawLine(p)),
       ...(s.decided[p.id] ? drawDecided(p) : form?.id === p.id ? [drawForm(p)] : [el("div", { class: "acts" }, button(`approve-${p.id}`, "Approve", () => take(p.id, { do: "approve" }), !ok, why), button(`edit-${p.id}`, "Edit", () => openForm(p.id, "edit"), !ok, why), button(`reject-${p.id}`, "Reject", () => openForm(p.id, "reject")))]));
   }
 
@@ -77,25 +78,25 @@ export function reviewSteps(flow: () => Flow): Step[] {
   const drawDocument = (d: typeof EMAIL, from: string) => el("section", { class: "letter", "aria-labelledby": `doc-${d.id}` }, el("h2", { id: `doc-${d.id}` }, d.title), el("small", {}, from), ...d.lines.map((l) => el("p", {}, l.text)));
 
   const drawArrive = (): Kid[] => [
-    ...title("A new document arrived.", "It could fill a gap."),
-    el("div", { class: "two" }, drawDocument(EMAIL, "November 30, 2026"),
-      el("div", {}, el("div", { class: "missing" }, el("h2", {}, "Still missing"), el("p", {}, GAPS.kept!)),
-        el("div", { class: "made" }, el("h2", {}, "What's made up"),
-          el("p", {}, `The facts on the next screen were ${PREPARED[0]!.toLowerCase()}${PREPARED.slice(1)}`), el("p", {}, `${PROPOSER.name} proposed them. You decide, as ${APPROVER.name}. ${ROLES}`), el("p", {}, "What you decide only counts on these five screens. A reload clears it.")))),
+    ...title("A new document arrived.", "It might fill a gap: return windows."),
+    drawDocument(EMAIL, "November 30, 2026"),
+    fold("made", "What's made up",
+          el("p", {}, `The facts on the next screen were ${PREPARED[0]!.toLowerCase()}${PREPARED.slice(1)}`), el("p", {}, `${PROPOSER.name} proposed them. You decide, as ${APPROVER.name}. ${ROLES}`), el("p", {}, "What you decide only counts on these five screens. A reload clears it.")),
   ];
   const drawReview = (): Kid[] => [
     ...title("Is each fact right?", "Nothing counts until you approve it."), el("p", { class: "aside" }, PREPARED),
-    ...facts().map((p, i, all) => drawCard(p, i + 1, all.length)),
+    ...facts().map((p, i) => drawCard(p, i + 1)),
   ];
   const drawSettle = (): Kid[] => {
-    const p = conflict(), old = claimAgainst(p), was = lineById.get(old.cites[0]!)!;
+    const p = conflict(), old = claimAgainst(p), was = lineById.get(old.cites[0]!)!, differs = p.differs!, open = !s.decided[p.id] && form?.id !== p.id;
     return [
-      ...title("Two documents disagree.", "Newer notes don't match the old wiki."), el("p", { class: "aside" }, PREPARED),
+      ...title("Two documents disagree.", differs.on),
       el("section", { class: "card", id: `card-${p.id}`, "aria-label": "The two facts" },
-        el("div", { class: "pair" },
-          el("div", {}, el("h2", {}, "On file now"), el("p", { class: "fact" }, old.text), el("ul", { class: "lines" }, el("li", {}, el("q", {}, was.text), el("small", {}, `${was.source.title}, August 2026`)))),
-          el("div", {}, el("h2", {}, "Proposed"), ...factText(p), el("ul", { class: "lines" }, ...linesOf(p).map((l) => el("li", {}, el("q", {}, l.text), el("small", {}, `${NOTES.title}, November 2026`)))))),
-        ...(s.decided[p.id] ? drawDecided(p) : form?.id === p.id ? [drawForm(p)] : [el("div", { class: "acts" }, button(`replace-${p.id}`, "Replace the old one", () => take(p.id, { do: "replace" })), button(`reject-${p.id}`, "Keep the old one", () => openForm(p.id, "reject")), button(`both-${p.id}`, "Keep both", () => take(p.id, { do: "both" })))])),
+        el("div", { class: "pair sides" },
+          el("div", {}, el("h2", {}, "On file now"), el("p", { class: "fact" }, differs.old), el("small", {}, `${was.source.title}, August 2026`), open && button(`reject-${p.id}`, "Keep the old one", () => openForm(p.id, "reject"))),
+          el("div", {}, el("h2", {}, "Newer"), el("p", { class: "fact" }, differs.new), el("small", {}, `${NOTES.title}, November 2026`), open && button(`replace-${p.id}`, "Replace the old one", () => take(p.id, { do: "replace" })))),
+        ...(s.decided[p.id] ? drawDecided(p) : form?.id === p.id ? [drawForm(p)] : [el("div", { class: "acts" }, button(`both-${p.id}`, "Not sure? Keep both", () => take(p.id, { do: "both" })))]),
+        fold("both-lines", "Read both lines", el("ul", { class: "lines" }, el("li", {}, el("q", {}, was.text), el("small", {}, was.source.title)), ...linesOf(p).map((l) => el("li", {}, el("q", {}, l.text), el("small", {}, NOTES.title)))))),
     ];
   };
 
@@ -103,11 +104,12 @@ export function reviewSteps(flow: () => Flow): Step[] {
   const time = (at: string) => `${at.slice(11, 16)} on December 1`;
   const box = el("input", { id: "again-q", type: "text", autocomplete: "off", placeholder: "Or type your own" });
   const askAgain = (q: string) => { asked = q; box.value = q; flow().redraw(); show(".after"); if (q) { const c = compare(s, q); flow().say(`${c.change}. ${c.after.spoken}`); } };
-  const because = (c: Compared): Kid[] => c.because.length ? [el("div", { class: "because" }, el("h3", {}, "Why it changed"), ...c.because.map(({ proposal: p, decided: d }) => el("p", {}, `${d.who} ${SAID[d.outcome]} “${d.text}” at ${time(d.at)}. The line: “${linesOf(p).map((l) => l.text).join(" ")}”`)),
+  /** The answer and its line are right above this, so it only says who, unless the fact isn't the answer shown. */
+  const because = (c: Compared): Kid[] => c.because.length ? [el("div", { class: "because" }, ...c.because.map(({ proposal: p, decided: d }) => el("p", {}, c.after.lead?.id === p.id ? `You ${DID_IT[d.outcome]}, as ${d.who}.` : `You ${SAID[d.outcome]} “${d.text}”, as ${d.who}.`)),
     ...c.because.map(({ proposal: p, decided: d }) => warning(p, d.text)).filter(Boolean).map((w) => el("p", { class: "warn" }, w)))] : [];
   const drawCompared = (c: Compared): HTMLElement => el("div", { class: "compared" },
-    el("section", { class: "after", "aria-labelledby": "after-h" }, el("h2", { id: "after-h" }, `After: ${c.change.toLowerCase()}`), drawReply(c.after, { k: c.k, id: "near-after", more: because(c) })),
-    el("section", { class: "before", "aria-labelledby": "before-h" }, el("h2", { id: "before-h" }, "Before"), c.because.length ? drawReply(c.before, { id: "near-before" }) : el("p", {}, "The same.")));
+    el("section", { class: "before", "aria-labelledby": "before-h" }, el("h2", { id: "before-h" }, "Before"), el("p", {}, c.because.length ? c.before.headline : "The same.")),
+    el("section", { class: "after", "aria-labelledby": "after-h" }, el("h2", { id: "after-h" }, `After: ${c.change.toLowerCase()}`), drawReply(c.after, { k: c.k, id: "near-after", more: because(c) })));
   const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   const drawAgain = (): Kid[] => {
     const all = SAME_QUESTIONS.map((q) => compare(s, q)), changed = all.filter((c) => c.because.length && c.change !== "New lines to check").length, closed = all.filter((c) => c.change === "Gap closed").length, open = all.filter((c) => c.after.kind === "known gap").length;
@@ -122,12 +124,15 @@ export function reviewSteps(flow: () => Flow): Step[] {
 
   /* ---------- the record ---------- */
   const SAID: Record<Entry["did"], string> = { proposed: "proposed", approved: "approved", edited: "changed and approved", rejected: "rejected", replaced: "replaced an old fact with", "kept both": "kept both, and added", undone: "took back a decision on" };
+  const DID_IT: Record<Outcome, string> = { approved: "approved this", edited: "changed and approved this", rejected: "rejected this", replaced: "replaced the old fact", "kept both": "kept both" };
+  const settled = (p: Proposal) => { const d = s.decided[p.id]; return !d ? "Not decided" : p.against && d.outcome === "rejected" ? KEPT : DONE[d.outcome]; };
+  /** Where each fact stands now. How it got there, with every line, is folded under it. */
   const drawRecord = (): Kid[] => [
-    ...title("Who decided what.", "Even what you undid is kept."),
-    el("p", { class: "aside" }, `${PREPARED} ${ROLES}`),
-    el("ol", { class: "history" }, ...s.history.map((h) => el("li", {}, el("small", {}, time(h.at)), el("p", {}, el("strong", {}, `${h.who} ${SAID[h.did]}`), ` “${h.text}”`),
+    ...title("What you decided.", "Every step is kept, even what you undid."),
+    el("ul", { class: "standing" }, ...s.proposals.map((p) => el("li", {}, el("small", {}, settled(p)), el("p", {}, s.decided[p.id]?.text ?? p.text)))),
+    fold("steps", `See all ${s.history.length} steps`, el("p", { class: "aside" }, `${PREPARED} ${ROLES}`), el("ol", { class: "history" }, ...s.history.map((h) => el("li", {}, el("small", {}, time(h.at)), el("p", {}, el("strong", {}, `${h.who} ${SAID[h.did]}`), ` “${h.text}”`),
       h.was && el("p", {}, h.did === "edited" ? `It was: “${h.was}”` : h.did === "replaced" ? `Replaced: “${h.was}”` : `Still on file: “${h.was}”`), h.reason && el("p", {}, `Why: ${h.reason}`),
-      el("p", { class: "from" }, h.line ? `${h.from}: “${h.line}”` : `${h.from}: no line says this.`)))),
+      el("p", { class: "from" }, h.line ? `${h.from}: “${h.line}”` : `${h.from}: no line says this.`))))),
     el("div", { class: "saves" }, el("button", { type: "button", id: "save-record", onclick: () => { save("pillow-fort-decisions.json", "application/json", JSON.stringify(historyRecord(s, SAME_QUESTIONS), null, 1)); flow().say("Saved pillow-fort-decisions.json to your downloads."); } }, "Download the record")),
   ];
 

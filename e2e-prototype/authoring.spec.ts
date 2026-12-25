@@ -29,11 +29,11 @@ test("approve all: one gap closes, one stays open, and every changed answer name
   await expect(page.locator("#card-P3 .state")).toHaveCount(0);
   await next(page).click(); await press(page, "replace-P4"); await next(page).click();
   await expect(page.locator(".sub")).toHaveText("3 answers changed. 1 gap closed, 1 still open.");
-  const expected = [["Nobody wrote that down.", "100 nights", "Riley Reviewer approved “People have 100 nights", "“Every store we send readers to now gives"], ["I couldn't find that.", "always arrives", "Riley Reviewer approved “The refund always", "“The refund usually arrives within ten days.”"], ["once a month", "every Friday", "Riley Reviewer replaced an old fact with “Each number", "“Each number still has one owner."]];
+  const expected = [["Nobody wrote that down.", "100 nights", "You approved this, as Riley Reviewer.", "“Every store we send readers to now gives"], ["I couldn't find that.", "always arrives", "You approved this, as Riley Reviewer.", "“The refund usually arrives within ten days.”"], ["once a month", "every Friday", "You replaced the old fact, as Riley Reviewer.", "“Each number still has one owner."]];
   for (const [i, [was, now, who, line]] of expected.entries()) {
     await press(page, `a-${i}`);
     await expect(before(page)).toContainText(was!); await expect(after(page).locator(".big")).toContainText(now!);
-    await expect(page.locator(".because")).toContainText(who!); await expect(page.locator(".because")).toContainText(line!);
+    await expect(page.locator(".because")).toContainText(who!); await expect(after(page)).toContainText(line!.replace(/[“”]/g, ""));
   }
   await press(page, "a-3");
   await expect(after(page)).toContainText("After: still a gap"); await expect(after(page)).toContainText("Nobody wrote down a payout-change rule.");
@@ -57,6 +57,8 @@ test("reject all: every answer stays as it was", async ({ page }) => {
 
 test("keep both: the answer shows the disagreement, and undo gives back the old one", async ({ page }) => {
   await open(page, "new-conflict");
+  await expect(page.locator(".sides .fact")).toHaveText(["Once a month", "Every Friday"]);
+  await expect(page.locator("main q").first()).toBeHidden(); await press(page, "both-lines"); await expect(page.locator("main q:visible")).toHaveCount(2);
   await press(page, "both-P4"); await next(page).click(); await press(page, "a-2");
   await expect(after(page).locator(".big")).toHaveText("Two documents disagree. Nobody has settled it.");
   for (const t of ["Changes are reviewed once a month.", "Changes are reviewed every Friday.", "What our numbers mean, 2026", "Notes from the numbers meeting, 2026"]) await expect(after(page)).toContainText(t);
@@ -74,7 +76,7 @@ test("an edit needs a reason, and the answer uses the edited words", async ({ pa
   await expect(page.locator("#card-P2")).toContainText("Approved with a change"); await expect(page.locator("#card-P2 .warn")).toHaveCount(0); await expect(page.locator("main img")).toHaveCount(0);
   await page.goto("./#new-answers"); await press(page, "a-1");
   await expect(after(page).locator(".big")).toContainText("usually arrives <img");
-  await expect(page.locator(".because")).toContainText("Riley Reviewer changed and approved");
+  await expect(page.locator(".because")).toContainText("You changed and approved this, as Riley Reviewer.");
 });
 
 test("each decision is announced, in the accessibility tree, and leaves the keyboard on Undo", async ({ page }) => {
@@ -109,6 +111,9 @@ test("the record says who did what, keeps what was replaced and undone, and can 
   await open(page, "new-facts"); await press(page, "approve-P1"); await press(page, "undo-P1"); await press(page, "approve-P1"); await next(page).click(); await press(page, "replace-P4"); await next(page).click(); await next(page).click();
   const h = page.locator(".history li");
   await expect(h).toHaveCount(8);
+  // Where each fact stands is in plain sight. The steps are one press away.
+  await expect(page.locator(".standing li")).toHaveText([/^Approved.*100 nights/, /^Not decided/, /^Not decided/, /^Replaced the old one.*every Friday/]);
+  await expect(h.first()).toBeHidden(); await press(page, "steps"); await expect(h.first()).toBeVisible();
   await expect(h.nth(0)).toContainText("Alex Author proposed"); await expect(h.nth(5)).toContainText("Riley Reviewer took back a decision on");
   await expect(h.nth(7)).toContainText("Replaced: “Each number has one owner. Changes are reviewed once a month.”");
   const [file] = await Promise.all([page.waitForEvent("download"), press(page, "save-record")]), r = JSON.parse(readFileSync(await file.path(), "utf8"));
@@ -155,12 +160,12 @@ for (const [width, height] of [[320, 740], [345, 740], [390, 844], [1280, 800]] 
       expect(await page.locator(".progress button").evaluateAll((all) => all.filter((e) => e.scrollWidth > e.clientWidth).length), at).toBe(0);
     };
     const seen = async (s: string) => { await expect(page.locator(s)).toBeInViewport({ ratio: 1 }); expect(await page.locator(s).evaluate((e) => e.getBoundingClientRect().bottom <= document.querySelector(".bar")!.getBoundingClientRect().top), s).toBe(true); };
-    await open(page); await check("email"); await next(page).click(); await check("facts");
+    await open(page); await press(page, "made"); await check("email"); await next(page).click(); await check("facts");
     await press(page, "approve-P1"); await seen("#card-P1 .state"); await press(page, "approve-P2"); await seen("#card-P2 .warn"); await press(page, "undo-P2"); await press(page, "edit-P2"); await seen("#form-text"); await press(page, "form-ok"); await seen("#form-error"); await check("editing"); await press(page, "form-no"); await press(page, "approve-P2");
     await press(page, "reject-P3"); await press(page, "form-ok"); await seen("#form-error"); await page.locator("#form-reason").fill(WHY); await press(page, "form-ok"); await seen("#card-P3 .state"); await check("decided");
-    await next(page).click(); await check("conflict"); await press(page, "both-P4"); await seen("#card-P4 .state"); await check("kept both"); await next(page).click(); await check("answers");
+    await next(page).click(); await press(page, "both-lines"); await check("conflict"); await press(page, "both-P4"); await seen("#card-P4 .state"); await check("kept both"); await next(page).click(); await check("answers");
     for (const i of [0, 1, 2, 3]) { await press(page, `a-${i}`); await seen(".after .big"); await check(`answer ${i}`); }
     await page.locator("#again-q").fill("What is the weather in Paris?"); await page.keyboard.press("Enter"); await check("no match");
     await page.locator("#again-q").fill("Why do requests get stuck?"); await page.keyboard.press("Enter"); await check("closest lines");
-    await next(page).click(); await check("record");
+    await next(page).click(); await press(page, "steps"); await check("record");
   });

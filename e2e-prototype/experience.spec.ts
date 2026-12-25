@@ -199,6 +199,7 @@ for (const name of ["Did the new page work?", "Did people keep the mattress?", "
     expect(record.answer.text).toBe(line);
     expect(md.text).toContain(`## The answer\n\n${line}`);
     await page.locator("#team").click();
+    // A closed row in the team's list says less. Opened, it says all of it.
     for (const c of await page.locator(".claims:not(.answer) .cl").all()) {
       if ((await c.getAttribute("aria-expanded")) === "false") await c.click();
       const [label, ...text] = (await c.innerText()).split("\n").filter(Boolean);
@@ -287,7 +288,7 @@ for (const [id, start] of [["test", /^The new page got 600 store visits\. The ol
 
 test("the limit on fixing pages is in plain sight", async ({ page }) => {
   await question(page, "How do we pick a page to fix?");
-  await expect(page.getByRole("button", { name: /It can't prove a new one would\./ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /It can't prove a new page is better\./ })).toBeVisible();
 });
 
 test("the questions without counts point to the one that has them", async ({ page }) => {
@@ -455,3 +456,16 @@ for (const [width, height] of [[345, 647], [390, 844], [1280, 720]] as const)
     await next(page).click();
     await expect(about).toBeHidden();
   });
+
+/** People said there was too much to read. Every screen has a limit, counted in words somebody can see before they open anything. */
+const words = (page: Page) => page.locator("main").evaluate((e: HTMLElement) => e.innerText.split(/\s+/).filter((w) => /\w/.test(w)).length);
+test("no screen asks for more than a few seconds of reading", async ({ page }) => {
+  const over: string[] = [], look = async (at: string, most: number) => { const n = await words(page); if (n > most) over.push(`${at}: ${n} words, over ${most}`); };
+  const open = async (at: string) => { await page.goto("about:blank"); await page.goto(`./#${at}`); };
+  await look("question", 60);
+  for (const id of ["kept", "next", "number"]) { await open(`answer/${id}`); await expect(page.locator("main q:visible")).toHaveCount(0); await look(id, 80); }
+  // The one with the slider holds two things: the answer and the test of it.
+  await open("answer/test"); await look("test", 110);
+  for (const [id, most] of [["new-document", 80], ["new-facts", 110], ["new-conflict", 60], ["new-answers", 80], ["new-record", 80]] as const) { await open(id); await look(id, most); }
+  expect(over).toEqual([]);
+});
