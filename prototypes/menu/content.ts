@@ -1,5 +1,5 @@
 /**
- * What a team knows, before and after. The steps are the author's own. The files are made up, and are things any office
+ * What a team knows, before and after. The problem is one the author has seen. The files are made up, and are things any office
  * has, so nobody has to learn a business first. Nothing here comes from an employer.
  */
 
@@ -60,10 +60,10 @@ export const EARLIER = {
   ],
 } as const;
 
-/** What the author did at each step, with nothing in it that hasn't happened. */
+/** The problem behind the demo, and what the author did about it here. A kind of problem, not the story of one job. */
 export const DID = {
-  files: "In my first week at a new job, I noted that my team had no menu of what it offered.",
-  sort: "I built our main page around three questions people bring us.",
-  page: "I put how ready each thing is, and what backs the answer, on our page.",
-  menu: "Months later, a leader asked every area to tell its story. So I rebuilt our Confluence.",
+  files: "I built this around a problem I've seen: teams whose work nobody could find in one place.",
+  sort: "People had questions. The team had a list of links. So I started with the questions.",
+  page: "For each thing, I say how ready it is and what backs the answer.",
+  menu: "I put everything in one place, under the questions people ask.",
 } as const;

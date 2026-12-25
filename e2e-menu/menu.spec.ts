@@ -161,10 +161,10 @@ test("the top of a phone screen is the name, one line and the steps", async ({ p
   }
 });
 
-test("every screen says what really happened, and that the example is made up", async ({ page }) => {
-  const real = async (words: string) => { await expect(page.locator(".did")).toContainText(words); await expect(page.locator(".made-up")).toContainText("Based on a real rebuild. The files are made up."); };
-  await real("In my first week"); await page.locator("#f-report").click(); await next(page).click();
-  await real("three questions"); await page.locator("#q-working").click(); await next(page).click();
-  await real("what backs the answer"); await next(page).click();
-  await real("rebuilt our Confluence");
+test("every screen says what the problem is or what I did about it, and that the example is made up", async ({ page }) => {
+  const says = async (words: string) => { await expect(page.locator(".did")).toHaveText(`What I did: ${words}`); await expect(page.locator(".made-up")).toContainText("A problem I've seen. The files are made up."); };
+  await says("I built this around a problem I've seen: teams whose work nobody could find in one place."); await page.locator("#f-report").click(); await next(page).click();
+  await says("People had questions. The team had a list of links. So I started with the questions."); await page.locator("#q-working").click(); await next(page).click();
+  await says("For each thing, I say how ready it is and what backs the answer."); await next(page).click();
+  await says("I put everything in one place, under the questions people ask.");
 });

@@ -1,4 +1,4 @@
-# The front page: a Confluence rebuild
+# The front page: a pile of files becomes a menu
 
 Run it with `npm run dev`. The code is in `prototypes/menu/`. It shares the frame and styles of the second version.
 
@@ -19,6 +19,6 @@ A label can't be higher than its reason. The coupon test is "High" because store
 
 ## What is real
 
-The line that starts "What I did" on each screen. It comes from the author's own notes and from the page they built.
+The problem. The author has seen teams whose work nobody could find in one place. The line that starts "What I did" on each screen says what the problem is and how this demo answers it. It describes a kind of problem, not one job.
 
 Everything else is made up: the files, the questions, the coupon, the answers, and the quoted line with its date. No employer's names, numbers, tools or wording are used. The demo doesn't claim that onboarding got faster or that people asked fewer questions, because neither has been seen.

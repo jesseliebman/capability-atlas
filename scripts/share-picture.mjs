@@ -14,7 +14,7 @@ body { width: 1200px; height: 630px; padding: 64px 72px; background: #a82e18; co
 .brand i { width: 30px; height: 30px; background: #ffcf1a; }
 h1 { font-size: 92px; line-height: 1.04; text-wrap: balance; font-weight: 700; letter-spacing: -0.02em; }
 p { font-size: 34px; font-weight: 600; } small { display: block; margin-top: 10px; font-size: 26px; font-weight: 500; }
-</style><div class="brand"><i></i>Capability Atlas</div><h1>A pile of files becomes a menu.</h1><p>What a team can do, and who to ask.<small>Based on a real rebuild. By Jesse Liebman.</small></p>`;
+</style><div class="brand"><i></i>Capability Atlas</div><h1>A pile of files becomes a menu.</h1><p>What a team can do, and who to ask.<small>The files are made up. By Jesse Liebman.</small></p>`;
 const browser = await chromium.launch({ channel: process.env.E2E_CHANNEL ?? "chrome" });
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
