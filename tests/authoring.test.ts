@@ -3,7 +3,7 @@ import { MIN_COMMENT } from "../src/core/workflow";
 import { APPROVER, compare, decide, dropped, historyRecord, inForce, knowledge, linesOf, may, PREPARED, PROPOSER, start, undo, type Choice, type State } from "../prototypes/experience/authoring";
 import { closest } from "../prototypes/experience/closest";
 import { CLAIMS, GAPS, SOURCES } from "../prototypes/experience/corpus";
-import { DOCUMENTS, PROPOSALS, SAME_QUESTIONS } from "../prototypes/experience/documents";
+import { claimAgainst, DOCUMENTS, PROPOSALS, SAME_QUESTIONS } from "../prototypes/experience/documents";
 import { ask, BASE } from "../prototypes/experience/logic";
 import { recordOf, replyTo } from "../prototypes/experience/reply";
 import { HELD_BACK } from "./questions-held-back";
@@ -33,6 +33,7 @@ describe("authoring: the documents", () => {
     expect(PROPOSALS.filter((p) => !linesOf(p).length).map((p) => p.id)).toEqual(["P3"]);
     expect(PROPOSALS.filter((p) => p.against).map((p) => p.against)).toEqual(["C24"]);
   });
+  it("say where the two differ in words both facts use", () => { for (const p of PROPOSALS.filter((x) => x.against)) { expect(claimAgainst(p).text.toLowerCase()).toContain(p.differs!.old.toLowerCase()); expect(p.text.toLowerCase()).toContain(p.differs!.new.toLowerCase()); } });
 });
 
 describe("authoring: before anything is approved", () => {

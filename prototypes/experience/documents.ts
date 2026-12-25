@@ -16,6 +16,8 @@ export interface Proposal {
   closes?: string;
   /** The published fact it disagrees with. */
   against?: string;
+  /** Where the two differ, in a few words each, so nobody has to compare two long sentences. */
+  differs?: { on: string; old: string; new: string };
   /** What it is an answer to, by the same rules as every other line. One that disagrees with a fact answers what that fact answers. */
   rules: Omit<Rule, "id">[];
 }
@@ -45,7 +47,7 @@ export const PROPOSALS: Proposal[] = [
   ] },
   // Nothing in the email says this.
   { id: "P3", doc: "K8", cap: "kept", text: "Most people decide in the first month.", cites: [], rules: [] },
-  { id: "P4", doc: "K9", cap: "number", text: "Each number has one owner. Changes are reviewed every Friday.", cites: ["K9.1"], against: "C24", rules: [] },
+  { id: "P4", doc: "K9", cap: "number", text: "Each number has one owner. Changes are reviewed every Friday.", cites: ["K9.1"], against: "C24", differs: { on: "How often are changes reviewed?", old: "Once a month", new: "Every Friday" }, rules: [] },
 ];
 export const claimAgainst = (p: Proposal) => CLAIMS.find((c) => c.id === p.against)!;
 

@@ -84,7 +84,7 @@ export const CLAIMS: Claim[] = [
   { id: "C15", cap: "next", field: "need", text: "Traffic and payouts for each page. Without both, requests stall.", cites: ["K6.1", "K6.3"] },
   { id: "C16", cap: "next", field: "notFor", text: "Picking the store that pays the most. Buyers may not finish there.", cites: ["K1.5"] },
   { id: "C17", cap: "next", field: "method", text: "Revenue per visitor, with the count. Never one without the other.", cites: ["K7.3"] },
-  { id: "C18", cap: "next", field: "limit", text: "It shows which pages earn more. It can't prove a new one would. That takes a page test.", cites: ["K4.1", "K1.1", "K1.3"] },
+  { id: "C18", cap: "next", field: "limit", text: "It can't prove a new page is better. That takes a page test.", cites: ["K4.1", "K1.1", "K1.3"] },
 
   { id: "C19", cap: "number", field: "answer", text: "What each number counts. Why they differ.", cites: ["K2.2"] },
   { id: "C20", cap: "number", field: "time", text: "About two working days.", cites: ["K6.2"] },
@@ -96,9 +96,9 @@ export const CLAIMS: Claim[] = [
 
 /** The line that opens each answer page: what the documents say, or that they hold no result. */
 export const ANSWERS: Said[] = [
-  { id: "A1", cap: "test", text: "The new page got 600 store visits. The old one got 500. That's more than luck would explain. It doesn't prove the page did it.", cites: ["K5.1", "K5.4", "K4.5"], basis: "Luck alone could explain a gap of about 61. Nobody wrote down how readers were split, so the page can't get the credit." },
+  { id: "A1", cap: "test", text: "The new page got 600 store visits. The old one got 500. That doesn't prove the page did it.", cites: ["K5.1", "K5.4", "K4.5"], basis: "Luck alone could explain a gap of about 61, so this is more than luck. Nobody wrote down how readers were split, so the page can't get the credit." },
   { id: "A2", cap: "kept", text: "No result is on file yet. The team can find out.", cites: ["K4.2", "K7.2"], basis: `None of the ${SOURCES.length} documents has a result. These lines say what gets counted.` },
-  { id: "A5", cap: "next", text: "Send the team traffic and payouts. With both, it took eight working days. Without them, requests stalled.", cites: ["K6.3", "K7.3"], basis: `The team puts what each page earns beside how many visitors it gets. None of the ${SOURCES.length} documents says which page to fix.` },
+  { id: "A5", cap: "next", text: "Send the team traffic and payouts. With both, it took eight working days.", cites: ["K6.3", "K7.3"], basis: `The team puts what each page earns beside how many visitors it gets. None of the ${SOURCES.length} documents says which page to fix.` },
   { id: "A4", cap: "number", text: "The pillow guide has two numbers. $36,000 is the sales people kept. $52,000 is every sale. Neither is wrong.", cites: ["K2.1", "K2.2"] },
 ];
 /** Asked often enough to have a line of its own, though no document holds the result. Only the question box says it. */

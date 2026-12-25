@@ -8,13 +8,13 @@ import { recordOf, replyTo, type Reply } from "./reply";
 import { reviewSteps } from "./review";
 import { topicMarkdown, topicRecord } from "./topic";
 
-const state = { cap: "", claim: "", asked: "", supposed: 0, team: false };
+const state = { cap: "", claim: "", asked: "", supposed: 0, testing: false, team: false };
 const cap = () => CAPABILITIES.find((c) => c.id === state.cap) ?? CAPABILITIES[0]!;
 
 /* ---------- 1. pick a question ---------- */
 function choose(id: string) {
-  // The answer starts open to show that sentences do open. Where there is a slider, that comes first instead.
-  Object.assign(state, { cap: id, claim: id === COUNTED.cap ? "" : answerFor(id).id, asked: "", supposed: 0, team: false });
+  // Every quote starts folded, so the answer is all there is to read.
+  Object.assign(state, { cap: id, claim: "", asked: "", supposed: 0, testing: false, team: false });
   box.value = "";
 }
 function pick(id: string) { choose(id); flow.go(1); }
@@ -48,10 +48,11 @@ function drawWhatIf(): HTMLElement {
   }
   update();
   return el("section", { class: "whatif", "aria-labelledby": "whatif-h" },
-    el("h2", { id: "whatif-h" }, WHAT_IF.title),
+    // The counts are enough to read the answer. Testing it is one press more.
+    el("h2", { id: "whatif-h" }, el("button", { type: "button", id: "holds", class: "cl", "aria-expanded": String(state.testing), onclick: () => { state.testing = !state.testing; flow.redraw(); show(".whatif"); } }, WHAT_IF.title)),
     el("div", { class: "counted" }, bar("New page", COUNTED.newPage, cut), bar("Old page", COUNTED.oldPage), el("p", { class: "aside" }, "Store visits, not sales.")),
-    el("div", { class: "supposed" }, el("label", { for: "whatif" }, WHAT_IF.question), el("p", { class: "aside" }, "Drag to find out."), out, input),
-    result);
+    state.testing && el("div", { class: "supposed" }, el("label", { for: "whatif" }, WHAT_IF.question), el("p", { class: "aside" }, "Drag to find out."), out, input),
+    state.testing && result);
 }
 
 const download = (name: string, type: string, text: string) => { save(name, type, text); flow.say(`Saved ${name} to your downloads.`); };
@@ -66,8 +67,8 @@ function drawKnowledge(): HTMLElement {
 }
 
 /** The sentence whose sources disagreed, where there is one, comes first and starts open, so the disagreement is never a third press away. */
-function drawTeam(team: Said[], list: (some: Said[]) => HTMLElement): HTMLElement {
-  const box = el("details", { class: "team", open: state.team }, el("summary", { id: "team" }, "Working with this team"), list([...team].sort((a, b) => Number(!!b.note) - Number(!!a.note))));
+function drawTeam(team: Said[], list: (some: Said[], kind: string) => HTMLElement): HTMLElement {
+  const box = el("details", { class: "team", open: state.team }, el("summary", { id: "team" }, "Working with this team"), list([...team].sort((a, b) => Number(!!b.note) - Number(!!a.note)), "rows"));
   box.querySelector("summary")!.addEventListener("click", (e) => {
     e.preventDefault();
     state.team = !state.team;
@@ -83,9 +84,11 @@ const drawAnswer = (): Kid[] => {
   const team = facts.filter((c) => TEAM.includes(c.field)), limits = facts.filter((c) => c.field === "limit");
   const cites = [...[answer, ...team, ...limits].flatMap((c) => c.cites), ...(tested ? [...COUNTED.cites, ...WHAT_IF.cites] : [])];
   const list = (some: (Said & { field?: Field })[], kind = "") => el("ul", { class: `claims ${kind}` }, ...some.map((c) => {
-    const open = c.id === state.claim;
+    const open = c.id === state.claim, all = lines(c.text);
+    // In the team's list a closed row says one thing. The rest of the sentence opens with its quotes.
+    const said = kind === "rows" && !open ? all.slice(0, 2) : all;
     return el("li", { class: open ? "open" : "" },
-      el("button", { type: "button", id: `cl-${c.id}`, class: "cl", "aria-expanded": String(open), onclick: () => { state.claim = open ? "" : c.id; flow.redraw(); show(".claims .open"); } }, c.field ? el("small", {}, FIELD_LABEL[c.field]) : null, ...lines(c.text)),
+      el("button", { type: "button", id: `cl-${c.id}`, class: "cl", "aria-expanded": String(open), onclick: () => { state.claim = open ? "" : c.id; flow.redraw(); show(".claims .open"); } }, c.field ? el("small", {}, FIELD_LABEL[c.field]) : null, el("span", { class: "said" }, ...said)),
       open && quoteLines(c));
   }));
   return [
@@ -96,7 +99,7 @@ const drawAnswer = (): Kid[] => {
       el("div", { class: "limits" }, list(limits), el("div", { class: "missing" }, el("h2", {}, "Still missing"), el("p", {}, GAPS[id]!)))),
     drawKnowledge(),
     drawTeam(team, list),
-    !tested && el("div", { class: "pointer" }, el("p", {}, "This one has counts you can test:"), el("button", { type: "button", id: "to-counts", class: "link", onclick: () => pick(COUNTED.cap) }, CAPABILITIES.find((c) => c.id === COUNTED.cap)!.question)),
+    !tested && el("div", { class: "pointer" }, el("button", { type: "button", id: "to-counts", class: "link", onclick: () => { choose(COUNTED.cap); state.testing = true; flow.go(1); } }, "Try the one with a slider")),
   ];
 };
 
@@ -123,7 +126,7 @@ const drawAsk = (): Kid[] => [
 const flow = createFlow(document.getElementById("app")!, {
   product: "Capability Atlas",
   about: "A demo by Jesse Liebman. It shows how to answer from sources, and admit the gaps.",
-  note: "Pillow Fort is made up, and so are its numbers.",
+  note: "The company, people and numbers are made up.",
   built: `${PORTFOLIO}case-studies/capability-atlas/`,
   allowed: () => (state.cap ? 2 : 0),
   picked: () => state.cap,
