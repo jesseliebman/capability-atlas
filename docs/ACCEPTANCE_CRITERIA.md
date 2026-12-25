@@ -107,7 +107,7 @@ Tests are in `tests/menu.test.ts` and `e2e-menu/menu.spec.ts`.
 
 - **MN-01** The leader's question is on the first, second and last screens, in the same words.
 - **MN-02** Every trust label gives its reason. "High" is only used where the reason holds up: a file whose name or contents doubt it can't have it.
-- **MN-03** The coupon test says what made it fair, wherever it claims high trust: stores were picked at random. Its page also says the gap was bigger than luck usually makes.
+- **MN-03** The coupon test says what made it fair, wherever it gives the answer: stores were picked at random. Its page also says the gap was bigger than luck usually makes.
 - **MN-04** Picking a question the leader didn't ask is allowed. The next two screens say that neither file covers the coupon, and Back leads to picking again.
 - **MN-05** Pressing the wrong thing on the menu says what it is and why it isn't the answer. The menu stays open.
 - **MN-06** The last screen gives the answer, why to believe it, and the same file before and after: its old name and what the hunt took, its new name and what the menu took. The counts are what the visitor did, even when the menu took more presses.

@@ -93,7 +93,7 @@ const drawFound = (): Kid[] => [
 ];
 const drawMenu = (): Kid[] => [
   ...title("Now anyone can find it.", ""),
-  asked("Same leader, same question:"),
+  asked("Same leader:"),
   el("div", { class: "menu" }, ...QUESTIONS.map((q) => el("section", {}, el("h2", {}, q.ask), el("ul", {}, ...under(q.id).map((i) => el("li", {}, el("button", { type: "button", id: `m-${i.id}`, "aria-pressed": String(state.found === i.id), onclick: () => find(i.id) }, el("strong", {}, i.name), i.status !== "In use" && status(i)))))))),
   state.found && el("div", { class: `stop reply${state.found === ANSWER ? " good" : " none"}` }, ...(state.found === ANSWER ? drawFound() : [el("p", { class: "big" }, verdict()[0]), el("p", {}, verdict()[1])])),
   el("p", { class: "still" }, el("b", {}, "Still missing: "), GAP),

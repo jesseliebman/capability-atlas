@@ -41,7 +41,7 @@ export const ANSWER = "test";
 /** The question the leader's one falls under. */
 export const ASKED_UNDER: QuestionId = "difference";
 /** What the menu gives back at the end: the answer, and why to believe it. */
-export const ANSWERED = "Yes. High trust: randomly picked stores.";
+export const ANSWERED = "Yes. Randomly picked stores sold more with it.";
 
 export const GAP = "Nobody has a plan to keep this current.";
 

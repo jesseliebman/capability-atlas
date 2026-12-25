@@ -7,7 +7,7 @@ describe("the menu's content", () => {
   it("says yes to the leader in exactly one file", () => { expect(ITEMS.filter((i) => i.inside.startsWith("Yes")).map((i) => i.id)).toEqual([ANSWER]); expect(item(ANSWER)?.question).toBe(ASKED_UNDER); });
   it("doesn't give the answer away in the file's name", () => { for (const i of ITEMS) expect(i.file).not.toMatch(/coupon|test/i); });
   it("never puts high trust on something that isn't in use", () => { for (const i of ITEMS) if (i.status !== "In use") expect(i.trust, i.name).not.toMatch(/^High/); });
-  it("says what made the coupon test fair everywhere it claims high trust", () => { expect(item(ANSWER)!.trust).toMatch(/^High\. .*at random.*luck/); expect(item(ANSWER)!.inside).toContain("at random"); expect(ANSWERED).toMatch(/High trust: random/); });
+  it("says what made the coupon test fair everywhere it gives the answer", () => { expect(item(ANSWER)!.trust).toMatch(/^High\. .*at random.*luck/); expect(item(ANSWER)!.inside).toContain("at random"); expect(ANSWERED).toMatch(/^Yes\. Randomly picked stores sold more/); });
   it("never puts high trust on a file whose own name or contents doubt it", () => { for (const i of ITEMS) if (/old\?|draft|guess/i.test(i.file + i.inside)) expect(i.trust, i.name).not.toMatch(/^High/); });
   it("gives a reason with every trust label", () => { for (const i of ITEMS) expect(i.trust, i.name).toMatch(/^(High|Some|Not much yet|None yet)\. \S+ .+\.$/); });
   it("only says something doesn't cover the coupon when it doesn't", () => { for (const i of ITEMS) if (i.question !== ASKED_UNDER) expect(`${i.name} ${i.tells} ${i.limit}`).not.toMatch(/coupon/i); });

@@ -23,7 +23,7 @@ test("somebody can finish, and every screen says what to do first", async ({ pag
   await next(page).click(); await expect(page.locator("#hint")).toHaveText("Find the answer.");
   await page.locator("#m-report").click(); await expect(page.locator(".stop")).toContainText("Try another question."); await expect(page.locator("#again")).toBeHidden();
   await page.locator("#m-survey").click(); await expect(page.locator(".stop")).toContainText("Right question.");
-  await page.locator("#m-test").click(); await expect(page.locator(".stop")).toContainText("Yes. High trust: randomly picked stores.");
+  await page.locator("#m-test").click(); await expect(page.locator(".stop")).toContainText("Yes. Randomly picked stores sold more with it.");
   await expect(page.locator(".changed > div")).toHaveText(["Before: notes from March 2 files opened.", "Now: Coupon test Under its question. 3 presses."]);
   await expect(page.locator(".still")).toContainText("Nobody has a plan to keep this current.");
   await expect(page.locator("#built")).toBeVisible();
@@ -81,7 +81,7 @@ test("the whole path works by keyboard alone", async ({ page }) => {
   await press("#next"); await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
   await press("#q-difference"); await expect(page.locator("#q-difference")).toBeFocused(); await expect(said).toContainText("Customer survey and Coupon test");
   await press("#next"); await press("#p-test"); await expect(page.locator("#p-test")).toBeFocused();
-  await press("#next"); await press("#m-test"); await expect(said).toContainText("Yes. High trust"); await expect(said).toContainText("Before: notes from March.");
+  await press("#next"); await press("#m-test"); await expect(said).toContainText("Yes. Randomly picked stores sold more"); await expect(said).toContainText("Before: notes from March.");
 });
 
 for (const [width, height] of [[1280, 720], [390, 844], [375, 667]] as const)
