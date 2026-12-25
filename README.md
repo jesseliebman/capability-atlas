@@ -9,7 +9,7 @@
 
 > Fictional companies and synthetic data only. Roles are a labeled simulation: there is no sign-in, no backend, and nothing is saved. No employer code, data, or branding.
 
-Four screens: the page of links, two people who disagree, one clear page, and the menu. The story behind it is the author's own. The company in it is not.
+Four screens: a team's Confluence page of links, a mistake to settle, one clear page, and the result. It is based on a rebuild the author did. The pages shown are made up.
 
 The second version is for the person with a question. The first version is for the people who write and approve the answers.
 

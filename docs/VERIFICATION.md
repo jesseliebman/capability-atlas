@@ -172,3 +172,7 @@ Type check clean; 362 unit tests and 96 browser tests pass in Chrome against the
 Type check clean; 369 unit tests pass (7 new). 110 browser tests pass in Chrome against the production build: 17 for the front page, 70 for the second version at its new address, 23 for the first version. The front page is checked with axe at 320, 375, 768 and 1280px, and each of its screens is capped at 75 words.
 
 Not done: Firefox and WebKit for the new screens, a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## The ferry company goes (2026-12-25)
+
+The ferry version went live with Firefox and WebKit passing in CI. The front page now uses a weekly sales report on a team's Confluence page. Type check clean; 369 unit tests and 111 browser tests pass in Chrome against the production build (18 front page, 70 second version, 23 first version). Firefox and WebKit haven't run on this change yet.
