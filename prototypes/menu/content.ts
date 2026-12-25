@@ -1,50 +1,50 @@
 /**
- * A team's Confluence page, before and after. The steps are the author's own. The example pages are made up, and are
- * things any office has, so nobody has to learn a business first.
+ * What a team knows, before and after. The steps are the author's own. The files are made up, and are things any office
+ * has, so nobody has to learn a business first. Nothing here comes from an employer.
  */
 
-/** The old team page: what a link promises, and what is really behind it. */
-export interface OldLink { id: string; name: string; found: string }
-export const LINKS: OldLink[] = [
-  { id: "report", name: "Weekly sales report", found: "It says it covers all sales. Nobody's name is on it." },
-  { id: "survey", name: "Customer survey", found: "The page is empty." },
-  { id: "dashboard", name: "Sales dashboard, final v2", found: "38 slides. The link is on slide 31." },
-  { id: "contacts", name: "Who to contact", found: "Two of the three people have left." },
+/** What somebody comes to ask. The new page is built around these. */
+export type QuestionId = "working" | "difference" | "next";
+export interface Question { id: QuestionId; ask: string }
+export const QUESTIONS: Question[] = [
+  { id: "working", ask: "What's working?" },
+  { id: "difference", ask: "Did it make a difference?" },
+  { id: "next", ask: "What should we do next?" },
 ];
+export const question = (id: string) => QUESTIONS.find((q) => q.id === id);
 
-/** What somebody can publish about what the report covers. Only one is what the person who makes it said. */
-export type Pick = "all" | "stores" | "most";
-export interface Choice { id: Pick; says: string; from: string; holds: boolean; headline: string; then: string; /** What the page then says under "When not to use it". */ limit: string }
-export const CHOICES: Choice[] = [
-  { id: "all", says: "It covers all sales.", from: "The old page", holds: false, headline: "A leader just used the wrong number.", then: "They set next month's budget from it. Online sales were never in it.", limit: "Nothing listed." },
-  { id: "stores", says: "It leaves out online sales.", from: "The person who makes the report", holds: true, headline: "Now people can trust it.", then: "It came from the person who does the work. If you need online sales, you know to look elsewhere.", limit: "When you need online sales. They aren't in it." },
-  { id: "most", says: "It covers most sales.", from: "Split the difference", holds: false, headline: "Now everybody has to ask.", then: "Which sales are missing? The page doesn't say, so it didn't save anybody a question.", limit: "Some sales are missing. It doesn't say which." },
+/** How ready something is. */
+export type Status = "In use" | "On trial" | "Just an idea";
+
+/** One thing the team has: the name of the file it sits in, and what it is once somebody has sorted it out. */
+export interface Item {
+  id: string; file: string;
+  /** What you learn by opening the file. */ inside: string;
+  name: string; question: QuestionId; tells: string; status: Status;
+  /** What backs the answer, and so how far to trust it. */ trust: string;
+  limit: string; who: string;
+}
+export const ITEMS: Item[] = [
+  { id: "report", file: "report_FINAL_v2.xlsx", inside: "Sales by store. Nothing about the coupon.", name: "Weekly sales report", question: "working", tells: "What each store sold last week.", status: "In use", trust: "High. It's a count.", limit: "Online sales aren't in it.", who: "The reporting lead" },
+  { id: "survey", file: "Survey, 38 slides", inside: "What customers said. Nobody asked about the coupon.", name: "Customer survey", question: "difference", tells: "Why customers say they bought.", status: "In use", trust: "Some. Only some customers answered.", limit: "It's what people say, not what they did.", who: "The research lead" },
+  { id: "forecast", file: "DRAFT don't share", inside: "A guess at next month's sales.", name: "Sales forecast", question: "next", tells: "What we'll probably sell next month.", status: "On trial", trust: "Some. It's an estimate.", limit: "It's a range, not a promise.", who: "The planning lead" },
+  { id: "test", file: "notes from March", inside: "Yes. Stores with the coupon sold more than stores without it.", name: "Coupon test", question: "difference", tells: "Whether the coupon brought in sales.", status: "In use", trust: "High. We tested it.", limit: "It only covers that one coupon.", who: "The testing lead" },
+  { id: "dashboard", file: "dashboard link (old?)", inside: "Sales went up in March. It doesn't say why.", name: "Sales dashboard", question: "working", tells: "What changed since yesterday.", status: "In use", trust: "High. It's a count.", limit: "It can't tell you why.", who: "The reporting lead" },
+  { id: "planner", file: "idea for later", inside: "One line about planning the budget.", name: "Budget planner", question: "next", tells: "Where the next dollar should go.", status: "Just an idea", trust: "None yet. Nobody has built it.", limit: "You can't use it yet.", who: "The planning lead" },
 ];
-export const choice = (id: string) => CHOICES.find((c) => c.id === id);
+export const item = (id: string) => ITEMS.find((i) => i.id === id);
+export const under = (q: string) => ITEMS.filter((i) => i.question === q);
 
-/** The one good page. The limit isn't here, because the visitor decides what it says. */
-export interface Part { id: string; ask: string; says: string; more: string }
-export const PARTS: Part[] = [
-  { id: "what", ask: "What is it?", says: "What each store sold last week.", more: "Leaders use it to see which stores need help." },
-  { id: "not", ask: "When shouldn't I use it?", says: "", more: "" },
-  { id: "how", ask: "How is it made?", says: "From the store registers, every Monday.", more: "The longer version has its own page, so this one stays short." },
-  { id: "who", ask: "Who do I ask?", says: "The reporting lead.", more: "It names a job, not a person, so it still works after somebody leaves." },
-];
+/** The one question a leader asks at the start, and again at the end. */
+export const ASKED = "Did the coupon bring in sales?";
+export const ANSWER = "test";
 
-/** What the team offers, by the question a leader would ask. */
-export interface Stop { id: string; name: string; ask: string; not: string; then: string }
-export const MAP: Stop[] = [
-  { id: "report", name: "Weekly sales report", ask: "How much did we sell?", not: "", then: "If a number looks odd, open the dashboard." },
-  { id: "dashboard", name: "Sales dashboard", ask: "What changed?", not: "When you need to know why. It only shows what.", then: "To find out why, look at the survey." },
-  { id: "survey", name: "Customer survey", ask: "Why did it change?", not: "When only a few people answered.", then: "Use what customers said to decide what to fix." },
-];
-
-export const GAP = "Nobody has a plan for keeping this up to date.";
+export const GAP = "Nobody has a plan to keep this current.";
 
 /** What the author did at each step, with nothing in it that hasn't happened. */
 export const DID = {
-  links: "In my first week at a new job, I noted that my team had no menu of what it offered.",
-  conflict: "I checked our pages with the people who do the work, then fixed them.",
-  page: "I added who to contact, and when not to act on a result.",
-  map: "Months later, a leader asked every area to tell its story. So I rebuilt our Confluence.",
+  files: "In my first week at a new job, I noted that my team had no menu of what it offered.",
+  sort: "I built our main page around three questions people bring us.",
+  page: "I put how ready each thing is, and what backs the answer, on our page.",
+  menu: "Months later, a leader asked every area to tell its story. So I rebuilt our Confluence.",
 } as const;
