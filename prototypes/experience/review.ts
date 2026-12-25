@@ -80,8 +80,8 @@ export function reviewSteps(flow: () => Flow): Step[] {
     ...title("A new document arrived.", "It could fill a gap."),
     el("div", { class: "two" }, drawDocument(EMAIL, "November 30, 2026"),
       el("div", {}, el("div", { class: "missing" }, el("h2", {}, "Still missing"), el("p", {}, GAPS.kept!)),
-        el("div", { class: "made" }, el("h2", {}, "What's real here"),
-          el("p", {}, `Somebody pulled facts out of this email. They were ${PREPARED[0]!.toLowerCase()}${PREPARED.slice(1)}`), el("p", {}, `${PROPOSER.name} proposed them. You decide, as ${APPROVER.name}. ${ROLES}`), el("p", {}, "What you decide only counts on these five screens. A reload clears it.")))),
+        el("div", { class: "made" }, el("h2", {}, "What's made up"),
+          el("p", {}, `The facts on the next screen were ${PREPARED[0]!.toLowerCase()}${PREPARED.slice(1)}`), el("p", {}, `${PROPOSER.name} proposed them. You decide, as ${APPROVER.name}. ${ROLES}`), el("p", {}, "What you decide only counts on these five screens. A reload clears it.")))),
   ];
   const drawReview = (): Kid[] => [
     ...title("Is each fact right?", "Nothing counts until you approve it."), el("p", { class: "aside" }, PREPARED),

@@ -3,11 +3,10 @@
 **The answer is in an old slide, a chat and somebody's goodbye interview. Turn it into one page people can use, where every sentence says who said it.**
 
 - **Try it:** https://jesseliebman.github.io/capability-atlas/
+- **See a gap get filled:** https://jesseliebman.github.io/capability-atlas/#new-document. A new document arrives, you decide which facts to believe, and the same questions are asked again.
 - **The first version,** where pages get written, checked, approved and published: https://jesseliebman.github.io/capability-atlas/first-version/
 
 > Fictional companies and synthetic data only. Roles are a labeled simulation: there is no sign-in, no backend, and nothing is saved. No employer code, data, or branding.
-
-- **See a gap get filled:** https://jesseliebman.github.io/capability-atlas/#new-document. A new document arrives, you decide which facts to believe, and the same questions are asked again.
 
 The new design is for the person with the question. The first version is for the people who write and approve the answers.
 

@@ -152,6 +152,8 @@ The older sets still give no wrong answers.
 
 Type check clean; 361 unit tests pass (46 of them new); 95 browser tests pass in Chromium against the production build (72 of the new design and what the site serves, 23 of the first version). 13 of the browser tests are new: approve all, reject all, keep both, edit, announcements, keyboard, the record, addresses and reload, nothing reaching the rest of the app, and every screen at 320, 345, 390 and 1280px with axe.
 
+Firefox and WebKit, run by `cross-browser.yml` on this branch, front page only: 72 passed in each.
+
 The rules tests ask every question in every test set, before and after. With nothing approved, or everything rejected, all the replies are identical to the published ones. With everything approved, no answer that was already given changes except the one that was replaced.
 
 Found by the new tests and fixed: keeping the old fact was announced as "Rejected", and different closest lines were counted as a changed answer.
