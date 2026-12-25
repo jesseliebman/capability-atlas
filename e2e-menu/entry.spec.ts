@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 // What the site serves, from the same build that gets deployed.
 test("the front page is the menu", async ({ page }) => {
   await page.goto("./");
-  await expect(page).toHaveTitle("Links · Capability Atlas");
-  await expect(page.getByText(/^Step 1 of 4: Links$/)).toBeAttached();
+  await expect(page).toHaveTitle("Pile · Capability Atlas");
+  await expect(page.getByText(/^Step 1 of 4: Pile$/)).toBeAttached();
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 });
 

@@ -1,6 +1,6 @@
 # Capability Atlas
 
-**A team does good work and nobody can see what it offers. Turn its page of links into a menu: what it can do, where it stops, and who to ask.**
+**A team does good work and nobody can see what it offers. Turn what it knows into a menu: what it can do, where it stops, and who to ask.**
 
 - **Try it:** https://jesseliebman.github.io/capability-atlas/
 - **The second version,** where you ask a question and see who said the answer: https://jesseliebman.github.io/capability-atlas/second-version/
@@ -9,7 +9,7 @@
 
 > Fictional companies and synthetic data only. Roles are a labeled simulation: there is no sign-in, no backend, and nothing is saved. No employer code, data, or branding.
 
-Four screens: a team's Confluence page of links, a mistake to settle, one clear page, and the result. It is based on a rebuild the author did. The pages shown are made up.
+Four screens: a pile of files, the question somebody asks, the page that answers it, and the whole menu. It is based on a Confluence rebuild the author did. The files shown are made up.
 
 The second version is for the person with a question. The first version is for the people who write and approve the answers.
 

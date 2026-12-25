@@ -4,17 +4,17 @@ Run it with `npm run dev`. The code is in `prototypes/menu/`. It shares the fram
 
 ## The question it answers
 
-*New leaders ask what your team does, and your Confluence page is a list of links. What do you do?*
+*Your team knows a lot, and nobody can find it. How do you turn that into something people can use?*
 
 | Screen | What you do | What it shows |
 |---|---|---|
-| The links | Press a link | An empty page, a page nobody owns, a link buried on slide 31 |
-| The mistake | Pick what to publish | The page and the person who makes the report disagree. Your pick has a consequence |
-| The new page | Read it, and fix it if you picked wrong | What it is, when not to use it, how it's made, who to ask |
-| The result | Press a question | Which page answers it, when not to use it, and what to do next |
+| Pile | Hunt through six files for one answer | The team has the answer, and nobody could guess where |
+| Question | Pick what people ask | The same files, sorted by question and given plain names |
+| Answer | Open one | How ready it is, how far to trust it, where it stops, who to ask |
+| Menu | Find the same answer again | It's one press away. The counts at the end are what you really did |
 
 ## What is real
 
-The line that starts "What I did" on each screen. It comes from the author's own dated notes.
+The line that starts "What I did" on each screen. It comes from the author's own notes and from the page they built.
 
-The example pages are made up: the sales report, the dashboard, the survey and the disagreement. The demo doesn't claim that onboarding got faster or that people asked fewer questions, because neither has been seen.
+Everything else is made up: the files, the questions, the coupon and the answers. No employer's names, numbers, tools or wording are used. The demo doesn't claim that onboarding got faster or that people asked fewer questions, because neither has been seen.
