@@ -3,6 +3,7 @@
 **The answer is in an old slide, a chat and somebody's goodbye interview. Turn it into one page people can use, where every sentence says who said it.**
 
 - **Try it:** https://jesseliebman.github.io/capability-atlas/
+- **See a gap get filled:** https://jesseliebman.github.io/capability-atlas/#new-document. A new document arrives, you decide which facts to believe, and the same questions are asked again.
 - **The first version,** where pages get written, checked, approved and published: https://jesseliebman.github.io/capability-atlas/first-version/
 
 > Fictional companies and synthetic data only. Roles are a labeled simulation: there is no sign-in, no backend, and nothing is saved. No employer code, data, or branding.
@@ -30,7 +31,7 @@ npm run dev        # the new design (npm run dev:first-version for the first one
 npm test           # core logic and UI journey tests, including an axe accessibility audit
 npm run typecheck
 npm run build      # both apps in dist/, checked
-npm run e2e        # 82 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge, E2E_BROWSER=firefox or webkit)
+npm run e2e        # 95 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge, E2E_BROWSER=firefox or webkit)
 ```
 
 ## How it is built

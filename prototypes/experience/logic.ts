@@ -1,4 +1,4 @@
-import { ANSWERS, CLAIMS, COUNTED, GAPS, MEANINGS, NOT_YET, SOURCES, type Said } from "./corpus";
+import { ANSWERS, CLAIMS, COUNTED, GAPS, MEANINGS, NOT_YET, SOURCES, type Line, type Said, type Source } from "./corpus";
 import { ANSWERED_BY, FILLER, IDEA_OF, MISSING_FOR, PHRASES, POLITE } from "./wording";
 
 /* ---------- the what-if: how uneven could the two groups be before luck explains the rest? ---------- */
@@ -36,15 +36,16 @@ export function howItWorks(): { label: string; text: string }[] {
 /* ---------- the question box: finds and quotes a line. It never writes one, and never picks the nearest. ---------- */
 /** The two figures in the chat about the pillow guide. Any other amount of money is one nobody mentioned. */
 const FIGURES = /^\$?(36|52)(,?000|k)$/;
-/** What a question is about, as a set of ideas, and the words that couldn't be placed. */
-export function ideasIn(question: string): { ideas: Set<string>; unknown: string[] } {
+/** What a question is about, as a set of ideas, and the words that couldn't be placed. `also` is words one approved fact reads its own way. */
+export function ideasIn(question: string, also: Record<string, string> = {}): { ideas: Set<string>; unknown: string[] } {
   let t = question.toLowerCase().replace(/[‘’]/g, "'").replace(/\bcan't\b/g, "can not").replace(/\bwon't\b/g, "will not").replace(/n't\b/g, " not").replace(/\b(what|who|how|when|where|it|that)'s\b/g, "$1 is").replace(/'ll\b/g, " will").replace(/'(s|d|re|ve|m)\b/g, "").replace(/s'(?=\s|$)/g, "s");
   for (const [re, to] of PHRASES) t = t.replace(re, to);
   const ideas = new Set<string>(), unknown: string[] = [];
   let numerals = 0;
   for (const w of t.match(/\$?\d[\d,]*k?\b|[A-Za-z]+/g) ?? []) {
     if (FILLER.has(w)) continue;
-    if (FIGURES.test(w)) ideas.add("FIGURE");
+    if (Object.hasOwn(also, w)) ideas.add(also[w]!);
+    else if (FIGURES.test(w)) ideas.add("FIGURE");
     else if (/^\d/.test(w)) ideas.add(++numerals > 1 ? "NUMERALS" : "NUMERAL");
     else if (/^[A-Z]+$/.test(w)) ideas.add(w);
     else if (IDEA_OF.has(w)) ideas.add(IDEA_OF.get(w)!);
@@ -53,25 +54,34 @@ export function ideasIn(question: string): { ideas: Set<string>; unknown: string
   return { ideas, unknown };
 }
 const has = (ideas: Set<string>, needs: string) => needs.split(" ").every((n) => n.split("|").some((x) => ideas.has(x)));
-const LINES = new Map([...ANSWERS, ...NOT_YET, ...CLAIMS, ...MEANINGS].map((l): [string, Said] => [l.id, l]));
-const ON_FILE = new Set(SOURCES.flatMap((s) => [s.title, s.kind, ...s.lines.map((l) => l.text)].flatMap((t) => t.toLowerCase().match(/[a-z]+/g) ?? [])));
+/** A line answers a question that has every idea in `needs` and none outside `needs` and `allows`. */
+export interface Rule { id: string; needs: string; allows?: string; words?: Record<string, string> }
+/** Everything the question box may read. The published one is BASE. authoring.ts makes others from approved facts, and never changes this one. */
+export interface Knowledge { sources: Source[]; lines: Map<string, Line & { source: Source }>; said: Map<string, Said>; rules: Rule[]; gaps: Record<string, string>; words: Set<string> }
+export const know = (sources: Source[], said: Said[], rules: Rule[], gaps: Record<string, string>): Knowledge => ({
+  sources, rules, gaps,
+  lines: new Map(sources.flatMap((source) => source.lines.map((l) => [l.id, { ...l, source }] as const))),
+  said: new Map(said.map((l) => [l.id, l])),
+  words: new Set(sources.flatMap((s) => [s.title, s.kind, ...s.lines.map((l) => l.text)].flatMap((t) => t.toLowerCase().match(/[a-z]+/g) ?? []))),
+});
+export const BASE = know(SOURCES, [...ANSWERS, ...NOT_YET, ...CLAIMS, ...MEANINGS], ANSWERED_BY.map(([id, needs, allows = ""]) => ({ id, needs, allows })), GAPS);
 
 /** `gap` is the published gap the question lands on. `missing` is the words no document uses. */
 /** What a miss may claim. Only a gap somebody checked can say nobody wrote it down. Any other miss may be on file in other words. */
 export const missed = (a: { gap?: string }) => (a.gap ? "Nobody wrote that down." : "I couldn't find that.");
 export type Answer = { ok: true; lead: Said } | { ok: false; gap?: string; missing: string[] };
 /** The line that answers this question, or nothing. Every idea in the question has to be one the line covers. */
-export function ask(question: string): Answer {
-  const { ideas, unknown } = ideasIn(question);
-  if (!unknown.length) {
-    const fits = ANSWERED_BY.filter(([, needs, allows = ""]) => {
-      const covered = new Set([...POLITE, ...needs.split(/[ |]/), ...allows.split(" ")]);
-      return has(ideas, needs) && [...ideas].every((i) => covered.has(i));
-    }).map(([id, needs]) => ({ id, size: needs.split(" ").length }));
-    const most = Math.max(...fits.map((f) => f.size)), best = [...new Set(fits.filter((f) => f.size === most).map((f) => f.id))];
-    // Two different lines that fit equally well is a guess, so it isn't an answer.
-    if (best.length === 1) return { ok: true, lead: LINES.get(best[0]!)! };
-  }
-  const gap = MISSING_FOR.find(([, needs, unless]) => has(ideas, needs) && !unless?.split(" ").some((i) => ideas.has(i)))?.[0];
-  return { ok: false, ...(gap && { gap: GAPS[gap]! }), missing: [...new Set(unknown.filter((w) => w.length > 1 && !ON_FILE.has(w)))] };
+export function ask(question: string, k: Knowledge = BASE): Answer {
+  const plain = ideasIn(question), { ideas, unknown } = plain;
+  const fits = k.rules.filter(({ needs, allows = "", words }) => {
+    const { ideas, unknown } = words ? ideasIn(question, words) : plain;
+    if (unknown.length) return false;
+    const covered = new Set([...POLITE, ...needs.split(/[ |]/), ...allows.split(" ")]);
+    return has(ideas, needs) && [...ideas].every((i) => covered.has(i));
+  }).map(({ id, needs }) => ({ id, size: needs.split(" ").length }));
+  const most = Math.max(...fits.map((f) => f.size)), best = [...new Set(fits.filter((f) => f.size === most).map((f) => f.id))];
+  // Two different lines that fit equally well is a guess, so it isn't an answer.
+  if (best.length === 1) return { ok: true, lead: k.said.get(best[0]!)! };
+  const gap = MISSING_FOR.find(([cap, needs, unless]) => k.gaps[cap] && has(ideas, needs) && !unless?.split(" ").some((i) => ideas.has(i)))?.[0];
+  return { ok: false, ...(gap && { gap: k.gaps[gap]! }), missing: [...new Set(unknown.filter((w) => w.length > 1 && !k.words.has(w)))] };
 }

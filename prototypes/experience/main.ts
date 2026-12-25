@@ -2,23 +2,14 @@ import "./style.css";
 import { el } from "../../src/ui/dom";
 import { answerFor, CAPABILITIES, claimsFor, COUNTED, FIELD_LABEL, GAPS, lineById, SOURCES, WHAT_IF, type Field, type Said } from "./corpus";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
-import type { Near } from "./closest";
 import { howItWorks, readIf } from "./logic";
-import { MAY_NOT, recordOf, replyTo, type Reply } from "./reply";
+import { drawReply, lines, quoteLines, save, show } from "./drawing";
+import { recordOf, replyTo, type Reply } from "./reply";
+import { reviewSteps } from "./review";
 import { topicMarkdown, topicRecord } from "./topic";
 
 const state = { cap: "", claim: "", asked: "", supposed: 0, team: false };
 const cap = () => CAPABILITIES.find((c) => c.id === state.cap) ?? CAPABILITIES[0]!;
-
-/** Whatever a press changes has to be on the screen. */
-const show = (selector: string) => {
-  const e = document.querySelector(selector);
-  // Something too tall to fit starts at the top, so its beginning is never the part that's cut off.
-  e?.scrollIntoView({ block: e.getBoundingClientRect().height > innerHeight - 134 ? "start" : "nearest", behavior: "instant" });
-};
-
-/** One short sentence to a line, so nothing has to be read as a block. */
-const lines = (text: string) => text.split(/(?<=[.?]) (?=[A-Z$\d])/).flatMap((t, i) => [i ? " " : null, el("span", { class: "line" }, t)]);
 
 /* ---------- 1. pick a question ---------- */
 function choose(id: string) {
@@ -38,10 +29,6 @@ const drawPick = (): Kid[] => [
 const TEAM: Field[] = ["answer", "time", "need", "notFor"];
 /** The documents a set of quoted lines came from. */
 const sourcesOf = (cites: readonly string[]) => SOURCES.filter((s) => cites.some((id) => lineById.get(id)!.source.id === s.id));
-const quoteLines = (c: Said) => el("ul", { class: "lines" }, ...c.cites.map((id) => {
-  const l = lineById.get(id)!;
-  return el("li", {}, el("q", {}, l.text), el("small", {}, `${l.source.title}, ${l.source.date.slice(0, 4)}`));
-}), c.note ? el("li", { class: "conflict" }, "Two documents disagreed. ", c.note) : null, c.basis ? el("li", { class: "conflict" }, c.basis) : null);
 
 const names = (ids: readonly string[]) => sourcesOf(ids).map((s) => s.title).join("; ");
 /** What was counted stays put. The slider only changes what you suppose about it, and what that would mean. */
@@ -67,7 +54,7 @@ function drawWhatIf(): HTMLElement {
     result);
 }
 
-const download = (name: string, type: string, text: string) => { const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name }); a.click(); URL.revokeObjectURL(a.href); flow.say(`Saved ${name} to your downloads.`); };
+const download = (name: string, type: string, text: string) => { save(name, type, text); flow.say(`Saved ${name} to your downloads.`); };
 /** The whole topic, including what the page leaves out to stay short. */
 function drawKnowledge(): HTMLElement {
   const id = cap().id, json = JSON.stringify(topicRecord(id), null, 1), name = `pillow-fort-${id}`;
@@ -121,23 +108,13 @@ const askIt = (q: string) => { state.asked = q; box.value = q; flow.redraw(); sh
 function asSoftware(r: Reply): HTMLElement {
   return el("details", { class: "software", open: !!document.querySelector<HTMLDetailsElement>(".software")?.open }, el("summary", {}, "See what an AI would be given"), el("pre", { id: "record", tabindex: "0", "aria-label": "This answer as JSON" }, JSON.stringify(recordOf(state.asked, r), null, 1)));
 }
-/** Lines that may have nothing to do with the question. They look like a list of quotes, never like the answer. */
-const nearLines = (near: Near[]) => [
-  el("h2", { id: "near-h" }, MAY_NOT),
-  el("ul", { class: "lines near", "aria-labelledby": "near-h" }, ...near.map(({ line, source, replacedBy }) => el("li", {}, el("q", {}, line.text), el("small", {}, `${source.title}, ${source.date.slice(0, 4)}`), replacedBy ? el("p", { class: "replaced" }, `A newer document replaced this: “${replacedBy.text}”`) : null))),
-];
-function drawReply(r: Reply): HTMLElement {
-  if (r.lead) return el("div", { class: "reply" }, el("p", { class: "big" }, ...lines(r.headline)), quoteLines(r.lead));
-  return el("div", { class: "reply none" }, el("p", { class: "big" }, r.headline),
-    ...(r.near ? nearLines(r.near) : r.detail.map((t) => el("p", {}, t))),
-    r.instead ? el("button", { type: "button", id: "works", class: "link", onclick: () => { askIt(r.instead!); box.focus({ preventScroll: true }); } }, r.instead) : null);
-}
 const drawAsk = (): Kid[] => [
   ...title("Now ask your own.", "The last one has no answer on file."),
   el("div", { class: "asking" },
     el("div", {}, el("div", { class: "tries", role: "group", "aria-label": "Questions to try" }, ...TRY.map((t, i) => el("button", { type: "button", id: `t-${i}`, "aria-pressed": String(state.asked === t), onclick: () => askIt(t) }, t))),
       el("form", { onsubmit: (e) => { e.preventDefault(); askIt(box.value.trim()); } }, el("label", { for: "q", class: "sr" }, "Your question"), box, el("button", { type: "submit", id: "ask-btn" }, "Ask"))),
-    state.asked && el("div", {}, drawReply(replyTo(state.asked)), asSoftware(replyTo(state.asked)),
+    state.asked && el("div", {}, drawReply(replyTo(state.asked), { instead: (q) => { askIt(q); box.focus({ preventScroll: true }); } }), asSoftware(replyTo(state.asked)),
+      el("p", { class: "behind way-in" }, el("a", { href: "#new-document", id: "to-review" }, "See how a gap gets filled")),
       el("p", { class: "behind" }, el("a", { href: "first-version/#/work", target: "_blank", rel: "noopener", id: "workflow" }, "See how a page gets approved", el("span", { class: "sr" }, " (opens in a new tab)")), " (first version)"))),
   state.asked && onward(),
 ];
@@ -151,6 +128,7 @@ const flow = createFlow(document.getElementById("app")!, {
   allowed: () => (state.cap ? 2 : 0),
   picked: () => state.cap,
   restore: (id) => { if (id !== state.cap && CAPABILITIES.some((c) => c.id === id)) choose(id); else if (!CAPABILITIES.some((c) => c.id === id)) state.cap = ""; },
+  side: reviewSteps(() => flow),
   steps: [
     { id: "question", label: "Your question", draw: drawPick, next: () => (state.cap ? { label: "Back to the answer" } : "Pick a question.") },
     { id: "answer", label: "The answer", draw: drawAnswer, next: () => ({ label: "Ask your own question" }) },

@@ -107,7 +107,7 @@ describe("experience prototype: the knowledge behind a page", () => {
 });
 
 it("experience prototype makes no network call and never injects markup", () => {
-  const src = ["main", "logic", "corpus", "flow", "topic", "wording", "closest", "reply"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
+  const src = ["main", "logic", "corpus", "flow", "topic", "wording", "closest", "reply", "documents", "authoring", "drawing", "review"].map((f) => readFileSync(`prototypes/experience/${f}.ts`, "utf8")).join("\n");
   expect(src).not.toMatch(/fetch\(|XMLHttpRequest|innerHTML|localStorage|sessionStorage|document\.cookie/);
 });
 

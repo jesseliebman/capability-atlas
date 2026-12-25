@@ -86,3 +86,18 @@ The criteria above are for the first version. These are for the new design. Test
 - **FP-06** At least three of the four starter questions give a real answer. One with no result on file is called a gap before it is pressed. This replaces two starters that led to "No result is on file yet."
 - **FP-07** The first screen says whose demo it is and what it shows, with a link to the case study. The first question stays on the screen at 345 by 647. The sentence is on the first step only. It is the one exception to the rule that no line wraps at 390px: it may take three lines.
 - **FP-08** No sideways scroll and no axe violations for every reply at 320, 345, 390 and 1280px.
+
+## A new document arrives (added 2026-12-25)
+The second path, at `#new-document`. Tests are in `tests/authoring.test.ts` and `e2e-prototype/authoring.spec.ts`.
+
+- **NK-01** No proposed fact affects any answer until it is approved. Checked with every question in every test set.
+- **NK-02** A fact with no source line can't be approved, whatever is pressed.
+- **NK-03** Every changed answer names the fact, the source line and the approval that changed it.
+- **NK-04** Rejecting everything leaves every answer exactly as it was.
+- **NK-05** Keeping both facts shows the disagreement in the answer. A replaced fact stays in the history.
+- **NK-06** Undoing a decision gives back the earlier answer. The history keeps both steps.
+- **NK-07** Editing and rejecting need a reason of at least 10 characters.
+- **NK-08** With everything approved, one gap closes and one stays open, and the page says so.
+- **NK-09** The page says the facts were prepared for the demo and not extracted by AI, and that the two roles are made up.
+- **NK-10** A reload clears every decision. Nothing is stored or sent. Nothing decided here reaches the first three steps.
+- **NK-11** Every screen fits with no axe violations at 320, 345, 390 and 1280px, the whole path works by keyboard, and every decision is announced.
