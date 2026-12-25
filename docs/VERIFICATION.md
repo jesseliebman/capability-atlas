@@ -180,3 +180,11 @@ The ferry version went live with Firefox and WebKit passing in CI. The front pag
 ## The front page is sorted by question (2026-12-25)
 
 A pile of files, the question, the page that answers it, the menu. Type check clean; 370 unit tests and 114 browser tests pass in Chrome against the production build (21 front page, 70 second version, 23 first version). The 75-word cap still holds for every screen, and opening something on the last two stays under 95. Firefox and WebKit haven't run on this change yet, and nobody has seen it for the first time.
+
+## Trust labels match their reasons (2026-12-25)
+
+Type check clean; 374 unit tests (4 new) and 119 browser tests pass in Chrome against the production build (26 front page, 70 second version, 23 first version). The front page is checked with axe at 320, 375, 390, 768 and 1280px. The changed screens were looked at in 1280, 390 and 320px windows.
+
+The 75 and 95 word caps are unchanged. The test now also covers the last screen once the answer is found, and the path where the wrong question is picked. The links to the other apps on the last screen are left out of that count.
+
+Not done: a real phone, a real screen reader, or anybody seeing it for the first time. "Under two minutes" hasn't been timed with a person.
