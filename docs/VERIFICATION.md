@@ -175,7 +175,7 @@ Not done: Firefox and WebKit for the new screens, a real phone, a real screen re
 
 ## The ferry company goes (2026-12-25)
 
-The ferry version went live with Firefox and WebKit passing in CI. The front page now uses a weekly sales report on a team's Confluence page. Type check clean; 369 unit tests and 111 browser tests pass in Chrome against the production build (18 front page, 70 second version, 23 first version). Firefox and WebKit haven't run on this change yet.
+The ferry version went live with Firefox and WebKit passing in CI. The front page now uses a weekly sales report on a team's page. Type check clean; 369 unit tests and 111 browser tests pass in Chrome against the production build (18 front page, 70 second version, 23 first version). Firefox and WebKit haven't run on this change yet.
 
 ## The front page is sorted by question (2026-12-25)
 
@@ -200,3 +200,9 @@ Found and fixed: eight questions that share words with a listed gap were told "N
 The second version's axe check now measures from the end of each page, as the new-document one already did. With a shorter header, the bar at the bottom covered one control where the page happened to be scrolled.
 
 Not done: Firefox and WebKit, a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## The notes describe a kind of problem (2026-12-25)
+
+Wording only. Type check clean; 386 unit tests and 126 browser tests pass in Chrome against the production build (33 front page, 70 second version, 23 first version). All four front-page screens were looked at in 345x740 and 1440x900 windows. The header still fits one line at 345px, and the 75-word cap is unchanged.
+
+Not done: a real phone, a real screen reader, or anybody seeing it for the first time.

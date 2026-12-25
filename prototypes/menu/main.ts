@@ -8,7 +8,7 @@ import { ANSWER, ANSWERED, ASKED, ASKED_UNDER, DID, EARLIER, GAP, item, ITEMS, N
 /** `skipped` is a visit that starts past the pile, from a link or a reload. Nothing is known about that hunt, so nothing is said about it. */
 const state = { opened: new Set<string>(), skipped: false, file: "", question: "" as QuestionId | "", part: "", found: "", presses: 0 };
 
-/** Every screen ends with the real step behind it, so the example never has to stand on its own. */
+/** Every screen ends with the thinking behind it, so the example never has to stand on its own. */
 const did = (text: string) => el("p", { class: "did" }, el("b", {}, "What I did: "), text);
 const asked = (who: string) => el("p", { class: "asked" }, el("span", {}, who), " ", el("q", {}, ASKED));
 /** How far to trust it, where it stops and who to ask. The same three on the new page and on the menu. */
@@ -119,7 +119,7 @@ function restart() { Object.assign(state, { opened: new Set(), skipped: false, f
 const flow = createFlow(document.getElementById("app")!, {
   product: "Capability Atlas",
   about: "A demo by Jesse Liebman. It turns a pile of files into a menu people can use.",
-  note: "Based on a real rebuild. The files are made up.",
+  note: "A problem I've seen. The files are made up.",
   built: `${PORTFOLIO}case-studies/capability-atlas/`,
   allowed: () => (state.question ? 3 : state.opened.size || state.skipped ? 1 : 0),
   picked: () => state.question,

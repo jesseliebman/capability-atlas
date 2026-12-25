@@ -9,7 +9,7 @@
 
 > Fictional companies and synthetic data only. Roles are a labeled simulation: there is no sign-in, no backend, and nothing is saved. No employer code, data, or branding.
 
-Four screens: a pile of files, the question somebody asks, the page that answers it, and the whole menu. It is based on a Confluence rebuild the author did. The files shown are made up.
+Four screens: a pile of files, the question somebody asks, the page that answers it, and the whole menu. It is based on a problem the author has seen: teams whose work nobody could find in one place. The files shown are made up.
 
 The second version is for the person with a question. The first version is for the people who write and approve the answers.
 
