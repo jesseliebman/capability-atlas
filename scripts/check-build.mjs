@@ -4,7 +4,8 @@ import { join } from "node:path";
 
 /** Each page must have its own title and load a script that holds words only that app has. */
 const PAGES = [
-  { dir: "dist", title: "Capability Atlas", words: "How I built this" },
+  { dir: "dist", title: "Capability Atlas", words: "Marigold Ferries" },
+  { dir: "dist/second-version", title: "Capability Atlas · Second version", words: "Pillow Fort" },
   { dir: "dist/first-version", title: "Capability Atlas · Capability discovery demo", words: "Workbench" },
 ];
 const problems = [];
@@ -16,4 +17,4 @@ for (const { dir, title, words } of PAGES) {
   if (!src || !readFileSync(join(dir, src), "utf8").includes(words)) problems.push(`${file} does not load the app that says "${words}"`);
 }
 if (problems.length) { console.error(`Wrong build:\n- ${problems.join("\n- ")}`); process.exit(1); }
-console.log("Build checked: the new design is the front page, and the first version is at first-version/.");
+console.log("Build checked: the menu is the front page, with second-version/ and first-version/ under it.");

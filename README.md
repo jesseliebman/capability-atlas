@@ -1,14 +1,17 @@
 # Capability Atlas
 
-**The answer is in an old slide, a chat and somebody's goodbye interview. Turn it into one page people can use, where every sentence says who said it.**
+**A team does good work and nobody can see what it offers. Turn its page of links into a menu: what it can do, where it stops, and who to ask.**
 
 - **Try it:** https://jesseliebman.github.io/capability-atlas/
-- **See a gap get filled:** https://jesseliebman.github.io/capability-atlas/#new-document. A new document arrives, you decide which facts to believe, and the same questions are asked again.
+- **The second version,** where you ask a question and see who said the answer: https://jesseliebman.github.io/capability-atlas/second-version/
+- **See a gap get filled:** https://jesseliebman.github.io/capability-atlas/second-version/#new-document. A new document arrives, you decide which facts to believe, and the same questions are asked again.
 - **The first version,** where pages get written, checked, approved and published: https://jesseliebman.github.io/capability-atlas/first-version/
 
 > Fictional companies and synthetic data only. Roles are a labeled simulation: there is no sign-in, no backend, and nothing is saved. No employer code, data, or branding.
 
-The new design is for the person with the question. The first version is for the people who write and approve the answers.
+Four screens: the page of links, two people who disagree, one clear page, and the menu. The story behind it is the author's own. The company in it is not.
+
+The second version is for the person with a question. The first version is for the people who write and approve the answers.
 
 ## What the first version does
 Teams rarely know what other teams can do for them, how to ask, or what to expect. The Atlas answers with three ideas:
@@ -27,19 +30,19 @@ There is also a **Gaps** view: domains with no stable capability, pages not revi
 ## Run locally (Node 22+)
 ```powershell
 npm install
-npm run dev        # the new design (npm run dev:first-version for the first one)
+npm run dev        # the front page (also dev:second-version and dev:first-version)
 npm test           # core logic and UI journey tests, including an axe accessibility audit
 npm run typecheck
-npm run build      # both apps in dist/, checked
-npm run e2e        # 96 real-browser tests of the production build, both apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge, E2E_BROWSER=firefox or webkit)
+npm run build      # all three apps in dist/, checked
+npm run e2e        # real-browser tests of the production build, all three apps (uses your installed Chrome; E2E_CHANNEL=msedge for Edge, E2E_BROWSER=firefox or webkit)
 ```
 
 ## How it is built
 Static TypeScript, Vite, Vitest. No runtime dependencies. A pure, DOM-free core (`src/core`: types, validation, workflow state machine, search, widgets, export) and a thin UI (`src/ui`) that builds DOM with text nodes only. See [ARCHITECTURE](docs/ARCHITECTURE.md), [DECISIONS](docs/DECISIONS.md), the [acceptance criteria](docs/ACCEPTANCE_CRITERIA.md) written before the code, and the [verification log](docs/VERIFICATION.md).
 
-## Two designs, one build
+## Three versions, one build
 
-The front page is the new design. The first version is kept whole at `first-version/`, and old links to its pages still work. Why, and what each one does: [docs/PROTOTYPE_EXPERIENCE.md](docs/PROTOTYPE_EXPERIENCE.md).
+The front page is the menu. The earlier versions are kept whole at `second-version/` and `first-version/`, and old links to their pages still work. Why, and what each one does: [docs/MENU.md](docs/MENU.md) and [docs/PROTOTYPE_EXPERIENCE.md](docs/PROTOTYPE_EXPERIENCE.md).
 
 ## Copyright
 © 2026 Jesse Liebman. All rights reserved. This is a portfolio project, not open source: you're welcome to try the demo and read the code, but not to reuse it. See [LICENSE](LICENSE).

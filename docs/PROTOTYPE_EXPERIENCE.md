@@ -1,15 +1,15 @@
-# The new design
+# The second version
 
-**Status: the front page of the site.** The first version is in the same build, unchanged, at `first-version/`.
+**Status: kept whole at `second-version/`.** The front page is now the menu, described in [MENU.md](MENU.md). Where this page says "the new design", it means this version.
 
 ## Run it
 
 ```bash
 npm ci
-npm run dev
+npm run dev:second-version
 ```
 
-Then open the address it prints. `npm run e2e` runs the browser tests for both apps against the production build.
+Then open the address it prints. `npm run e2e` runs the browser tests for every version against the production build.
 
 ## The question it answers
 
