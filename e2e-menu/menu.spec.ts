@@ -182,3 +182,9 @@ test("the last screen is short on a phone, and the bar doesn't repeat the header
   await expect(page.locator(".stop .more")).toBeVisible();
   await expect(page.locator("#built")).toHaveText("How I made it");
 });
+
+test("the links to the other two apps are one line on a phone", async ({ page }) => {
+  await page.goto("about:blank"); await page.goto("./#menu/difference"); await page.locator("#m-test").click();
+  await expect(page.locator(".onward .go")).toHaveText(["QueryForge", "ProductFoundry"]);
+  for (const width of [345, 320]) { await page.setViewportSize({ width, height: 740 }); for (const a of await page.locator(".onward .go").all()) expect(await a.evaluate((e) => [e.clientHeight <= 56, e.scrollWidth <= e.clientWidth + 1])).toEqual([true, true]); }
+});
