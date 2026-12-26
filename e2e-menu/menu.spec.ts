@@ -168,3 +168,23 @@ test("every screen says what the problem is or what I did about it, and that the
   await says("For each thing, I say how ready it is and what backs the answer."); await next(page).click();
   await says("I put everything in one place, under the questions people ask.");
 });
+
+/** What a phone screen says in a size or a typeface it shouldn't. */
+const oddType = (page: Page) => page.evaluate(() => {
+  const out = new Set<string>(), words = document.createTreeWalker(document.querySelector("#app")!, NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const e = words.currentNode.parentElement!;
+    if (!words.currentNode.textContent!.trim() || !e.checkVisibility() || e.closest(".sr")) continue;
+    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "18px"] : ["16px", "18px", "26px"];
+    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "26px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
+  }
+  return [...out];
+});
+
+test("a phone gets one typeface and three sizes on every screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const press of ["", "#f-report", "#f-test", "#next", "#q-difference", "#next", "#p-test", "#next", "#m-report", "#m-test"]) {
+    if (press) await page.locator(press).click();
+    expect(await oddType(page), press).toEqual([]);
+  }
+});

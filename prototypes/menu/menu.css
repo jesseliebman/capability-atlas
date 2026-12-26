@@ -26,3 +26,12 @@
 /* on every screen: the real step behind it */
 .did { margin-top: 18px; max-width: 760px; font-size: 17px; line-height: 1.4; } .did b { font-weight: 600; color: var(--accent); }
 @media (max-width: 700px) { .asked { font-size: 18px; } .pile { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 14px; gap: 12px; } .pile button { padding: 8px 10px; min-height: 60px; font-size: 16px; } .more, .menu, .earlier ul { grid-template-columns: minmax(0, 1fr); } .menu { gap: 14px; } .changed dd { grid-template-columns: minmax(0, 1fr); } .stop .more { gap: 4px; line-height: 1.4; } .stop .more dt, .stop .more dd { display: inline; } .menu li { margin-top: 6px; } .menu button { padding-block: 8px; } }
+
+/* A phone is quiet on purpose, the same way the portfolio is: one typeface, three sizes on the page (26, 18, 16) and 15 in the header.
+   The app's color is for what to press or what was picked. Green, red and yellow only ever mark an answer. */
+@media (max-width: 480px) { :root { --voice: 400 1em/1.4 Overpass, Arial, sans-serif; }
+  #app :is(main, .about, .bar), #app :is(main, .about, .bar) * { font-size: 16px; } #app :is(.made-up, .top a, .progress button) { font-size: 15px; } #app .brand { font-size: 18px; }
+  #app :is(main, .bar) h1 { font-size: 26px; } #app main :is(h2, h3, .big, .go strong, .asked q) { font-size: 18px; }
+  #app .go:is(.qf, .pf, .ca) { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); }
+  #app .did b { color: var(--ink); }
+}
