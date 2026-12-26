@@ -310,3 +310,10 @@ test("what fits on one line of a phone stays on one line", async ({ page }) => {
   for (const name of ["Weekly sales report", "Customer survey", "Coupon test"]) expect(await lines(page.locator(".menu strong", { hasText: name })), name).toBe(1);
   for (const b of await page.locator(".bar :is(button, a):visible, .go strong").all()) expect(await lines(b), (await b.textContent())!).toBe(1);
 });
+
+for (const width of [320, 345, 1280])
+  test(`a new file reads as two cards, with every label and button on one line, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 }); await page.goto("./#new-file"); await expect(page.locator(".arrival li")).toHaveCount(2); await page.evaluate(() => document.fonts.ready);
+    const tall = await page.locator(".arrival :is(.from > *, .behind span, .against b, .decide button)").evaluateAll((all) => all.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().height > parseFloat(getComputedStyle(e).fontSize) * 2; }).map((e) => e.textContent));
+    expect(tall).toEqual([]);
+  });

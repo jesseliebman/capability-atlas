@@ -62,3 +62,12 @@
   /* Three buttons share the last bar, and none of them wraps. */
   #app #built { white-space: nowrap; padding-inline: 8px; } #app #built::after { content: none; } }
 @media (max-width: 374px) { #app .bar :is(button, a), #app main .menu strong { font-size: 16px; } }
+
+.arrival :is(.behind, q) { text-wrap: pretty; }
+/* A new file: each thing it says is a card of its own, with every label on its own line. */
+.arrival { background: none; padding: 0; } .arrival .from > * { display: block; } .arrival .from strong { font-size: 17px; }
+.arrival ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; } .arrival li { display: flex; flex-direction: column; border: 0; margin: 0; padding: 18px; background: var(--bone); }
+#app .arrival .behind { margin-top: 14px; font-size: 17px; color: var(--ink); } #app .arrival :is(.behind span, .against b) { display: block; font: 400 16px/1.4 Overpass, Arial, sans-serif; color: var(--soft); } .arrival .against { margin-top: 14px; }
+.arrival .decide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: auto; padding-top: 18px; } #app .arrival .decide button { padding: 8px 4px; font-size: 16px; }
+@media (max-width: 700px) { .arrival ul { grid-template-columns: minmax(0, 1fr); } .arrival li { padding: 16px 14px 18px; } }
+@media (max-width: 340px) { .arrival li { padding-inline: 12px; } .arrival .decide { gap: 8px; } #app .arrival .decide button { padding-inline: 2px; font-size: 15px; } }

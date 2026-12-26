@@ -172,10 +172,10 @@ const drawArrived = (): Kid[] => {
   const k = state.kept, now = arrived(k);
   return [
     ...title("A new file arrived.", "What do you believe?"),
-    el("div", { class: "arrival" }, el("p", { class: "from" }, el("strong", {}, FILE.name), " ", el("span", {}, `${FILE.from}, ${FILE.date}. Made up for this demo.`)),
+    el("div", { class: "arrival" }, el("p", { class: "from" }, el("strong", {}, FILE.name), " ", el("span", {}, `${FILE.from}, ${FILE.date}.`), " ", el("span", {}, "Made up for this demo.")),
       el("ul", {}, ...FACTS.map((f) => { const said = k[f.id]; return el("li", { id: `fact-${f.id}` },
         el("q", { class: "big", id: `line-${f.id}` }, f.line), el("p", { class: "behind" }, el("span", {}, "What's behind it?"), " ", f.behind),
-        f.against && el("p", { class: "against" }, el("b", {}, "But the menu says: "), el("q", {}, f.against)),
+        f.against && el("p", { class: "against" }, el("b", {}, "But the menu says:"), " ", el("q", {}, f.against)),
         el("div", { class: "decide", role: "group", "aria-labelledby": `line-${f.id}` }, ...([[true, f.keep], [false, f.leave]] as const).map(([v, label]) => el("button", { type: "button", id: `${v ? "keep" : "drop"}-${f.id}`, "aria-pressed": String(said === v), onclick: () => keepFact(f.id, v) }, label))),
         said !== undefined && el("p", { class: `judged ${said === f.sound ? "ok" : "off"}` }, said ? f.kept : f.left)); }))),
     decided(k) && el("div", { class: "again" }, el("h2", {}, "Now ask again: ", el("q", {}, GAP_QUESTION)),
