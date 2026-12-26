@@ -11,16 +11,12 @@ const SITE = `http://127.0.0.1:${PORT}/`;
 const other = (["firefox", "webkit"] as const).find((b) => b === process.env.E2E_BROWSER);
 if (process.env.E2E_BROWSER && !other) throw new Error("E2E_BROWSER is firefox or webkit");
 export default defineConfig({
-  // One build, three apps: the front page, and the two earlier versions kept under it.
-  projects: [
-    { name: "front page", testDir: "e2e-menu", use: { baseURL: SITE } },
-    { name: "second version", testDir: "e2e-prototype", use: { baseURL: `${SITE}second-version/` } },
-    { name: "first version", testDir: "e2e", use: { baseURL: `${SITE}first-version/` } },
-  ],
+  testDir: "e2e",
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
+    baseURL: SITE,
     ...(other ? { browserName: other } : { channel: process.env.E2E_CHANNEL ?? "chrome" }),
     trace: "retain-on-failure",
   },

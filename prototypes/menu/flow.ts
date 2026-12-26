@@ -1,4 +1,4 @@
-import { el } from "../../src/ui/dom";
+import { el } from "./dom";
 
 /**
  * One screen at a time. The button that moves you on is always in the same corner, and there is only ever one.
@@ -15,17 +15,18 @@ export interface Step {
   draw: () => Kid[];
   /** The one button. A string instead means there is something to do first, and says what. */
   next: () => Next | End | string;
-  /** Where Back goes from the first step of a path, when that is out of the path. */
+  /** Where Back goes, when it isn't the step before. */
   back?: () => void;
 }
-/** `picked` goes in the address after the step, as in #answer/test. `restore` is given it back, and "" when there is none. */
-export interface FlowOptions { picked: () => string; restore: (picked: string) => void; product: string; note: string; /** Whose demo this is and what it shows. Said once, under the first step, with a link to the case study. The top of the page only has room for the name, one line and the steps. */ about: string; /** The case study, offered on the last step too. */ built: string; steps: Step[]; allowed: () => number; /** A second path with its own steps, reached by its address. Every step of it opens on its own. */ side: Step[] }
+/** `picked` goes in the address after the step's name, as in #sort/next. `restore` is given it back, and "" when there is none. */
+export interface FlowOptions { picked: (id: string) => string; restore: (picked: string, id: string) => void; product: string; note: string; /** Whose demo this is and what it shows. Said once, under the first step, with a link to the case study. The top of the page only has room for the name, one line and the steps. */ about: string; /** The case study, offered on the last step too. */ built: string; steps: Step[]; allowed: () => number; /** Screens off the main path, reached from its end or by their address. Each opens on its own, and the main steps stay at the top as the way back. */ side: Step[] }
 
 export function createFlow(root: HTMLElement, o: FlowOptions) {
   let at = 0, steps = o.steps;
-  /** How far somebody has got in each path. */
-  const seen = new Map<Step[], number>();
-  const reachable = () => (steps === o.steps ? o.allowed() : steps.length - 1);
+  /** How far somebody has got on the main path. */
+  let seen = 0;
+  const main = () => steps === o.steps;
+  const reachable = () => (main() ? o.allowed() : steps.length - 1);
   const live = el("p", { class: "sr", role: "status" });
   const screen = el("main", { id: "main", tabindex: "-1" });
   const progress = el("ol", { class: "progress" });
@@ -47,11 +48,11 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   }
   /** Only the step names and the button, so typing in a box never redraws the box. */
   function refresh() {
-    const reach = Math.min(seen.get(steps) ?? 0, reachable()), n = steps[at]!.next();
-    progress.replaceChildren(...steps.map((x, i) => el("li", {}, el("button", { type: "button", "aria-current": i === at ? "step" : undefined, disabled: i > reach, onclick: () => go(i) }, el("span", { class: "sr" }, `Step ${i + 1}: `), x.label))));
-    count.textContent = `Step ${at + 1} of ${steps.length}: ${steps[at]!.label}`;
-    back.hidden = at === 0 && !steps[0]!.back;
-    about.hidden = at !== 0 || steps !== o.steps;
+    const reach = Math.min(seen, o.allowed()), n = steps[at]!.next();
+    progress.replaceChildren(...o.steps.map((x, i) => el("li", {}, el("button", { type: "button", "aria-current": main() && i === at ? "step" : undefined, disabled: i > reach, onclick: () => open(x.id) }, el("span", { class: "sr" }, `Step ${i + 1}: `), x.label))));
+    count.textContent = main() ? `Step ${at + 1} of ${steps.length}: ${steps[at]!.label}` : steps[at]!.label;
+    back.hidden = at === 0 && !steps[at]!.back;
+    about.hidden = at !== 0 || !main();
     const end = typeof n !== "string" && "again" in n;
     built.hidden = again.hidden = !end;
     if (end) again.textContent = n.label ?? "Try another";
@@ -62,31 +63,31 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   }
   function show(i: number, focus = true) {
     at = Math.max(0, Math.min(i, steps.length - 1, reachable()));
-    seen.set(steps, Math.max(seen.get(steps) ?? 0, at));
+    if (main()) seen = Math.max(seen, at);
     redraw();
     window.scrollTo({ top: 0, behavior: "instant" });
     if (focus) screen.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
     document.title = `${steps[at]!.label} · ${o.product}`;
   }
-  const address = (i: number) => `#${steps[i]!.id}${steps === o.steps && i && o.picked() ? `/${o.picked()}` : ""}`;
+  const address = (i: number) => { const { id } = steps[i]!, picked = main() && !i ? "" : o.picked(id); return `#${id}${picked && `/${picked}`}`; };
+  /** Keeps what was just picked in the address, so a reload does too. */
+  const keep = () => { try { history.replaceState(null, "", address(at)); } catch { /* some preview frames refuse address changes */ } };
   function go(i: number) {
     const to = Math.max(0, Math.min(i, steps.length - 1, reachable()));
     // Some preview frames refuse address changes. The steps still have to work there.
     if (address(to) !== (location.hash || address(0))) try { history.pushState(null, "", address(to)); } catch { /* only the browser's own Back is lost */ }
     show(to);
   }
-  /** Goes to a step of either path by its name. */
+  /** Goes to any screen by its name. */
   function open(id: string) { steps = o.side.some((x) => x.id === id) ? o.side : o.steps; go(steps.findIndex((x) => x.id === id)); }
   /** Shows what the address asks for. If it can't, the address is put right to match what is shown. */
   function fromAddress(focus: boolean) {
-    // Addresses that start with #/ belong to the first version. index.html sends them there.
-    if (location.hash.startsWith("#/")) return;
     const [id, picked = ""] = location.hash.slice(1).split("/"), side = o.side.some((x) => x.id === id);
     steps = side ? o.side : o.steps;
     const i = Math.max(0, steps.findIndex((x) => x.id === id));
-    if (i && !side) o.restore(picked);
+    if (i || side) o.restore(picked, id!);
     show(i, focus);
-    if (location.hash && location.hash !== address(at)) try { history.replaceState(null, "", address(at)); } catch { /* as above */ }
+    if (location.hash && location.hash !== address(at)) keep();
   }
   window.addEventListener("popstate", () => fromAddress(true));
 
@@ -99,7 +100,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
     live);
   document.querySelector<HTMLAnchorElement>("a.skip")?.addEventListener("click", (e) => { e.preventDefault(); screen.focus(); });
   return {
-    go, open, redraw, refresh,
+    go, open, redraw, keep,
     start: () => fromAddress(false),
     say: (t: string) => { live.textContent = t; },
   };
@@ -108,11 +109,10 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 /** Every screen has one headline, and it takes focus when the screen changes. */
 export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex: "-1" }, text), sub ? el("p", { class: "sub" }, sub) : null];
 
-/** The end of the demo is never a dead end: the other two apps, each on one line, then the way home. */
+/** The end of the demo is never a dead end: the other two apps, each by its name on one line. The way home is always at the top. */
 export const OTHERS = [
   ["qf", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
   ["pf", "ProductFoundry", "https://jesseliebman.github.io/productfoundry-ai/"],
 ] as const;
-export const onward = (home = true): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
-  el("ul", {}, ...OTHERS.map(([c, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, name))))),
-  home && el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));
+export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
+  el("ul", {}, ...OTHERS.map(([c, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, name))))));

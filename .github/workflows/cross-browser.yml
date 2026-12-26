@@ -20,6 +20,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npm run e2e -- --project "front page" --project "second version"
+      - run: npm run e2e
         env:
           E2E_BROWSER: ${{ matrix.browser }}

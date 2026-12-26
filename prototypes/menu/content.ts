@@ -50,14 +50,14 @@ export const GAP = "Nobody has a plan to keep this current.";
 /** What the author would do about it. It hasn't been done, so the page puts "What I'd do next" in front of it. */
 export const NEXT = "Give each item an owner and a check-by date, and mark it when the date passes.";
 
-/** What the second version still does and this one doesn't. Both open under this page's own address. */
-export const EARLIER = {
-  title: "Try an earlier version",
-  about: "It uses a different made-up company.",
+/** More to do with the same menu, one line each. All of it is optional, so it comes after it. The two links lead back to it, and the last one opens where it is. */
+export const MORE = {
+  title: "Do more with this menu",
   links: [
-    { id: "own-question", href: "second-version/#ask/test", label: "Ask it your own question" },
-    { id: "fill-gap", href: "second-version/#new-document", label: "See a new document fill a gap" },
+    { id: "ask", label: "Ask it your own question" },
+    { id: "new-file", label: "See a new file fill a gap" },
   ],
+  machine: { label: "See what an AI would read", about: "The same menu as data, with its limits. No AI is connected.", save: "Save the file", file: "capability-atlas-menu.json" },
 } as const;
 
 /** The problem behind the demo, and what the author did about it here. A kind of problem, not the story of one job. */
@@ -66,4 +66,6 @@ export const DID = {
   sort: "People had questions. The team had a list of links. So I started with the questions.",
   page: "For each thing, I say how ready it is and what backs the answer.",
   menu: "I put everything in one place, under the questions people ask.",
+  ask: "If nothing on the menu can help, it says so. It never guesses.",
+  arrived: "When sources disagree, a person decides, and checks what's behind each.",
 } as const;

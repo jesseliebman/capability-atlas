@@ -214,3 +214,21 @@ Type check clean; 386 unit tests and 127 browser tests pass in Chromium against 
 Three of the second version's tests looked the case study button up by its words. The words now match the first screen's link, so they look it up by its place in the bar.
 
 Not done: Firefox and WebKit, a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## One version (2026-12-26)
+
+Type check clean; 54 unit tests and 48 browser tests pass in Chrome against the production build. The counts are lower because the two older apps and their tests are gone. Every screen of both side paths, and the menu with the new file on it, was looked at in 345x740 and 1440x900 windows. Every old address in the tests opens the right screen.
+
+Not done: Firefox and WebKit on this machine, a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## Two sources that disagree (2026-12-26)
+
+Type check clean; 55 unit tests and 49 browser tests pass in Chrome against the production build. The new file, and the menu after either choice, were looked at in 345x740 and 1440x900 windows. The word limits didn't change: 150 on a side path, 180 on the menu with its answer.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## The menu as data, and one-line buttons (2026-12-26)
+
+Type check clean; 59 unit tests and 57 browser tests pass in Chrome against the production build. The last screen was looked at, open and closed, in 345x740 and 1440x900 windows.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
