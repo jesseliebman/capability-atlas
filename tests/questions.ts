@@ -13,6 +13,10 @@ export const QUESTIONS: Record<Group, Asked[]> = {
     { q: "How did the new page do?", want: ["A1"] },
     { q: "Is the new page better than the old page?", want: ["A1"] },
     { q: "How many readers did the new page send to a store?", want: ["A1"] },
+    { q: "How many store visits did the new page get?", want: ["A1"] },
+    { q: "How many store visits did the old page get?", want: ["A1"] },
+    { q: "How many visits to a store did each page get?", want: ["A1"] },
+    { q: "Which page got more store visits?", want: ["A1"] },
     { q: "Could the gap just be luck?", want: ["A1"] },
     { q: "Should we flip a coin?", want: ["C05"] },
     { q: "Can I stop a test early?", want: ["C05"] },
@@ -92,4 +96,5 @@ export const TRAPS: Asked[] = [
   "Did the store send readers to the new page?", "How many people returned to buy a mattress?", "Did customers come back?", "Can a test ruin the page?", "Should I test an edited page?",
   "What do I need to click?", "How small is the test?", "Did we flip a coin?", "Did you stop the test early?", "Does the new page work on phones?", "Did the old page work?", "What tests do we need?",
   "Is $300 enough?", "Is it $40,000?", "Can people return the mattress?", "Which store did readers go to?", "What is our number?", "Will a test help?", "Is the test random?", "When does the test stop?", "Who can change a number?",
+  "How many store visits do we need?", "Which store got the most visits?", "How many sales did the new page get?", "How many clicks did the new page get?", "How many store visits will the next page get?", "Why did the new page get store visits?",
 ].map((q) => ({ q, want: [] }));

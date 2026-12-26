@@ -18,7 +18,7 @@ const IDEAS: Record<string, string> = {
   READER: "reader readers visitor visitors visits traffic", PEOPLE: "people person customer customers buyer buyers", CLICK: "click clicks", STORE: "store stores shop shops", SEND: "send sends sent", MORE: "more extra",
   MIN: "minimum least fewest smallest lowest", SMALL: "small few little", ENOUGH: "enough sufficient", COIN: "coin coins flip flipping flipped", SPLIT: "split divide divided assign assigned", STOP: "stop stops stopping stopped end ending", EARLY: "early",
   LAUNCH: "launch launches launched live", REPORT: "report reporting", CALL: "call calling contact", EDIT: "edit edits edited editing tweak modify", CHANGE: "change changes changed changing", SPOIL: "spoil spoils spoiled ruin ruins ruined", LIMIT: "limits limitations caveats", PROVE: "prove proves proof",
-  KEEP: "keep keeps kept keeping", RETURN: "return returns returned returning refund refunds refunded", MATTRESS: "mattress mattresses", SALE: "sale sales sold", BUY: "buy buys bought", RATE: "rate share percent percentage", WINDOW: "window windows", POLICY: "policy", RANGE: "range",
+  GET: "get gets got getting", KEEP: "keep keeps kept keeping", RETURN: "return returns returned returning refund refunds refunded", MATTRESS: "mattress mattresses", SALE: "sale sales sold", BUY: "buy buys bought", RATE: "rate share percent percentage", WINDOW: "window windows", POLICY: "policy", RANGE: "range",
   FIX: "fix fixing rebuild rebuilding", WORST: "worst", PICK: "pick picking choose choosing use using", EARN: "earn earns earned earning", PAY: "pay pays paid payout payouts", MOST: "most highest biggest bigger higher", BEST: "best", STALL: "stall stalls stalled", REQUEST: "request requests",
   NUMBER: "number numbers figure figures", REVENUE: "revenue money", RIGHT: "right correct wrong", DIFFER: "differ differs different disagree disagrees conflict", DASHBOARD: "dashboard partnerships", GUIDE: "guide pillow", BOSS: "boss", COUNT: "count counts counted counting",
   DEFINE: "mean means meaning define defined definition definitions", CALC: "calculate calculated measure measured", REVIEW: "review reviewed", OWN: "own owns owner owners", DECIDE: "decide decides settle settles", TIE: "tie ties", COST: "cost costs price budget",
@@ -28,6 +28,7 @@ export const IDEA_OF = new Map(Object.entries(IDEAS).flatMap(([idea, words]) => 
 /** Groups of words that mean one thing together. Read in this order, before single words. */
 export const PHRASES: [RegExp, string][] = [
   [/\bpillow fort\b/g, " "],
+  [/\bstore visits?\b|\bvisits? to (?:an? |the )?stores?\b/g, " STOREVISIT "],
   [/\b(a\/b|ab|page) test(s|ing)?\b/g, " TEST "],
   [/\bkept[- ]sales? reads?\b/g, " KEPTREAD "], [/\bfix[- ]next (reads?|requests?)\b/g, " FIXREAD "], [/\bnumber checks?\b/g, " NUMBERCHECK "],
   [/\bwhat (?:is|are) (?:an? )?(?=(?:revenue per visitor|kept sale|extra readers?)\b)/g, " DEFINE "],
@@ -55,6 +56,7 @@ export const POLITE = ["TELL", "HOWDO", "WHATDO", "WHENTO"];
 export const ANSWERED_BY: [id: string, needs: string, allows?: string][] = [
   ["A1", "NEW PAGE WORK", "PAST OLD CHART TEST"], ["A1", "NEW PAGE HELP PAST", "OLD CHART TEST"], ["A1", "NEW PAGE MAKE GAP", "PAST"], ["A1", "HOW NEW PAGE PAST", "WORK WELL OLD CHART"], ["A1", "WHICH PAGE WORK PAST", "NEW OLD TEST"], ["A1", "CHART WORK|HELP PAST|NEW", "PAGE OLD"], ["A1", "TEST WORK PAST", "PAGE"], ["A1", "HOW TEST PAST GO", "PAGE"],
   ["A1", "NEW PAGE CAUSE", "PAST GAP"], ["A1", "LUCK GAP", "PAST NEW PAGE MORE"], ["A1", "NEW PAGE SEND TOSTORE", "HOWMANY READER PEOPLE MORE PAST OLD"], ["A1", "HOWMANY READER|PEOPLE TOSTORE SEND|GO PAST", "PAGE NEW OLD MORE"], ["A1", "PROVE NEW PAGE PAST", "TEST WORK CAUSE"],
+  ["A1", "HOWMANY STOREVISIT PAGE", "NEW OLD GET PAST MORE SEND CAUSE HAPPEN"], ["A1", "WHICH PAGE GET STOREVISIT", "MORE MOST PAST"],
   ["C01", "TEST TELL|CALC", "PAGE"],
   ["C02", "HOWLONG TEST", "TAKE RUN PAST PAGE NEW NEED SETUP"],
   ["C03", "WHATDO NEED TEST", "PAGE"], ["C03", "AFTERLAUNCH TEST", "PAGE NEW"], ["C03", "WHEN CALL TEST", "PAGE NEED BEFORELAUNCH"], ["C03", "CALL BEFORELAUNCH|AFTERLAUNCH", "WHEN NEED PAGE"],
