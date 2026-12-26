@@ -175,13 +175,13 @@ const oddType = (page: Page) => page.evaluate(() => {
   while (words.nextNode()) {
     const e = words.currentNode.parentElement!;
     if (!words.currentNode.textContent!.trim() || !e.checkVisibility() || e.closest(".sr")) continue;
-    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "18px"] : ["16px", "18px", "26px"];
-    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "26px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
+    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "20px"] : ["16px", "18px", "20px", "30px"];
+    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "30px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
   }
   return [...out];
 });
 
-test("a phone gets one typeface and three sizes on every screen", async ({ page }) => {
+test("a phone reads in a few sizes on every screen, and nothing is under 15px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const press of ["", "#f-report", "#f-test", "#next", "#q-difference", "#next", "#p-test", "#next", "#m-report", "#m-test"]) {
     if (press) await page.locator(press).click();

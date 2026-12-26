@@ -47,7 +47,7 @@ The front page is the menu. The earlier versions are kept whole at `second-versi
 ## Copyright
 © 2026 Jesse Liebman. All rights reserved. This is a portfolio project, not open source: you're welcome to try the demo and read the code, but not to reuse it. See [LICENSE](LICENSE).
 
-The [Overpass](prototypes/experience/OVERPASS-LICENSE.txt) and [Source Serif](prototypes/experience/SOURCE-SERIF-LICENSE.txt) fonts keep their own licenses.
+The [Overpass](prototypes/experience/OVERPASS-LICENSE.txt), [Source Serif](prototypes/experience/SOURCE-SERIF-LICENSE.txt) and [Young Serif](prototypes/menu/YOUNG-SERIF-LICENSE.txt) fonts keep their own licenses.
 
 ## What it does not do
 No accounts or real authentication. No saved drafts (reload resets). No editing of published pages (only deprecation). No AI: the plain-language check is a transparent rule set, not a model. Part of a three-app portfolio: [QueryForge](https://github.com/jesseliebman/queryforge), [ProductFoundry AI](https://github.com/jesseliebman/productfoundry-ai), and this one, indexed by the [portfolio site](https://github.com/jesseliebman/jesse-liebman-portfolio).
