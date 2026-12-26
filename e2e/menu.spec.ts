@@ -194,6 +194,8 @@ for (const width of [320, 345, 1280])
     await expect(data).toContainText("Online sales"); await expect(data).toContainText("you kept the test"); await expect(page.locator(".machine")).toContainText("No AI is connected.");
     // Pressing something above it doesn't close it.
     await page.locator("#m-test").click(); await expect(data).toBeVisible();
+    // The bar at the bottom stays put, so a line half under it would measure as too small to press.
+    await page.locator("#gap-s").evaluate((e) => e.scrollIntoView({ block: "center" }));
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze(); expect(violations.map((v) => v.id)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
@@ -261,7 +263,7 @@ test("the last screen is short on a phone, and the bar doesn't repeat the header
   const tall = () => page.evaluate(() => document.documentElement.scrollHeight);
   await expect(page.locator(".count")).toBeHidden();
   await toMenu(page); await page.evaluate(() => document.fonts.ready);
-  expect(await tall()).toBeLessThanOrEqual(1150);
+  expect(await tall()).toBeLessThanOrEqual(1060);
   await page.locator("#m-test").click();
   expect(await tall()).toBeLessThanOrEqual(1950);
   // The ratings stay in the open. Only what's still missing is folded.
@@ -281,8 +283,8 @@ const oddType = (page: Page) => page.evaluate(() => {
   while (words.nextNode()) {
     const e = words.currentNode.parentElement!;
     if (!words.currentNode.textContent!.trim() || !e.checkVisibility() || e.closest(".sr")) continue;
-    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "20px"] : ["16px", "18px", "20px", "30px"];
-    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "30px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
+    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "20px"] : ["15px", "16px", "17px", "19px", "23px"];
+    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "23px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
   }
   return [...out];
 });
@@ -296,4 +298,15 @@ test("a phone reads in a few sizes on every screen, and nothing is under 15px", 
   for (const press of ["#to-ask", "#t-0", "#next", "#keep-count", "#drop-coupon"]) {
     await page.locator(press).click(); expect(await oddType(page), press).toEqual([]);
   }
+});
+
+/** How many lines the words of the first match take. */
+const lines = (at: Locator) => at.first().evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); let n = 0, end = -1e9; for (const b of [...r.getClientRects()].filter((x) => x.width > 1).sort((x, y) => x.top - y.top)) { if ((b.top + b.bottom) / 2 > end) { n += 1; end = b.bottom; } } return n; });
+test("what fits on one line of a phone stays on one line", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  const h1 = page.locator("h1");
+  for (const press of ["#f-report", "#f-test", "#next", "#q-difference", "#next", "#p-test", "#next"]) await page.locator(press).click();
+  await expect(h1).toHaveText("Now anyone can find it."); expect(await lines(h1)).toBe(1);
+  for (const name of ["Weekly sales report", "Customer survey", "Coupon test"]) expect(await lines(page.locator(".menu strong", { hasText: name })), name).toBe(1);
+  for (const b of await page.locator(".bar :is(button, a):visible, .go strong").all()) expect(await lines(b), (await b.textContent())!).toBe(1);
 });

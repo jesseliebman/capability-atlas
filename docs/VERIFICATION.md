@@ -235,7 +235,7 @@ Not done: Firefox and WebKit on this machine, a real phone or a real screen read
 
 ## Verification: five sessions' work, brought together (2026-12-26)
 
-- Type check: clean. Unit tests: 59 pass. Browser tests, Chrome: 60 pass.
+- Type check: clean. Unit tests: 59 pass. Browser tests, Chrome: 61 pass.
 - Looked at by eye at 345x740 and 1440x900.
 
 **Not checked:** Firefox, Safari, real phones and a screen reader.
