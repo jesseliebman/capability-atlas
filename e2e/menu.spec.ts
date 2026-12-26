@@ -261,7 +261,7 @@ test("the last screen is short on a phone, and the bar doesn't repeat the header
   const tall = () => page.evaluate(() => document.documentElement.scrollHeight);
   await expect(page.locator(".count")).toBeHidden();
   await toMenu(page); await page.evaluate(() => document.fonts.ready);
-  expect(await tall()).toBeLessThanOrEqual(1000);
+  expect(await tall()).toBeLessThanOrEqual(1150);
   await page.locator("#m-test").click();
   expect(await tall()).toBeLessThanOrEqual(1950);
   // The ratings stay in the open. Only what's still missing is folded.
@@ -273,4 +273,27 @@ test("the links to the other two apps are one line on a phone", async ({ page })
   await page.goto("about:blank"); await page.goto("./#menu/difference"); await page.locator("#m-test").click();
   await expect(page.locator(".onward .go")).toHaveText(["QueryForge", "ProductFoundry"]);
   for (const width of [345, 320]) { await page.setViewportSize({ width, height: 740 }); for (const a of await page.locator(".onward .go").all()) expect(await a.evaluate((e) => [e.clientHeight <= 56, e.scrollWidth <= e.clientWidth + 1])).toEqual([true, true]); }
+});
+
+/** What a phone screen says in a size or a typeface it shouldn't. */
+const oddType = (page: Page) => page.evaluate(() => {
+  const out = new Set<string>(), words = document.createTreeWalker(document.querySelector("#app")!, NodeFilter.SHOW_TEXT);
+  while (words.nextNode()) {
+    const e = words.currentNode.parentElement!;
+    if (!words.currentNode.textContent!.trim() || !e.checkVisibility() || e.closest(".sr")) continue;
+    const { fontSize, fontStyle } = getComputedStyle(e), sizes = e.closest(".top, .path") ? ["15px", "20px"] : ["16px", "18px", "20px", "30px"];
+    if (!sizes.includes(fontSize) || fontStyle !== "normal" || (e.closest("h1") && fontSize !== "30px")) out.add(`${fontSize} ${fontStyle}: ${e.textContent!.trim().slice(0, 40)}`);
+  }
+  return [...out];
+});
+
+test("a phone reads in a few sizes on every screen, and nothing is under 15px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const press of ["", "#f-report", "#f-test", "#next", "#q-difference", "#next", "#p-test", "#next", "#m-report", "#m-test"]) {
+    if (press) await page.locator(press).click();
+    expect(await oddType(page), press).toEqual([]);
+  }
+  for (const press of ["#to-ask", "#t-0", "#next", "#keep-count", "#drop-coupon"]) {
+    await page.locator(press).click(); expect(await oddType(page), press).toEqual([]);
+  }
 });

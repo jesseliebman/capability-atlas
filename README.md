@@ -36,6 +36,6 @@ Static TypeScript, Vite, Vitest. No runtime dependencies and no AI: the question
 ## Copyright
 © 2026 Jesse Liebman. All rights reserved. This is a portfolio project, not open source: you're welcome to try the demo and read the code, but not to reuse it. See [LICENSE](LICENSE).
 
-The [Overpass](prototypes/menu/OVERPASS-LICENSE.txt) and [Source Serif](prototypes/menu/SOURCE-SERIF-LICENSE.txt) fonts keep their own licenses.
+The [Overpass](prototypes/menu/OVERPASS-LICENSE.txt), [Source Serif](prototypes/menu/SOURCE-SERIF-LICENSE.txt) and [Young Serif](prototypes/menu/YOUNG-SERIF-LICENSE.txt) fonts keep their own licenses.
 
 Part of a three-app portfolio: [QueryForge](https://github.com/jesseliebman/queryforge), [ProductFoundry](https://github.com/jesseliebman/productfoundry-ai), and this one, indexed by the [portfolio site](https://github.com/jesseliebman/jesse-liebman-portfolio).
