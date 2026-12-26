@@ -1,15 +1,16 @@
 import "./style.css";
 import "./menu.css";
 import { el } from "./dom";
-import { arrived, decided, fact, FACTS, FILE, fromAddress, toAddress, type FactId, type Kept } from "./arrived";
+import { arrived, coupon, decided, fact, FACTS, FILE, fromAddress, toAddress, type FactId, type Kept } from "./arrived";
 import { GAP_QUESTION, reply, TRY, type Reply } from "./ask";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
-import { ANSWER, ANSWERED, ASKED, ASKED_UNDER, DID, GAP, item as listed, ITEMS, MORE, NEXT, question, QUESTIONS, SOURCE, under, type Item, type QuestionId } from "./content";
+import { ANSWER, ASKED, ASKED_UNDER, DID, GAP, item as listed, ITEMS, MORE, NEXT, question, QUESTIONS, under, type Item, type QuestionId } from "./content";
 
 /** `skipped` is a visit that starts past the pile, from a link or a reload. Nothing is known about that hunt, so nothing is said about it. */
 const state = { opened: new Set<string>(), skipped: false, file: "", question: "" as QuestionId | "", part: "", found: "", presses: 0, asked: "", kept: {} as Kept };
 /** The new file is on the menu once somebody has put it there. */
-const item = (id: string) => (id === "online" ? arrived(state.kept) : listed(id));
+const item = (id: string) => (id === "online" ? arrived(state.kept) : id === ANSWER ? coupon(state.kept).item : listed(id));
+const menuUnder = (q: string) => [...under(q).map((i) => item(i.id)!), ...[item("online")].filter((i) => i?.question === q)] as Item[];
 /** Whatever a press changes has to be on the screen. Something too tall to fit starts at the top. */
 const show = (selector: string) => { const e = document.querySelector(selector); e?.scrollIntoView({ block: e.getBoundingClientRect().height > innerHeight - 134 ? "start" : "nearest", behavior: "instant" }); };
 
@@ -54,7 +55,7 @@ function sortBy(id: QuestionId) {
 /** Picking a question the leader didn't ask is allowed, and says so here and on the page it makes. */
 const offTopic = () => state.question !== ASKED_UNDER;
 /** Both files under the leader's kind of question are about it. Only one answers it, which is what the pile said too. */
-const helps = () => (offTopic() ? ["These two help with that, not with the coupon."] : ["Both are about whether something made a difference.", `Only the ${item(ANSWER)!.name.toLowerCase()} answers this question.`]);
+const helps = () => (offTopic() ? ["These two help with that, not with the coupon."] : ["Both are about whether something made a difference.", `Only the ${listed(ANSWER)!.name.toLowerCase()} answers this question.`]);
 const drawSort = (): Kid[] => [
   ...title("Start with what people ask.", ""),
   asked("Same leader:"),
@@ -69,7 +70,8 @@ const drawSort = (): Kid[] => [
 const drawPage = (): Kid[] => [
   ...title(question(state.question)!.ask, "This is your new page. Press one to see if you can rely on it."),
   offTopic() && el("p", { class: "off" }, el("b", {}, "Neither covers the coupon."), " Go back to pick again."),
-  el("ul", { class: "claims rows parts" }, ...under(state.question).map((i) => {
+  el("ul", { class: "claims rows parts" }, ...under(state.question).map((u) => {
+    const i = item(u.id)!;
     const open = state.part === i.id;
     return el("li", { id: `part-${i.id}`, class: open ? "open" : "" },
       el("button", { type: "button", id: `p-${i.id}`, class: "cl", "aria-expanded": String(open), onclick: () => { state.part = open ? "" : i.id; flow.redraw(); show(`#part-${i.id}`); } }, el("strong", {}, i.name), el("span", { class: "said" }, i.tells), status(i)),
@@ -84,8 +86,8 @@ function find(id: string) {
   state.presses += 1;
   flow.redraw();
   show(".stop");
-  const about = facts(item(id)!).flat();
-  flow.say((id === ANSWER ? [ANSWERED, `The file says: “${SOURCE.line}”`, `${SOURCE.by}, ${SOURCE.date}.`, SOURCE.note, ...about, ...changed().map(([when, name, count]) => `${when}: ${name}. ${count}`)] : [...verdict(), ...about]).join(" "));
+  const about = facts(item(id)!).flat(), { says, source, note } = coupon(state.kept);
+  flow.say((id === ANSWER ? [says, note, `The file says: “${source.line}”`, `${source.by}, ${source.date}.`, source.note, ...about, ...changed().map(([when, name, count]) => `${when}: ${name}. ${count}`)] : [...verdict(), ...about]).join(" "));
 }
 /** What the wrong thing on the menu tells you, and where to look instead. */
 function verdict(): [string, string] {
@@ -94,21 +96,27 @@ function verdict(): [string, string] {
 }
 /** The same answer on the first screen and on this one: what it was called, and what it took to find. Only what this visitor did. */
 function changed(): [string, string, string][] {
-  const i = item(ANSWER)!, tries = state.opened.size;
+  // Somebody who believed the new file isn't looking at the file they hunted for.
+  if (coupon(state.kept).swapped) return [];
+  const i = listed(ANSWER)!, tries = state.opened.size;
   const hunt = !tries ? `One of ${ITEMS.length} files.` : !state.opened.has(ANSWER) ? "You didn't find it." : tries > 1 ? `${tries} files opened.` : "You got lucky.";
   return [["Before", i.file, hunt], ["Now", i.name, `Under its question. ${state.presses === 1 ? "1 press" : `${state.presses} presses`}.`]];
 }
-const drawFound = (): Kid[] => [
-  el("p", { class: "big" }, ANSWERED),
-  el("figure", { class: "source" }, el("blockquote", {}, el("q", {}, SOURCE.line)), el("figcaption", {}, `${SOURCE.by}, ${SOURCE.date}. ${SOURCE.note}`)),
-  drawFacts(item(ANSWER)!),
-  el("dl", { class: "changed" }, ...changed().map(([when, name, count], n) => el("div", {}, el("dt", {}, `${when}:`), " ", el("dd", {}, el(n ? "strong" : "s", {}, name), " ", el("span", {}, count))))),
-];
+const drawFound = (): Kid[] => {
+  const { item: i, says, source, note } = coupon(state.kept), was = changed();
+  return [
+    el("p", { class: "big" }, says),
+    note && el("p", { class: "disagreed" }, note),
+    el("figure", { class: "source" }, el("blockquote", {}, el("q", {}, source.line)), el("figcaption", {}, `${source.by}, ${source.date}. ${source.note}`)),
+    drawFacts(i),
+    was.length > 0 && el("dl", { class: "changed" }, ...was.map(([when, name, count], n) => el("div", {}, el("dt", {}, `${when}:`), " ", el("dd", {}, el(n ? "strong" : "s", {}, name), " ", el("span", {}, count))))),
+  ];
+};
 const drawMenu = (): Kid[] => [
   ...title("Now anyone can find it.", ""),
   asked("Same leader:"),
-  el("div", { class: "menu" }, ...QUESTIONS.map((q) => el("section", {}, el("h2", {}, q.ask), el("ul", {}, ...[...under(q.id), ...[item("online")].filter((i) => i?.question === q.id)].map((i) => el("li", {}, el("button", { type: "button", id: `m-${i!.id}`, "aria-pressed": String(state.found === i!.id), onclick: () => find(i!.id) }, el("strong", {}, i!.name), i!.id === "online" ? el("em", { class: "status s-new" }, "New") : i!.status !== "In use" && status(i!)))))))),
-  state.found && el("div", { class: `stop reply${state.found === ANSWER ? " good" : state.found === "online" ? "" : " none"}` }, ...(state.found === ANSWER ? drawFound() : [el("p", { class: "big" }, verdict()[0]), el("p", {}, verdict()[1]), drawFacts(item(state.found)!)])),
+  el("div", { class: "menu" }, ...QUESTIONS.map((q) => el("section", {}, el("h2", {}, q.ask), el("ul", {}, ...menuUnder(q.id).map((i) => el("li", {}, el("button", { type: "button", id: `m-${i.id}`, "aria-pressed": String(state.found === i.id), onclick: () => find(i.id) }, el("strong", {}, i.name), i.file === FILE.name ? el("em", { class: "status s-new" }, "New") : i.status !== "In use" && status(i)))))))),
+  state.found && el("div", { class: `stop reply${state.found === ANSWER ? (coupon(state.kept).swapped ? " none" : " good") : state.found === "online" ? "" : " none"}` }, ...(state.found === ANSWER ? drawFound() : [el("p", { class: "big" }, verdict()[0]), el("p", {}, verdict()[1]), drawFacts(item(state.found)!)])),
   // The end, so it waits for the answer.
   state.found === ANSWER && el("p", { class: "still" }, el("b", {}, "Still missing: "), GAP),
   state.found === ANSWER && el("p", { class: "still" }, el("b", {}, "What I'd do next: "), NEXT),
@@ -127,7 +135,7 @@ function askIt(q: string) {
   flow.redraw(); flow.keep(); show(".reply");
   if (q) { const r = reply(q, state.kept); flow.say([r.headline, r.detail, ...(r.item ? facts(r.item).flat() : [])].filter(Boolean).join(" ")); }
 }
-const drawReply = (r: Reply) => el("div", { class: `reply${r.kind === "gap" || r.kind === "no match" ? " none" : r.kind === "answer" ? " good" : ""}` }, el("p", { class: "big" }, r.headline), r.detail && el("p", {}, r.detail),
+const drawReply = (r: Reply) => el("div", { class: `reply${r.kind === "gap" || r.kind === "no match" ? " none" : r.kind === "answer" ? (coupon(state.kept).swapped ? " none" : " good") : ""}` }, el("p", { class: "big" }, r.headline), r.detail && el("p", {}, r.detail),
   // With a gap, what is nearest is named in the sentence. Its trust label would read as if it answered.
   r.item && r.kind !== "gap" && drawFacts(r.item));
 const drawAsk = (): Kid[] => [
@@ -150,11 +158,12 @@ function keepFact(id: FactId, keep: boolean) {
 const drawArrived = (): Kid[] => {
   const k = state.kept, now = arrived(k);
   return [
-    ...title("A new file arrived.", "It says two things. Which ones go on the menu?"),
+    ...title("A new file arrived.", "What do you believe?"),
     el("div", { class: "arrival" }, el("p", { class: "from" }, el("strong", {}, FILE.name), " ", el("span", {}, `${FILE.from}, ${FILE.date}. Made up for this demo.`)),
       el("ul", {}, ...FACTS.map((f) => { const said = k[f.id]; return el("li", { id: `fact-${f.id}` },
         el("q", { class: "big", id: `line-${f.id}` }, f.line), el("p", { class: "behind" }, el("span", {}, "What's behind it?"), " ", f.behind),
-        el("div", { class: "decide", role: "group", "aria-labelledby": `line-${f.id}` }, ...([[true, "Put it on"], [false, "Leave it out"]] as const).map(([v, label]) => el("button", { type: "button", id: `${v ? "keep" : "drop"}-${f.id}`, "aria-pressed": String(said === v), onclick: () => keepFact(f.id, v) }, label))),
+        f.against && el("p", { class: "against" }, el("b", {}, "But the menu says: "), el("q", {}, f.against)),
+        el("div", { class: "decide", role: "group", "aria-labelledby": `line-${f.id}` }, ...([[true, f.keep], [false, f.leave]] as const).map(([v, label]) => el("button", { type: "button", id: `${v ? "keep" : "drop"}-${f.id}`, "aria-pressed": String(said === v), onclick: () => keepFact(f.id, v) }, label))),
         said !== undefined && el("p", { class: `judged ${said === f.sound ? "ok" : "off"}` }, said ? f.kept : f.left)); }))),
     decided(k) && el("div", { class: "again" }, el("h2", {}, "Now ask again: ", el("q", {}, GAP_QUESTION)),
       el("dl", { class: "changed" }, ...([["Before", reply(GAP_QUESTION).headline], ["Now", reply(GAP_QUESTION, k).headline]] as const).map(([when, says]) => el("div", {}, el("dt", {}, `${when}:`), " ", el("dd", {}, el("strong", {}, says))))),
@@ -172,7 +181,7 @@ const flow = createFlow(document.getElementById("app")!, {
   built: `${PORTFOLIO}case-studies/capability-atlas/`,
   allowed: () => (state.question ? 3 : state.opened.size || state.skipped ? 1 : 0),
   // A question somebody typed stays out of the address. One of the ready ones goes in by its number.
-  picked: (id) => (id === "ask" ? (TRY.some((t) => t === state.asked) ? String(TRY.findIndex((t) => t === state.asked) + 1) : "") : id === "new-file" ? toAddress(state.kept) : `${state.question}${id === "menu" && state.question && arrived(state.kept) ? `+${toAddress(state.kept)}` : ""}`),
+  picked: (id) => (id === "ask" ? (TRY.some((t) => t === state.asked) ? String(TRY.findIndex((t) => t === state.asked) + 1) : "") : id === "new-file" ? toAddress(state.kept) : `${state.question}${id === "menu" && state.question && decided(state.kept) ? `+${toAddress(state.kept)}` : ""}`),
   // A copied link brings its question with it. Going back never undoes one that was changed since.
   restore: (picked, id) => {
     const [first = "", file = ""] = picked.split("+");

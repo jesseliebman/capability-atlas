@@ -212,3 +212,9 @@ Not done: a real phone, a real screen reader, or anybody seeing it for the first
 Type check clean; 54 unit tests and 48 browser tests pass in Chrome against the production build. The counts are lower because the two older apps and their tests are gone. Every screen of both side paths, and the menu with the new file on it, was looked at in 345x740 and 1440x900 windows. Every old address in the tests opens the right screen.
 
 Not done: Firefox and WebKit on this machine, a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## Two sources that disagree (2026-12-26)
+
+Type check clean; 55 unit tests and 49 browser tests pass in Chrome against the production build. The new file, and the menu after either choice, were looked at in 345x740 and 1440x900 windows. The word limits didn't change: 150 on a side path, 180 on the menu with its answer.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.

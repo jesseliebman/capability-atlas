@@ -1,5 +1,5 @@
-import { arrived, fact, type Kept } from "./arrived";
-import { ANSWER, ANSWERED, item, type Item } from "./content";
+import { arrived, coupon, fact, type Kept } from "./arrived";
+import { ANSWER, item, type Item } from "./content";
 
 /**
  * The question box. It points to the thing on the menu that can help, or says that nothing can. It never writes an answer.
@@ -23,24 +23,23 @@ const STORES = /\b(each|every|which|best|worst|top) stores?\b|\bstores? (did|sol
 /** The leader's question in other words. Any word outside this list and it isn't that question. */
 const LEADERS = new Set("did do does the a our that march coupon coupons voucher work bring in more sales sell us help helped make any difference raise increase lift".split(" "));
 
-const points = (id: string): Reply => { const i = item(id)!; return { kind: "look here", headline: `The ${i.name.toLowerCase()} can help.`, detail: `It shows: ${i.tells[0]!.toLowerCase()}${i.tells.slice(1)}`, item: i }; };
+const pointTo = (i: Item): Reply => ({ kind: "look here", headline: `The ${i.name.toLowerCase()} can help.`, detail: `It shows: ${i.tells[0]!.toLowerCase()}${i.tells.slice(1)}`, item: i });
+const points = (id: string) => pointTo(item(id)!);
 const gap = (headline: string, detail: string, near: string): Reply => ({ kind: "gap", headline, detail, item: item(near)! });
 
 /** `kept` is what was decided about the new file. What it says only counts once it is on the menu. */
 export function reply(question: string, kept: Kept = {}): Reply {
-  const online = arrived(kept);
+  const online = arrived(kept), c = coupon(kept);
   const q = question.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9' -]/g, " "), has = (...all: RegExp[]) => all.every((r) => r.test(q));
   const words = q.split(/\s+/).filter(Boolean);
-  if (has(COUPON) && /^(did|do|does)$/.test(words[0]!) && (has(SALES) || has(EFFECT)) && words.every((w) => LEADERS.has(w))) return { kind: "answer", headline: ANSWERED, detail: "", item: item(ANSWER)! };
-  if (has(COUPON)) return points(ANSWER);
+  if (has(COUPON) && /^(did|do|does)$/.test(words[0]!) && (has(SALES) || has(EFFECT)) && words.every((w) => LEADERS.has(w))) return { kind: "answer", headline: c.says, detail: c.note, item: c.item };
+  if (has(COUPON)) return pointTo(c.item);
   if (/\bsurveys?\b/.test(q) || has(WHY, BUY) || /\bwhat (do|did) (our )?customers (say|think|want)\b/.test(q)) return points("survey");
   if (has(MONEY)) return gap("Nothing here can help with that yet.", "The budget planner is just an idea. Nobody has built it.", "planner");
-  if (has(TRIED) && (has(EFFECT) || (/^(did|do|does)$/.test(words[0]!) && has(SALES)))) return gap("Nobody has tested that.", "The only test on the menu is about the coupon.", ANSWER);
-  // An unbacked line on the menu gets repeated like any other. That is what keeping it costs.
-  if (has(WHY, SALES) && online && kept.cause) return { kind: "look here", headline: fact("cause").line, detail: "", item: online };
+  if (has(TRIED) && (has(EFFECT) || (/^(did|do|does)$/.test(words[0]!) && has(SALES)))) return gap("Nobody has tested that.", c.swapped ? "There's no test on the menu." : "The only test on the menu is about the coupon.", ANSWER);
   if (has(WHY, SALES)) return gap("Nothing here can tell you why.", "The sales dashboard only shows that sales changed.", "dashboard");
   if (has(ONLINE) && (has(SALES) || has(BUY))) return has(AHEAD) ? gap("Nothing here covers that.", "The sales forecast doesn't say anything about online sales.", "forecast")
-    : online && kept.count ? { kind: "look here", headline: fact("count").line, detail: "", item: online }
+    : online ? { kind: "look here", headline: fact("count").line, detail: "", item: online }
     : gap("Nothing here covers that.", "The weekly sales report is the closest. Online sales aren't in it.", "report");
   if (has(AHEAD, SALES) || /\bforecasts?\b/.test(q)) return points("forecast");
   if (has(MOVED, SALES) || /\bdashboards?\b/.test(q)) return points("dashboard");

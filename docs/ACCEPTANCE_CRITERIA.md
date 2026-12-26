@@ -26,7 +26,7 @@ Tests are in `tests/paths.test.ts`, `e2e/menu.spec.ts` and `e2e/entry.spec.ts`.
 - **SP-01** Each side path is one screen, with the same team, files, header and four steps. Back, the steps and the browser's Back all return to the menu.
 - **SP-02** The question box says yes only to the leader's question. Anything else gets the thing that can help, a gap with its reason, or "I couldn't find that."
 - **SP-03** What is behind each line of the new file shows before the choice. Whether it was a good call shows after.
-- **SP-04** Nothing from the new file reaches a reply or the menu until both lines are decided. Trust is "High" only when everything kept has something behind it.
+- **SP-04** Nothing from the new file reaches a reply or the menu until both lines are decided. If the coupon test is replaced, the menu and the question box both say no, with little trust, and say a fair test said yes. If it is kept, they say a file disagreed and why the test stayed.
 - **SP-05** The decisions survive a reload and a copied link. A typed question isn't put in the address.
 - **SP-06** Every old address opens the matching screen, or the start.
 - **SP-07** At most 150 words, no sideways scroll and no axe violations at 320, 345, 390 and 1280px.

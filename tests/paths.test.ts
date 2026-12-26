@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrived, decided, FACTS, fromAddress, toAddress, type Kept } from "../prototypes/menu/arrived";
+import { arrived, coupon, decided, FACTS, fromAddress, toAddress, type Kept } from "../prototypes/menu/arrived";
 import { GAP_QUESTION, reply, TRY } from "../prototypes/menu/ask";
 import { ANSWERED } from "../prototypes/menu/content";
 
@@ -23,13 +23,22 @@ describe("the question box", () => {
 });
 
 describe("the new file", () => {
-  const all: Kept[] = [true, false].flatMap((count) => [true, false].map((cause) => ({ count, cause })));
-  it("puts nothing on the menu until both are decided, or when both are left out", () => { for (const k of [{}, { count: true }, { cause: true }, { count: false, cause: false }]) expect(arrived(k)).toBeUndefined(); });
-  it("changes no reply until something is on the menu", () => { for (const k of [{}, { count: true }, { count: false, cause: false }]) for (const q of [...TRY, "Why are sales up?"]) expect(reply(q, k)).toEqual(reply(q)); });
-  it("fills the gap only when the count is kept", () => { for (const k of all) expect(got(GAP_QUESTION, k), JSON.stringify(k)).toBe(k.count ? "look here: online" : "gap: report"); expect(reply(GAP_QUESTION, { count: true, cause: false }).headline).toBe("We had 1,240 online orders last week."); });
-  it("only calls trust high when everything kept has something behind it", () => { for (const k of all) { const i = arrived(k); if (i) expect(/^High/.test(i.trust), JSON.stringify(k)).toBe(k.count && !k.cause); } });
-  it("repeats an unbacked reason once somebody puts it on the menu, and says nobody tested it", () => { const r = reply("Why are sales up?", { count: true, cause: true }); expect(r.headline).toContain("homepage"); expect(r.item!.trust).toContain("nobody tested"); expect(got("Why are sales up?", { count: true, cause: false })).toBe("gap: dashboard"); });
+  const all: Kept[] = [true, false].flatMap((count) => [true, false].map((c) => ({ count, coupon: c })));
+  it("puts nothing on the menu until both are decided, or when the count is left out", () => { for (const k of [{}, { count: true }, { coupon: true }, { count: false, coupon: false }, { count: false, coupon: true }]) expect(arrived(k)).toBeUndefined(); });
+  it("changes no reply until both are decided, or when nothing in it was believed", () => { for (const k of [{}, { count: true }, { coupon: true }, { count: false, coupon: false }]) for (const q of [...TRY, "Why are sales up?"]) expect(reply(q, k)).toEqual(reply(q)); });
+  it("fills the gap only when the count is kept", () => { for (const k of all) expect(got(GAP_QUESTION, k), JSON.stringify(k)).toBe(k.count ? "look here: online" : "gap: report"); expect(reply(GAP_QUESTION, { count: true, coupon: false }).headline).toBe("We had 1,240 online orders last week."); });
+  it("disagrees with the menu in words the menu uses, and shows what's behind both before the choice", () => { const f = FACTS[1]!; expect(f.against).toBe(ANSWERED); expect(f.against).toContain("Randomly picked stores"); expect(f.behind).toContain("flat the week it ran"); });
+  it("says which source won, and why, whichever was believed", () => {
+    for (const k of all) {
+      const c = coupon(k), r = reply("Did the coupon bring in sales?", k);
+      expect([r.headline, r.detail, r.item]).toEqual([c.says, c.note, c.item]);
+      if (k.coupon) { expect(c.says).toMatch(/^No\./); expect(c.item.trust).toMatch(/^Not much/); expect(c.note).toContain("A fair test said yes."); expect(c.source.line).toBe(FACTS[1]!.line); }
+      else { expect(c.says).toBe(ANSWERED); expect(c.item.trust).toMatch(/^High/); expect(c.note).toContain("you kept the test"); }
+    }
+    expect(coupon({ count: true })).toMatchObject({ says: ANSWERED, note: "", swapped: false });
+  });
+  it("doesn't claim there is a test on the menu once it has been replaced", () => { expect(reply(TRY[1], { count: true, coupon: true }).detail).toBe("There's no test on the menu."); expect(reply(TRY[1], { count: true, coupon: false }).detail).toContain("The only test"); });
   it("leaves the TV ad untested whatever is decided", () => { for (const k of all) expect(got(TRY[1], k)).toBe("gap: test"); });
   it("shows what's behind each line before the choice, and says made up beside it", () => { expect(FACTS.map((f) => f.sound)).toEqual([true, false]); for (const f of FACTS) expect(f.behind).toMatch(/\.$/); });
-  it("survives a trip through the address, and ignores a damaged one", () => { for (const k of [{}, { count: true }, { cause: false }, ...all]) expect(fromAddress(toAddress(k))).toEqual(k); for (const bad of ["", "y", "yyy", "xx", "--"]) expect(decided(fromAddress(bad))).toBe(false); });
+  it("survives a trip through the address, and ignores a damaged one", () => { for (const k of [{}, { count: true }, { coupon: false }, ...all]) expect(fromAddress(toAddress(k))).toEqual(k); for (const bad of ["", "y", "yyy", "xx", "--"]) expect(decided(fromAddress(bad))).toBe(false); });
 });

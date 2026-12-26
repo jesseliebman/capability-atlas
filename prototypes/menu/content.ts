@@ -66,5 +66,5 @@ export const DID = {
   page: "For each thing, I say how ready it is and what backs the answer.",
   menu: "I put everything in one place, under the questions people ask.",
   ask: "If nothing on the menu can help, it says so. It never guesses.",
-  arrived: "A person decides what goes on the menu, and looks for what's behind it first.",
+  arrived: "When sources disagree, a person decides, and checks what's behind each.",
 } as const;

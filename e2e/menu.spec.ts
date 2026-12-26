@@ -158,10 +158,9 @@ test("both side paths, start to finish: a gap, the file that fills it, and the m
   await page.locator("#t-0").click(); await expect(page.locator(".reply")).toContainText("The customer survey can help.");
   await page.locator("#t-2").click(); await expect(page.locator(".reply")).toContainText("Nothing here covers that."); await expect(page.locator(".reply")).toContainText("Online sales aren't in it.");
   await next(page).click(); await expect(page.locator("#hint")).toHaveText("Decide on both."); await expect(page.locator(".judged")).toHaveCount(0);
-  await page.locator("#keep-count").click(); await expect(page.locator(".again")).toHaveCount(0); await page.locator("#keep-cause").click();
-  await expect(page.locator(".judged")).toHaveText(["Good call.", "Now the menu says it anyway."]);
-  await expect(page.locator(".again")).toContainText("Some. The orders are counted, but nobody tested the homepage.");
-  await page.locator("#drop-cause").click(); await expect(page.locator(".again .changed > div")).toHaveText(["Before: Nothing here covers that.", "Now: We had 1,240 online orders last week."]); await expect(page.locator(".again")).toContainText("High.");
+  await page.locator("#keep-count").click(); await expect(page.locator(".again")).toHaveCount(0); await page.locator("#keep-coupon").click();
+  await expect(page.locator(".judged")).toHaveText(["Good call.", "Now the menu says no."]);
+  await page.locator("#drop-coupon").click(); await expect(page.locator(".judged").nth(1)).toHaveText("A fair test beats one flat week."); await expect(page.locator(".again .changed > div")).toHaveText(["Before: Nothing here covers that.", "Now: We had 1,240 online orders last week."]); await expect(page.locator(".again")).toContainText("High.");
   await next(page).click(); await expect(page.locator(".menu button")).toHaveCount(7); await page.locator("#m-online").click(); await expect(page.locator(".stop")).toContainText("We had 1,240 online orders last week.");
   // A reload keeps it, and the question box knows about it too.
   await page.reload(); await expect(page.locator("#m-online")).toBeVisible();
@@ -171,9 +170,19 @@ test("both side paths, start to finish: a gap, the file that fills it, and the m
 });
 
 test("a new file nobody believes changes nothing, and taking it back takes it off the menu", async ({ page }) => {
-  await page.goto("./#new-file"); await page.locator("#keep-count").click(); await page.locator("#drop-cause").click(); await next(page).click(); await page.locator("#m-online").click();
+  await page.goto("./#new-file"); await page.locator("#keep-count").click(); await page.locator("#drop-coupon").click(); await next(page).click(); await page.locator("#m-online").click();
   await page.locator("#to-new-file").click(); await page.locator("#drop-count").click(); await expect(page.locator(".again .changed > div").nth(1)).toHaveText("Now: Nothing here covers that.");
   await next(page).click(); await expect(page.locator(".menu button")).toHaveCount(6); await expect(page.locator(".stop")).toHaveCount(0);
+});
+
+test("two sources disagree about the coupon, and the menu says which one won, after a reload too", async ({ page }) => {
+  await page.goto("./#new-file"); const row = page.locator("#fact-coupon");
+  await expect(row).toContainText("The coupon didn't work."); await expect(row).toContainText("Online orders were flat the week it ran."); await expect(row).toContainText("But the menu says: Yes. Randomly picked stores sold more with it.");
+  await page.locator("#keep-count").click(); await page.locator("#keep-coupon").click(); await next(page).click(); await page.locator("#m-test").click();
+  const stop = page.locator(".stop"); await expect(stop).toContainText("No. Online orders were flat the week it ran."); await expect(stop).toContainText("A fair test said yes. You believed the new file instead."); await expect(stop).toContainText("Not much."); await expect(page.locator('p[role="status"]')).toContainText("A fair test said yes.");
+  await page.reload(); await page.locator("#m-test").click(); await expect(stop).toContainText("No. Online orders");
+  await page.locator("#to-new-file").click(); await page.locator("#drop-coupon").click(); await next(page).click(); await page.locator("#m-test").click();
+  await expect(stop).toContainText("Yes. Randomly picked stores sold more with it."); await expect(stop).toContainText("A new file disagreed. All it had was one flat week, so you kept the test.");
 });
 
 test("a typed question gets a reply by keyboard, is read out, and stays out of the address", async ({ page }) => {
@@ -192,9 +201,11 @@ for (const at of ["#ask", "#new-file"])
 for (const width of [320, 345, 390, 1280])
   test(`the side paths fit, pass axe and show what a press changed, at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 740 });
-    const check = async (at: string) => {
+    const check = async (at: string, most = 150) => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0);
-      expect((await page.locator("main").innerText()).split(/\s+/).length, at).toBeLessThanOrEqual(150);
+      // The links at the end aren't counted on the menu, the same as in "no screen is a wall of text".
+      const links = (await page.locator(".extra, .onward").allInnerTexts()).join(" ").split(/\s+/).filter(Boolean).length;
+      expect((await page.locator("main").innerText()).split(/\s+/).length - links, at).toBeLessThanOrEqual(most);
       // Measured from the end of the page, so the bar at the bottom covers nothing.
       await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
       const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
@@ -202,8 +213,8 @@ for (const width of [320, 345, 390, 1280])
     };
     await page.goto("./#ask"); await check("ask");
     for (const t of [0, 1, 2]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".reply .big")).toBeInViewport({ ratio: 1 }); await check(`ask ${t}`); }
-    await next(page).click(); await check("new file"); await page.locator("#keep-count").click(); await page.locator("#keep-cause").click(); await expect(page.locator(".again h2")).toBeInViewport({ ratio: 1 }); await check("both kept");
-    await page.locator("#drop-cause").click(); await check("one kept"); await next(page).click(); await page.locator("#m-online").click(); await check("menu with it on");
+    await next(page).click(); await check("new file"); await page.locator("#keep-count").click(); await page.locator("#keep-coupon").click(); await expect(page.locator(".again h2")).toBeInViewport({ ratio: 1 }); await check("file believed"); await next(page).click(); await page.locator("#m-test").click(); await check("menu, file believed", 180); await page.locator("#to-new-file").click();
+    await page.locator("#drop-coupon").click(); await check("test kept"); await next(page).click(); await page.locator("#m-online").click(); await check("menu with it on");
   });
 
 test("the top of a phone screen is the name, one line and the steps", async ({ page }) => {

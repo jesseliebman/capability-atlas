@@ -26,6 +26,8 @@
 .s-new { background: var(--accent); color: #fff; }
 /* a new file, and what somebody decided about it */
 .arrival { background: var(--bone); border-radius: 8px; margin-top: 18px; padding: 18px 22px; max-width: 860px; } .arrival .from { color: var(--soft); } .arrival .from strong { font-weight: 600; color: var(--ink); } .arrival li { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; } .arrival q { display: block; }
+.reply.none .source { box-shadow: inset 3px 0 0 #6b4a00; }
+.against { margin-top: 12px; padding-left: 14px; box-shadow: inset 3px 0 0 var(--accent); } .against b { font-weight: 600; } .arrival .against q { display: inline; } .disagreed { margin-top: 4px; font-size: 17px; }
 .behind { margin-top: 4px; font-size: 16px; color: var(--soft); } .behind span { font: var(--voice); font-size: 17px; color: var(--soft); } .decide { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .decide button { background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; min-height: 46px; padding: 8px 16px; } .decide [aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .judged { margin-top: 10px; font-weight: 500; } .judged.ok { color: #17603c; } .judged.ok::before { content: "\2713\00a0"; } .judged.off { color: #6b4a00; } .judged.off::before { content: "\2715\00a0"; }
 .again { margin-top: 22px; max-width: 860px; } .again h2 { font-size: 19px; } .again .changed dd { display: block; } .again .more { margin-top: 10px; } .asking .reply .more { grid-template-columns: minmax(0, 1fr); } .asking .reply .more dt { margin-top: 0; } .asking .reply .more { margin-top: 12px; }
