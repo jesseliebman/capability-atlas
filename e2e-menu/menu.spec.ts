@@ -29,7 +29,8 @@ test("somebody can finish, and every screen says what to do first", async ({ pag
   await page.locator("#m-test").click(); await expect(page.locator(".stop")).toContainText("Yes. Randomly picked stores sold more with it.");
   await expect(page.locator(".changed > div")).toHaveText(["Before: notes from March 3 files opened.", "Now: Coupon test Under its question. 3 presses."]);
   await expect(page.locator(".source")).toHaveText("We picked stores at random. The ones with the coupon outsold the rest.The testing lead, March 27, 2026. Made up for this demo.");
-  await expect(page.locator(".still")).toHaveText(["Still missing: Nobody has a plan to keep this current.", "What I'd do next: Give each item an owner and a check-by date, and mark it when the date passes."]);
+  await expect(page.locator(".still").first()).toBeHidden(); await page.locator("#gap-s").click(); await expect(page.locator(".still").first()).toBeVisible();
+  await expect(page.locator(".still")).toHaveText(["Nobody has a plan to keep this current.", "What I'd do next: Give each item an owner and a check-by date, and mark it when the date passes."]);
   await expect(page.locator("#built")).toBeVisible();
   await page.locator("#again").click(); await expect(page.locator("#hint")).toHaveText("Open a file."); await expect(page.locator(".seen")).toHaveCount(0);
 });
@@ -117,7 +118,7 @@ test("no screen is a wall of text", async ({ page }) => {
   for (const n of seen) expect(n, String(seen)).toBeLessThanOrEqual(75);
   // Opening something adds what you asked for, and not much else.
   for (const n of open) expect(n, String(open)).toBeLessThanOrEqual(95);
-  expect(pressed).toBeLessThanOrEqual(105); expect(found).toBeLessThanOrEqual(180);
+  expect(pressed).toBeLessThanOrEqual(105); expect(found).toBeLessThanOrEqual(155);
 });
 
 for (const width of [320, 375, 390, 768, 1280])
@@ -167,4 +168,17 @@ test("every screen says what the problem is or what I did about it, and that the
   await says("People had questions. The team had a list of links. So I started with the questions."); await page.locator("#q-working").click(); await next(page).click();
   await says("For each thing, I say how ready it is and what backs the answer."); await next(page).click();
   await says("I put everything in one place, under the questions people ask.");
+});
+
+test("the last screen is short on a phone, and the bar doesn't repeat the header", async ({ page }) => {
+  await page.setViewportSize({ width: 345, height: 740 });
+  const tall = () => page.evaluate(() => document.documentElement.scrollHeight);
+  await expect(page.locator(".count")).toBeHidden();
+  await toMenu(page); await page.evaluate(() => document.fonts.ready);
+  expect(await tall()).toBeLessThanOrEqual(1000);
+  await page.locator("#m-test").click();
+  expect(await tall()).toBeLessThanOrEqual(1950);
+  // The ratings stay in the open. Only what's still missing is folded.
+  await expect(page.locator(".stop .more")).toBeVisible();
+  await expect(page.locator("#built")).toHaveText("How I made it");
 });

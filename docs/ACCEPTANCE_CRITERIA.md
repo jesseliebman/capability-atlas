@@ -112,10 +112,11 @@ Tests are in `tests/menu.test.ts` and `e2e-menu/menu.spec.ts`.
 - **MN-05** Pressing anything on the menu says how far to trust it, where it stops and who to ask. The wrong thing also says why it isn't the answer. The menu stays open.
 - **MN-06** The last screen gives the answer, why to believe it, and the same file before and after: its old name and what the hunt took, its new name and what the menu took. The counts are what the visitor did, even when the menu took more presses.
 - **MN-07** A visit that starts from a link or a reload isn't told about a hunt. Nothing is known about it.
-- **MN-08** At most 75 words on a screen, and 95 with something opened. On the menu, 105 with something pressed and 180 with the answer. The links to the earlier version and the other apps aren't counted.
+- **MN-08** At most 75 words on a screen, and 95 with something opened. On the menu, 105 with something pressed and 155 with the answer. The links to the earlier version and the other apps aren't counted.
 - **MN-09** No sideways scroll and no axe violations at 320, 375, 390, 768 and 1280px. Whatever is pressed, its result is in sight.
 - **MN-10** The pile and the question screen agree: the survey and the coupon test are both about whether something made a difference, and only the coupon test answers the question.
 - **MN-11** The answer shows the line behind it, the role that wrote it and its date, and says they're made up.
 - **MN-12** What's missing leads to what the author would do next, never worded as done.
 - **MN-13** The last screen links to the question box and to the new document in the second version, and says it has a different made-up company.
 - **MN-14** At 345px the first heading starts within 155px of the top, on both versions.
+- **MN-15** At 345px wide the menu is under 1,000px tall when it opens and under 1,950px with the answer. The trust rating, the limit and who to ask stay in the open.

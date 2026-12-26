@@ -106,12 +106,12 @@ const drawMenu = (): Kid[] => [
   el("div", { class: "menu" }, ...QUESTIONS.map((q) => el("section", {}, el("h2", {}, q.ask), el("ul", {}, ...under(q.id).map((i) => el("li", {}, el("button", { type: "button", id: `m-${i.id}`, "aria-pressed": String(state.found === i.id), onclick: () => find(i.id) }, el("strong", {}, i.name), i.status !== "In use" && status(i)))))))),
   state.found && el("div", { class: `stop reply${state.found === ANSWER ? " good" : " none"}` }, ...(state.found === ANSWER ? drawFound() : [el("p", { class: "big" }, verdict()[0]), el("p", {}, verdict()[1]), drawFacts(item(state.found)!)])),
   // The end, so it waits for the answer.
-  state.found === ANSWER && el("p", { class: "still" }, el("b", {}, "Still missing: "), GAP),
-  state.found === ANSWER && el("p", { class: "still" }, el("b", {}, "What I'd do next: "), NEXT),
+  state.found === ANSWER && el("details", { class: "gap" }, el("summary", { id: "gap-s" }, "What's still missing"), el("p", { class: "still" }, GAP), el("p", { class: "still" }, el("b", {}, "What I'd do next: "), NEXT)),
   did(DID.menu),
+  state.found === ANSWER && onward(false),
+  // Two plain links, not cards, so they don't compete with the way on. They're always there, so Back and a reload find them.
   el("section", { class: "earlier", "aria-labelledby": "earlier-h" }, el("h2", { id: "earlier-h" }, EARLIER.title), el("p", {}, EARLIER.about),
-    el("ul", {}, ...EARLIER.links.map((l) => el("li", {}, el("a", { id: l.id, class: "go", href: l.href }, el("strong", {}, l.label), " ", el("span", {}, l.shows)))))),
-  state.found === ANSWER && onward(),
+    el("ul", {}, ...EARLIER.links.map((l) => el("li", {}, el("a", { id: l.id, href: l.href }, l.label))))),
 ];
 
 /* ---------- the path ---------- */
