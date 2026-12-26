@@ -102,8 +102,8 @@ for (const [width, height] of [[1280, 720], [390, 844], [375, 667]] as const)
 
 test("no screen is a wall of text", async ({ page }) => {
   const count = (e: Element) => (e as HTMLElement).innerText.split(/\s+/).filter(Boolean).length;
-  // The links to the earlier version are counted by themselves, at the end.
-  const words = async () => (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length - (await page.locator(".earlier").count() ? await page.locator(".earlier").evaluate(count) : 0), seen: number[] = [];
+  // The links to the side paths are counted by themselves, at the end.
+  const words = async () => (await page.locator("main").innerText()).split(/\s+/).filter(Boolean).length - (await page.locator(".extra").count() ? await page.locator(".extra").evaluate(count) : 0), seen: number[] = [];
   await page.locator("#f-test").click(); seen.push(await words()); await next(page).click();
   await page.locator("#q-difference").click(); seen.push(await words()); await next(page).click();
   seen.push(await words()); await page.locator("#p-survey").click(); const open = [await words()];
@@ -142,19 +142,73 @@ for (const [id, name, trust, limit, who] of [["report", "Weekly sales report", "
     for (const [i, [ask, say]] of ([["Can I trust it?", trust], ["Where does it stop?", limit], ["Who do I ask?", who]] as const).entries()) { await expect(facts.nth(i)).toContainText(ask); await expect(facts.nth(i)).toContainText(say); await expect(said).toContainText(say); }
   });
 
-for (const [name, url, heading] of [["Ask it your own question", /second-version\/#ask\/test$/, "Now ask your own."], ["See a new document fill a gap", /second-version\/#new-document$/, "A new document arrived."]] as const)
-  test(`the last screen leads to what the earlier version does, and Back returns: ${name}`, async ({ page }) => {
-    await toMenu(page);
-    await expect(page.locator(".earlier")).toContainText("a different made-up company");
-    await page.getByRole("link", { name }).click();
-    await expect(page).toHaveURL(url); await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
-    if (name.startsWith("Ask")) { await page.getByLabel("Your question").fill("How long does a page test take?"); await page.keyboard.press("Enter"); await expect(page.locator(".reply")).toContainText("About two and a half weeks"); }
-    await page.goBack(); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Now anyone can find it."); await expect(page.getByRole("link", { name })).toBeVisible();
+for (const [name, url, heading] of [["Ask it your own question", /#ask$/, "Ask it your own question."], ["See a new file fill a gap", /#new-file$/, "A new file arrived."]] as const)
+  test(`the menu leads to a side path in the same app, and every way back returns: ${name}`, async ({ page }) => {
+    await toMenu(page); const menu = page.getByRole("heading", { name: "Now anyone can find it." }), steps = page.locator(".progress button");
+    const away = async () => { await page.getByRole("link", { name }).click(); await expect(page).toHaveURL(url); await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading); await expect(page.getByRole("heading", { level: 1 })).toBeFocused(); };
+    // The same four steps stay at the top. None is the current one, and each still works.
+    await away(); await expect(steps).toHaveText([/Pile/, /Question/, /Answer/, /Menu/]); await expect(page.locator("[aria-current]")).toHaveCount(0); await expect(page.locator(".made-up")).toHaveText("A problem I've seen. The files are made up.");
+    await page.goBack(); await expect(menu).toBeVisible();
+    await away(); await page.locator("#back").click(); await expect(menu).toBeVisible();
+    await away(); await steps.nth(3).click(); await expect(menu).toBeVisible();
+  });
+
+test("both side paths, start to finish: a gap, the file that fills it, and the menu with it on", async ({ page }) => {
+  await toMenu(page); await page.locator("#to-ask").click(); await expect(page.locator("#hint")).toHaveText("Press a question.");
+  await page.locator("#t-0").click(); await expect(page.locator(".reply")).toContainText("The customer survey can help.");
+  await page.locator("#t-2").click(); await expect(page.locator(".reply")).toContainText("Nothing here covers that."); await expect(page.locator(".reply")).toContainText("Online sales aren't in it.");
+  await next(page).click(); await expect(page.locator("#hint")).toHaveText("Decide on both."); await expect(page.locator(".judged")).toHaveCount(0);
+  await page.locator("#keep-count").click(); await expect(page.locator(".again")).toHaveCount(0); await page.locator("#keep-cause").click();
+  await expect(page.locator(".judged")).toHaveText(["Good call.", "Now the menu says it anyway."]);
+  await expect(page.locator(".again")).toContainText("Some. The orders are counted, but nobody tested the homepage.");
+  await page.locator("#drop-cause").click(); await expect(page.locator(".again .changed > div")).toHaveText(["Before: Nothing here covers that.", "Now: We had 1,240 online orders last week."]); await expect(page.locator(".again")).toContainText("High.");
+  await next(page).click(); await expect(page.locator(".menu button")).toHaveCount(7); await page.locator("#m-online").click(); await expect(page.locator(".stop")).toContainText("We had 1,240 online orders last week.");
+  // A reload keeps it, and the question box knows about it too.
+  await page.reload(); await expect(page.locator("#m-online")).toBeVisible();
+  await page.locator("#to-ask").click(); await page.locator("#t-2").click(); await expect(page.locator(".reply")).toContainText("We had 1,240 online orders last week.");
+  await next(page).click(); await page.locator("#m-test").click(); await page.locator("#again").click();
+  await toMenu(page); await expect(page.locator("#m-online")).toHaveCount(0);
+});
+
+test("a new file nobody believes changes nothing, and taking it back takes it off the menu", async ({ page }) => {
+  await page.goto("./#new-file"); await page.locator("#keep-count").click(); await page.locator("#drop-cause").click(); await next(page).click(); await page.locator("#m-online").click();
+  await page.locator("#to-new-file").click(); await page.locator("#drop-count").click(); await expect(page.locator(".again .changed > div").nth(1)).toHaveText("Now: Nothing here covers that.");
+  await next(page).click(); await expect(page.locator(".menu button")).toHaveCount(6); await expect(page.locator(".stop")).toHaveCount(0);
+});
+
+test("a typed question gets a reply by keyboard, is read out, and stays out of the address", async ({ page }) => {
+  await page.goto("./#ask"); await page.getByLabel("Your question").fill("did the coupon work?"); await page.keyboard.press("Enter");
+  await expect(page.locator(".reply")).toContainText("Yes. Randomly picked stores sold more with it."); await expect(page.locator('p[role="status"]')).toContainText("Yes."); await expect(page.locator("#q")).toBeFocused(); await expect(page).toHaveURL(/#ask$/);
+  await page.getByLabel("Your question").fill("<b>weather</b>"); await page.keyboard.press("Enter"); await expect(page.locator(".reply")).toContainText("I couldn't find that.");
+  await page.locator("#t-1").click(); await expect(page).toHaveURL(/#ask\/2$/); await page.reload(); await expect(page.locator(".reply")).toContainText("Nobody has tested that.");
+});
+
+for (const at of ["#ask", "#new-file"])
+  test(`somebody who comes straight to a side path can get to the menu: ${at}`, async ({ page }) => {
+    await page.goto(`./${at}`); await expect(page.locator(".progress button:enabled")).toHaveCount(1);
+    await page.locator("#back").click(); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Now anyone can find it."); await page.reload(); await expect(page.locator(".menu")).toBeVisible();
+  });
+
+for (const width of [320, 345, 390, 1280])
+  test(`the side paths fit, pass axe and show what a press changed, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    const check = async (at: string) => {
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), at).toBeLessThanOrEqual(0);
+      expect((await page.locator("main").innerText()).split(/\s+/).length, at).toBeLessThanOrEqual(150);
+      // Measured from the end of the page, so the bar at the bottom covers nothing.
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`), at).toEqual([]);
+    };
+    await page.goto("./#ask"); await check("ask");
+    for (const t of [0, 1, 2]) { await page.locator(`#t-${t}`).click(); await expect(page.locator(".reply .big")).toBeInViewport({ ratio: 1 }); await check(`ask ${t}`); }
+    await next(page).click(); await check("new file"); await page.locator("#keep-count").click(); await page.locator("#keep-cause").click(); await expect(page.locator(".again h2")).toBeInViewport({ ratio: 1 }); await check("both kept");
+    await page.locator("#drop-cause").click(); await check("one kept"); await next(page).click(); await page.locator("#m-online").click(); await check("menu with it on");
   });
 
 test("the top of a phone screen is the name, one line and the steps", async ({ page }) => {
   await page.setViewportSize({ width: 345, height: 740 });
-  for (const at of ["./", "./second-version/", "./second-version/#new-document"]) {
+  for (const at of ["./", "./#ask", "./#new-file"]) {
     await page.goto("about:blank"); await page.goto(at);
     expect(await page.getByRole("heading", { level: 1 }).evaluate((e) => e.getBoundingClientRect().top), at).toBeLessThanOrEqual(155);
     expect(await page.locator(".made-up").evaluate((e) => Math.round(e.clientHeight / parseFloat(getComputedStyle(e).lineHeight))), at).toBe(1);

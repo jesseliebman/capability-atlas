@@ -1,0 +1,62 @@
+/* The family look: Overpass, ink, bone and yellow. Red is Capability Atlas's own. Yellow means one thing: press this, or you picked this.
+   Calm on purpose: headings are 600 and nothing is heavier, everything else is regular, and text is dark on light. */
+@font-face { font-family: Overpass; src: url(./overpass.woff2) format("woff2"); font-weight: 100 900; font-display: swap; ascent-override: 97.5%; descent-override: 29%; }
+:root { color-scheme: light; --accent: #a82e18; --tint: #faedea; --bone: #f4f3ee; --ink: #141311; --soft: #55524a; --sun: #ffcf1a; --line: #dedbd1; --edge: #77736a; }
+* { box-sizing: border-box; min-width: 0; } [hidden] { display: none !important; }
+html { scroll-padding: 24px 0 110px; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 18px/1.5 Overpass, Arial, sans-serif; }
+#app { min-height: 100dvh; display: flex; flex-direction: column; } main { flex: 1; display: flex; } main:focus, h1:focus { outline: none; } .screen { flex: 1; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; } ul, ol { list-style: none; } a { color: inherit; } button, input { font: inherit; color: inherit; } button { cursor: pointer; }
+h1, h2, h3, h4 { font-weight: 650; line-height: 1.25; letter-spacing: -.01em; } h1 { font-size: clamp(26px, 4vw, 44px); line-height: 1.2; } h2 { font-size: 21px; } h3, h4 { font-size: 19px; }
+.sub { font-size: clamp(17px, 1.6vw, 20px); line-height: 1.45; margin-top: 8px; } small { font-size: 16px; color: var(--soft); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: absolute; left: 12px; top: -80px; background: var(--sun); padding: 10px 16px; z-index: 9; } .skip:focus { top: 8px; }
+.in { max-width: 1160px; margin: 0 auto; padding: clamp(24px, 3.4vw, 44px) max(4vw, 18px) 40px; }
+
+/* the frame: the same on every step, and in every app */
+.top { background: var(--ink); color: #fff; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 28px; padding: 8px max(4vw, 18px); } .brand { font-weight: 600; font-size: 20px; order: -2; } .brand::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .5em; background: var(--sun); } .made-up { color: #c9c5b8; font-size: 16px; order: -1; margin-right: auto; } .top a { font-size: 16px; padding: 10px 0; text-underline-offset: 4px; }
+.path { background: var(--ink); color: #fff; padding: 0 max(4vw, 18px); } .progress { display: flex; gap: 6px; } .progress li { flex: 1; } .progress button { width: 100%; text-align: left; background: none; border: 0; border-top: 4px solid #fff; padding: 8px 0 12px; font-size: 16px; line-height: 1.2; min-height: 44px; } .progress button:hover:enabled { text-decoration: underline; text-underline-offset: 4px; } .progress button:disabled { border-color: #55524a; color: #b9b5a8; cursor: default; } .progress [aria-current] { border-color: var(--sun); color: var(--sun); }
+.top :focus-visible, .path :focus-visible { outline-color: var(--sun); }
+.bar { position: sticky; bottom: 0; z-index: 5; background: #fff; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 20px; padding: 12px max(4vw, 18px); min-height: 76px; } .count { color: var(--soft); font-size: 16px; margin-right: auto; order: 1; } .bar > * { order: 2; } #back { order: 0; }
+.back { background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; min-height: 48px; padding: 8px 20px; } .next { background: var(--sun); border: 1.5px solid var(--ink); border-radius: 6px; min-height: 50px; padding: 8px 24px; font-weight: 500; line-height: 1.15; } a.next { display: inline-flex; align-items: center; text-decoration: none; } .next::after { content: "\00a0→"; } .next:hover, .back:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* a button has a box or a plus, a link has an underline, and nothing else looks like either */
+.big { font-size: 20px; font-weight: 600; line-height: 1.3; }
+
+.claims { margin-top: 20px; max-width: 760px; } .claims li { border-top: 1px solid var(--line); } .claims > li:last-child { border-bottom: 1px solid var(--line); } .cl { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 12px 40px 12px 0; position: relative; line-height: 1.45; } .cl small { display: block; } .cl::after { content: "+"; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 26px; } .cl:hover::after { color: var(--accent); } .open > .cl::after { content: "–"; } .cl:focus-visible { outline-offset: -3px; }
+
+.from { font-size: 16px; color: var(--soft); line-height: 1.4; }
+
+.none .big::before { content: "\2715"; display: inline-block; width: 1.3em; }
+dl { margin: 0; } dt { margin-top: 12px; font-weight: 500; } dd { margin: 0; overflow-wrap: anywhere; }
+.asking { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 22px 44px; margin-top: 22px; align-items: start; } .tries { display: grid; gap: 10px; } .tries button { text-align: left; background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; padding: 8px 16px; min-height: 48px; } .tries button:hover { background: var(--bone); } .tries [aria-pressed=true] { background: var(--accent) !important; border-color: var(--accent); color: #fff; } form { display: flex; gap: 8px; margin-top: 16px; } input[type=text] { width: 100%; min-height: 48px; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; } input::placeholder { color: var(--soft); opacity: 1; } form button { background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; padding: 8px 18px; }
+.reply { background: var(--tint); border-radius: 8px; padding: 18px; } .reply .big + p { margin-top: 6px; } .reply.none { background: #fff3c4; } .none .big { color: #6b4a00; }
+
+@media (max-width: 860px) { .asking { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { body { font-size: 17px; } .in { padding-top: 20px; } .made-up, .top a { font-size: 15px; } .progress button { font-size: 15px; padding: 4px 0 6px; } .top { gap: 0 8px; padding-block: 2px; } .brand { margin-right: auto; font-size: 19px; } .made-up { order: 3; width: 100%; line-height: 1.3; margin-bottom: 6px; } .bar { gap: 8px; padding-block: 28px 8px; min-height: 0; } .count { position: absolute; top: 5px; margin: 0; font-size: 15px; line-height: 20px; } .hint { line-height: 46px; } .next, .back { min-height: 46px; font-size: 16px; padding: 4px 12px; line-height: 1.1; } .next { flex: 1; justify-content: center; } .big { font-size: 18px; } }
+@media (max-width: 370px) { .bar { gap: 6px; } .next, .back { font-size: 15px; padding-inline: 8px; } .bar .back { flex: none; } .progress button, .made-up { font-size: 14px; } }
+/* Short laptop screens: the questions still have to be on the first screen. */
+@media (min-width: 701px) and (max-height: 760px) { .in { padding-top: 20px; } h1 { font-size: min(4vw, 36px); } .bar { min-height: 66px; padding-block: 8px; } .next, .back { min-height: 48px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Three jobs for type: Overpass to read and press, the italic serif for quiet lines, and white on the app's colour for what to press or what you picked. */
+@font-face { font-family: "Source Serif"; src: url(./source-serif-italic.woff2) format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+:root { --voice: italic 400 1em/1.4 "Source Serif", Georgia, serif; }
+small, .count { font: var(--voice); font-size: 17px; color: var(--soft); }
+.next { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* the way on: each app wears its own colour, the same as on the portfolio */
+.onward { border-top: 1px solid var(--line, #dedbd1); margin-top: 36px; padding-top: 24px; } .onward h2 { margin: 0; font-weight: 600; } .onward ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .onward p { margin: 14px 0 0; } .onward p { line-height: 44px; } .onward p a { text-underline-offset: 4px; }
+.go { display: block; border-radius: 8px; padding: 18px 20px; color: #fff; background: var(--own); text-decoration: none; } .go strong { display: block; font-size: clamp(18px, 2vw, 22px); font-weight: 600; line-height: 1.25; } .go span { display: block; font: var(--voice); font-size: 17px; margin-top: 2px; } .go span::after { content: "\00a0→"; font-style: normal; } .go:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.qf { --own: #0a47ad; } .pf { --own: #12382b; }
+@media (max-width: 700px) { .onward ul { grid-template-columns: minmax(0, 1fr); } }
+@media print { .onward { display: none; } }
+
+/* who made this and what it shows: one quiet line, on the first step only */
+.about { width: 100%; max-width: 1160px; margin: 0 auto; font-size: 16px; line-height: 1.4; color: var(--soft); padding: 0 max(4vw, 18px) 20px; } .about a { display: inline-block; padding: 4px 0; color: var(--ink); white-space: nowrap; text-underline-offset: 4px; }
+@media (max-width: 700px) { .about { font-size: 15px; } }
+
+.said { display: block; }
+
+@media (min-width: 701px) { .rows .cl { display: grid; grid-template-columns: 210px minmax(0, 1fr); align-items: baseline; } }

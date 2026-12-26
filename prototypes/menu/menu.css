@@ -1,4 +1,4 @@
-/* Only what the four screens add. Everything else comes from the second version's style.css. */
+/* Only what the screens add. The frame and the look they share are in style.css. */
 .asked { font-size: 20px; margin-top: 14px; } .asked span { font: var(--voice); color: var(--soft); } .asked q { font-weight: 600; }
 .reply.good { background: #dcefe3; } .reply.good .big { color: #17603c; } .reply.good .big::before { content: "\2713"; display: inline-block; width: 1.3em; }
 /* 1: a pile looks like a pile */
@@ -21,8 +21,14 @@
 /* the same answer, on the first screen and on this one */
 .changed { margin-top: 10px; } .changed > div { display: grid; align-items: baseline; grid-template-columns: 72px minmax(0, 1fr); border-top: 1px solid var(--line); padding: 8px 0; } .changed dt { margin: 0; font: var(--voice); font-size: 17px; } .changed dd { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 16px; } .changed strong { font-weight: 600; }
 .still { margin-top: 16px; max-width: 760px; font-size: 17px; line-height: 1.4; } .still + .still { margin-top: 6px; } .still b { font-weight: 600; }
-/* the way to what the earlier version still does. Outlined, so the one solid button stays the way on. */
-.earlier { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 860px; } .earlier ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; } .earlier li { display: grid; } .earlier .go { background: #fff; color: var(--ink); border: 1.5px solid var(--accent); padding: 14px 18px; }
+/* the two side paths, from the menu. Outlined, so the one solid button stays the way on. */
+.extra { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 860px; } .extra ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; } .extra li { display: grid; } .extra .go { background: #fff; color: var(--ink); border: 1.5px solid var(--accent); padding: 14px 18px; }
+.s-new { background: var(--accent); color: #fff; }
+/* a new file, and what somebody decided about it */
+.arrival { background: var(--bone); border-radius: 8px; margin-top: 18px; padding: 18px 22px; max-width: 860px; } .arrival .from { color: var(--soft); } .arrival .from strong { font-weight: 600; color: var(--ink); } .arrival li { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; } .arrival q { display: block; }
+.behind { margin-top: 4px; font-size: 16px; color: var(--soft); } .behind span { font: var(--voice); font-size: 17px; color: var(--soft); } .decide { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .decide button { background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; min-height: 46px; padding: 8px 16px; } .decide [aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.judged { margin-top: 10px; font-weight: 500; } .judged.ok { color: #17603c; } .judged.ok::before { content: "\2713\00a0"; } .judged.off { color: #6b4a00; } .judged.off::before { content: "\2715\00a0"; }
+.again { margin-top: 22px; max-width: 860px; } .again h2 { font-size: 19px; } .again .changed dd { display: block; } .again .more { margin-top: 10px; } .asking .reply .more { grid-template-columns: minmax(0, 1fr); } .asking .reply .more dt { margin-top: 0; } .asking .reply .more { margin-top: 12px; }
 /* on every screen: the real step behind it */
 .did { margin-top: 18px; max-width: 760px; font-size: 17px; line-height: 1.4; } .did b { font-weight: 600; color: var(--accent); }
-@media (max-width: 700px) { .asked { font-size: 18px; } .pile { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 14px; gap: 12px; } .pile button { padding: 8px 10px; min-height: 60px; font-size: 16px; } .more, .menu, .earlier ul { grid-template-columns: minmax(0, 1fr); } .menu { gap: 14px; } .changed dd { grid-template-columns: minmax(0, 1fr); } .stop .more { gap: 4px; line-height: 1.4; } .stop .more dt, .stop .more dd { display: inline; } .menu li { margin-top: 6px; } .menu button { padding-block: 8px; } }
+@media (max-width: 700px) { .asked { font-size: 18px; } .pile { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 14px; gap: 12px; } .pile button { padding: 8px 10px; min-height: 60px; font-size: 16px; } .more, .menu, .extra ul { grid-template-columns: minmax(0, 1fr); } .menu { gap: 14px; } .changed dd { grid-template-columns: minmax(0, 1fr); } .stop .more { gap: 4px; line-height: 1.4; } .stop .more dt, .stop .more dd { display: inline; } .menu li { margin-top: 6px; } .menu button { padding-block: 8px; } }

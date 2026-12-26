@@ -206,3 +206,9 @@ Not done: Firefox and WebKit, a real phone, a real screen reader, or anybody see
 Wording only. Type check clean; 386 unit tests and 126 browser tests pass in Chrome against the production build (33 front page, 70 second version, 23 first version). All four front-page screens were looked at in 345x740 and 1440x900 windows. The header still fits one line at 345px, and the 75-word cap is unchanged.
 
 Not done: a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## One version (2026-12-26)
+
+Type check clean; 54 unit tests and 48 browser tests pass in Chrome against the production build. The counts are lower because the two older apps and their tests are gone. Every screen of both side paths, and the menu with the new file on it, was looked at in 345x740 and 1440x900 windows. Every old address in the tests opens the right screen.
+
+Not done: Firefox and WebKit on this machine, a real phone, a real screen reader, or anybody seeing it for the first time.
