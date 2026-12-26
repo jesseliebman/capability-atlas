@@ -53,10 +53,10 @@ export const NEXT = "Give each item an owner and a check-by date, and mark it wh
 /** What the second version still does and this one doesn't. Both open under this page's own address. */
 export const EARLIER = {
   title: "Try an earlier version",
-  about: "It uses a different made-up company, a site that reviews mattresses.",
+  about: "It uses a different made-up company.",
   links: [
-    { id: "own-question", href: "second-version/#ask/test", label: "Ask it your own question", shows: "See who said it, and where sources disagree" },
-    { id: "fill-gap", href: "second-version/#new-document", label: "See a new document fill a gap", shows: "You decide which facts to believe" },
+    { id: "own-question", href: "second-version/#ask/test", label: "Ask it your own question" },
+    { id: "fill-gap", href: "second-version/#new-document", label: "See a new document fill a gap" },
   ],
 } as const;
 

@@ -11,7 +11,7 @@ Run it with `npm run dev`. The code is in `prototypes/menu/`. It shares the fram
 | Pile | Hunt through six files for the right one | The team has the answer, and nobody could guess where. The answer itself waits for the menu |
 | Question | Pick the kind of question the leader is asking | The same files, sorted by question and given plain names. Both files under the right question are about what made a difference, and only the coupon test answers it. A wrong pick says neither covers the coupon |
 | Answer | Open one | How ready it is, how far to trust it, where it stops, who to ask |
-| Menu | Find the answer | For anything pressed: how far to trust it, where it stops, who to ask. For the answer: the line behind it, who wrote it and when, and the same file before and after. The counts are what you really did. Then what I'd do to keep it current, and two links to the second version |
+| Menu | Find the answer | For anything pressed: how far to trust it, where it stops, who to ask. For the answer: the line behind it, who wrote it and when, and the same file before and after. The counts are what you really did. What's still missing, and what I'd do about it, is one press away. Two plain links to the second version come last |
 
 ## How trust is decided
 

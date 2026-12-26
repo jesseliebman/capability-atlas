@@ -83,7 +83,7 @@ describe("starter questions", () => {
   it("still says no result is on file for which page to fix", () => { const a = ask("Which page should we fix next?"); expect(a.ok && a.lead.text).toMatch(/^No result is on file yet/); });
 });
 
-it("asks QueryForge's question the way the homepage does", () => expect(OTHERS[0][1]).toBe("Which stores are people heading to?"));
+it("offers the other two apps by name, so each fits on one line", () => expect(OTHERS.map((o) => o[1])).toEqual(["QueryForge", "ProductFoundry"]));
 
 describe("the second held-back set, run once after the search was finished", () => {
   const of = (kind: string) => SECOND_SET.filter((s) => s.kind === kind), kinds = (kind: string) => of(kind).map((s) => replyTo(s.q).kind);

@@ -206,3 +206,11 @@ Not done: Firefox and WebKit, a real phone, a real screen reader, or anybody see
 Wording only. Type check clean; 386 unit tests and 126 browser tests pass in Chrome against the production build (33 front page, 70 second version, 23 first version). All four front-page screens were looked at in 345x740 and 1440x900 windows. The header still fits one line at 345px, and the 75-word cap is unchanged.
 
 Not done: a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## A shorter last screen (2026-12-26)
+
+Type check clean; 386 unit tests and 127 browser tests pass in Chromium against the production build (34 front page, 70 second version, 23 first version). The front page's screens were looked at in 345x740 and 1440x900 windows.
+
+Three of the second version's tests looked the case study button up by its words. The words now match the first screen's link, so they look it up by its place in the bar.
+
+Not done: Firefox and WebKit, a real phone, a real screen reader, or anybody seeing it for the first time.

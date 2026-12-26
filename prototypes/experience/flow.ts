@@ -34,7 +34,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   const back = el("button", { type: "button", id: "back", class: "back", onclick: () => { const out = steps[at]!.back; if (out) out(); else go(at - 1); } }, "Back");
   const next = el("button", { type: "button", id: "next", class: "next", onclick: () => { const n = steps[at]!.next(); if (typeof n === "string" || "again" in n) return; if (n.go) n.go(); else go(at + 1); } });
 
-  const built = el("a", { id: "built", class: "next", href: o.built }, "How I built this");
+  const built = el("a", { id: "built", class: "next", href: o.built }, "How I made it");
   const again = el("button", { type: "button", id: "again", class: "back", onclick: () => { const n = steps[at]!.next(); if (typeof n !== "string" && "again" in n) n.again(); } }, "Try another");
   const about = el("footer", { class: "about" }, o.about, " ", el("a", { id: "about", href: o.built }, "How I made it"));
   const bar = el("nav", { class: "bar", "aria-label": "Move between steps" }, count, back, hint, again, next, built);
@@ -108,11 +108,11 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
 /** Every screen has one headline, and it takes focus when the screen changes. */
 export const title = (text: string, sub?: string): Kid[] => [el("h1", { tabindex: "-1" }, text), sub ? el("p", { class: "sub" }, sub) : null];
 
-/** The end of the demo is never a dead end: the other two apps by the question each answers, then the way home. */
+/** The end of the demo is never a dead end: the other two apps, each on one line, then the way home. */
 export const OTHERS = [
-  ["qf", "Which stores are people heading to?", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
-  ["pf", "What does our best ad say?", "ProductFoundry", "https://jesseliebman.github.io/productfoundry-ai/"],
+  ["qf", "QueryForge", "https://jesseliebman.github.io/queryforge/"],
+  ["pf", "ProductFoundry", "https://jesseliebman.github.io/productfoundry-ai/"],
 ] as const;
-export const onward = (): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
-  el("ul", {}, ...OTHERS.map(([c, ask, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, ask), el("span", {}, name))))),
-  el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));
+export const onward = (home = true): HTMLElement => el("section", { class: "onward", "aria-labelledby": "onward-h" }, el("h2", { id: "onward-h" }, "Try another app"),
+  el("ul", {}, ...OTHERS.map(([c, name, href]) => el("li", {}, el("a", { class: `go ${c}`, href }, el("strong", {}, name))))),
+  home && el("p", {}, el("a", { id: "home", href: PORTFOLIO }, "Back to Jesse's site")));

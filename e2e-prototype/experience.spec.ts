@@ -233,7 +233,9 @@ for (const width of [320, 375, 1280])
     await page.setViewportSize({ width, height: 667 });
     await toEnd(page);
     await page.locator("#t-0").click();
-    const read = page.getByRole("link", { name: "How I built this" });
+    // The first screen has a link with the same words, so this is the button in the bar.
+    const read = page.locator("#built");
+    await expect(read).toHaveText("How I made it");
     await expect(read).toHaveAttribute("href", /case-studies\/capability-atlas\/$/);
     await expect(read).toBeInViewport({ ratio: 1 });
     await expect(next(page)).toBeHidden();
