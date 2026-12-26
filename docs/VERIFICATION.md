@@ -206,3 +206,36 @@ Not done: Firefox and WebKit, a real phone, a real screen reader, or anybody see
 Wording only. Type check clean; 386 unit tests and 126 browser tests pass in Chrome against the production build (33 front page, 70 second version, 23 first version). All four front-page screens were looked at in 345x740 and 1440x900 windows. The header still fits one line at 345px, and the 75-word cap is unchanged.
 
 Not done: a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## A shorter last screen (2026-12-26)
+
+Type check clean; 386 unit tests and 127 browser tests pass in Chromium against the production build (34 front page, 70 second version, 23 first version). The front page's screens were looked at in 345x740 and 1440x900 windows.
+
+Three of the second version's tests looked the case study button up by its words. The words now match the first screen's link, so they look it up by its place in the bar.
+
+Not done: Firefox and WebKit, a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## One version (2026-12-26)
+
+Type check clean; 54 unit tests and 48 browser tests pass in Chrome against the production build. The counts are lower because the two older apps and their tests are gone. Every screen of both side paths, and the menu with the new file on it, was looked at in 345x740 and 1440x900 windows. Every old address in the tests opens the right screen.
+
+Not done: Firefox and WebKit on this machine, a real phone, a real screen reader, or anybody seeing it for the first time.
+
+## Two sources that disagree (2026-12-26)
+
+Type check clean; 55 unit tests and 49 browser tests pass in Chrome against the production build. The new file, and the menu after either choice, were looked at in 345x740 and 1440x900 windows. The word limits didn't change: 150 on a side path, 180 on the menu with its answer.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## The menu as data, and one-line buttons (2026-12-26)
+
+Type check clean; 59 unit tests and 57 browser tests pass in Chrome against the production build. The last screen was looked at, open and closed, in 345x740 and 1440x900 windows.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## Verification: five sessions' work, brought together (2026-12-26)
+
+- Type check: clean. Unit tests: 59 pass. Browser tests, Chrome: 61 pass.
+- Looked at by eye at 345x740 and 1440x900.
+
+**Not checked:** Firefox, Safari, real phones and a screen reader.

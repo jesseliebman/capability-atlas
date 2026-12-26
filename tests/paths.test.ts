@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { arrived, coupon, decided, FACTS, fromAddress, toAddress, type Kept } from "../prototypes/menu/arrived";
+import { GAP_QUESTION, reply, TRY } from "../prototypes/menu/ask";
+import { ANSWERED } from "../prototypes/menu/content";
+import { asText, record } from "../prototypes/menu/machine";
+
+const got = (q: string, k?: Kept) => { const r = reply(q, k); return `${r.kind}: ${r.item?.id ?? "nothing"}`; };
+
+describe("the question box", () => {
+  it.each(["Did the coupon bring in sales?", "did the coupon work", "Does a coupon help sell more?", "Did coupons make a difference?"])("answers the leader's question, however it's put: %s", (q) => { expect(got(q)).toBe("answer: test"); expect(reply(q).headline).toBe(ANSWERED); });
+  // Sharing words with that question isn't asking it, so these get the file and not the "yes".
+  it.each(["Why did the coupon work?", "Did the coupon hurt sales?", "Did the coupon not work?", "How many coupons were used?", "Will the coupon work again next year?", "Did the coupon work online?", "Should we run the coupon again?"])("never says yes to a different question: %s", (q) => expect(got(q)).toBe("look here: test"));
+  it.each([
+    ["Why do customers buy?", "look here: survey"], ["What do customers say?", "look here: survey"],
+    ["How much will we sell next month?", "look here: forecast"], ["Did sales change yesterday?", "look here: dashboard"],
+    ["What did each store sell last week?", "look here: report"], ["Which store sold the most?", "look here: report"],
+  ])("points to the thing that can help: %s", (q, want) => expect(got(q)).toBe(want));
+  it.each([
+    ["Did the TV ad bring in sales?", "gap: test"], ["Did the new website help?", "gap: test"], ["How much did we sell online?", "gap: report"],
+    ["Why are sales up?", "gap: dashboard"], ["Where should we spend the budget?", "gap: planner"], ["Will online sales grow next year?", "gap: forecast"],
+  ])("says when nothing can help: %s", (q, want) => expect(got(q)).toBe(want));
+  it.each(["What is the weather in Paris?", "Who should we hire next?", "When do you open?", "", "???", "the of and", "<img src=x>"])("doesn't pretend to understand: %s", (q) => expect(got(q)).toBe("no match: nothing"));
+  it("offers one it can point to, and two that are gaps", () => { expect(TRY.map((q) => reply(q).kind)).toEqual(["look here", "gap", "gap"]); });
+});
+
+describe("the menu as data, for an AI", () => {
+  const both: Kept[] = [{}, { count: true, coupon: false }, { count: true, coupon: true }, { count: false, coupon: false }];
+  it("holds everything on the menu, with its trust, limit and who to ask", () => { for (const k of both) { const things = record(k).menu.flatMap((q) => q.things); expect(things).toHaveLength(arrived(k) ? 7 : 6); for (const t of things) for (const v of [t.name, t.tells_you, t.trust, t.limit, t.ask]) expect(v).not.toBe(""); } });
+  it("gives the same coupon answer as the screen, and says when a source disagreed", () => { for (const k of both) { const a = record(k).menu.flatMap((q) => q.things).flatMap((t) => t.answers ?? []); expect(a).toHaveLength(1); expect(a[0]!.answer).toBe(coupon(k).says); expect(a[0]!.disagreement ?? "").toBe(coupon(k).note); } });
+  it("lists what it can't answer, until the new file fills the gap", () => { expect(record({}).cannot_answer.map((g) => g.question)).toEqual([TRY[1], TRY[2]]); expect(record({ count: true, coupon: false }).cannot_answer.map((g) => g.question)).toEqual([TRY[1]]); });
+  it("says it's made up, and reads back as data", () => { expect(JSON.parse(asText({}))).toEqual(record({})); expect(record({}).about).toContain("Made up"); });
+});
+
+describe("the new file", () => {
+  const all: Kept[] = [true, false].flatMap((count) => [true, false].map((c) => ({ count, coupon: c })));
+  it("puts nothing on the menu until both are decided, or when the count is left out", () => { for (const k of [{}, { count: true }, { coupon: true }, { count: false, coupon: false }, { count: false, coupon: true }]) expect(arrived(k)).toBeUndefined(); });
+  it("changes no reply until both are decided, or when nothing in it was believed", () => { for (const k of [{}, { count: true }, { coupon: true }, { count: false, coupon: false }]) for (const q of [...TRY, "Why are sales up?"]) expect(reply(q, k)).toEqual(reply(q)); });
+  it("fills the gap only when the count is kept", () => { for (const k of all) expect(got(GAP_QUESTION, k), JSON.stringify(k)).toBe(k.count ? "look here: online" : "gap: report"); expect(reply(GAP_QUESTION, { count: true, coupon: false }).headline).toBe("We had 1,240 online orders last week."); });
+  it("disagrees with the menu in words the menu uses, and shows what's behind both before the choice", () => { const f = FACTS[1]!; expect(f.against).toBe(ANSWERED); expect(f.against).toContain("Randomly picked stores"); expect(f.behind).toContain("flat the week it ran"); });
+  it("says which source won, and why, whichever was believed", () => {
+    for (const k of all) {
+      const c = coupon(k), r = reply("Did the coupon bring in sales?", k);
+      expect([r.headline, r.detail, r.item]).toEqual([c.says, c.note, c.item]);
+      if (k.coupon) { expect(c.says).toMatch(/^No\./); expect(c.item.trust).toMatch(/^Not much/); expect(c.note).toContain("A fair test said yes."); expect(c.source.line).toBe(FACTS[1]!.line); }
+      else { expect(c.says).toBe(ANSWERED); expect(c.item.trust).toMatch(/^High/); expect(c.note).toContain("you kept the test"); }
+    }
+    expect(coupon({ count: true })).toMatchObject({ says: ANSWERED, note: "", swapped: false });
+  });
+  it("doesn't claim there is a test on the menu once it has been replaced", () => { expect(reply(TRY[1], { count: true, coupon: true }).detail).toBe("There's no test on the menu."); expect(reply(TRY[1], { count: true, coupon: false }).detail).toContain("The only test"); });
+  it("leaves the TV ad untested whatever is decided", () => { for (const k of all) expect(got(TRY[1], k)).toBe("gap: test"); });
+  it("shows what's behind each line before the choice, and says made up beside it", () => { expect(FACTS.map((f) => f.sound)).toEqual([true, false]); for (const f of FACTS) expect(f.behind).toMatch(/\.$/); });
+  it("survives a trip through the address, and ignores a damaged one", () => { for (const k of [{}, { count: true }, { coupon: false }, ...all]) expect(fromAddress(toAddress(k))).toEqual(k); for (const bad of ["", "y", "yyy", "xx", "--"]) expect(decided(fromAddress(bad))).toBe(false); });
+});

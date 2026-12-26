@@ -1,4 +1,4 @@
-/* Only what the four screens add. Everything else comes from the second version's style.css. */
+/* Only what the screens add. The frame and the look they share are in style.css. */
 .asked { font-size: 20px; margin-top: 14px; } .asked span { font: var(--voice); color: var(--soft); } .asked q { font-weight: 600; }
 .reply.good { background: #dcefe3; } .reply.good .big { color: #17603c; } .reply.good .big::before { content: "\2713"; display: inline-block; width: 1.3em; }
 /* 1: a pile looks like a pile */
@@ -21,8 +21,44 @@
 /* the same answer, on the first screen and on this one */
 .changed { margin-top: 10px; } .changed > div { display: grid; align-items: baseline; grid-template-columns: 72px minmax(0, 1fr); border-top: 1px solid var(--line); padding: 8px 0; } .changed dt { margin: 0; font: var(--voice); font-size: 17px; } .changed dd { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 16px; } .changed strong { font-weight: 600; }
 .still { margin-top: 16px; max-width: 760px; font-size: 17px; line-height: 1.4; } .still + .still { margin-top: 6px; } .still b { font-weight: 600; }
-/* the way to what the earlier version still does. Outlined, so the one solid button stays the way on. */
-.earlier { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 860px; } .earlier ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; } .earlier li { display: grid; } .earlier .go { background: #fff; color: var(--ink); border: 1.5px solid var(--accent); padding: 14px 18px; }
+.to-do { margin-top: 14px; max-width: 860px; } .to-do > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 600; list-style: none; } .to-do summary::-webkit-details-marker { display: none; } .to-do summary::after { content: "+"; font-size: 24px; color: var(--accent); } .to-do[open] summary::after { content: "\2212"; } .to-do .still { margin-top: 4px; }
+/* the two side paths, from the menu. Outlined, so the one solid button stays the way on. */
+.extra { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); max-width: 860px; } .extra ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; } .extra li { display: grid; } .extra .go { background: #fff; color: var(--ink); border: 1.5px solid var(--accent); width: 100%; } .extra li:last-child { grid-column: 1 / -1; }
+/* the menu as data, folded away */
+.machine summary { list-style: none; cursor: pointer; } .machine summary::-webkit-details-marker { display: none; } .machine summary::after { content: "+"; content: "+" / ""; font-size: 22px; line-height: 1; } .machine[open] summary::after { content: "\2212"; content: "\2212" / ""; } .machine > div { padding: 12px 0 0; display: grid; gap: 10px; justify-items: start; min-width: 0; } .machine pre { margin: 0; width: 100%; max-height: 300px; overflow: auto; background: var(--bone); border-radius: 8px; padding: 14px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.s-new { background: var(--accent); color: #fff; }
+/* a new file, and what somebody decided about it */
+.arrival { background: var(--bone); border-radius: 8px; margin-top: 18px; padding: 18px 22px; max-width: 860px; } .arrival .from { color: var(--soft); } .arrival .from strong { font-weight: 600; color: var(--ink); } .arrival li { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; } .arrival q { display: block; }
+.reply.none .source { box-shadow: inset 3px 0 0 #6b4a00; }
+.against { margin-top: 12px; padding-left: 14px; box-shadow: inset 3px 0 0 var(--accent); } .against b { font-weight: 600; } .arrival .against q { display: inline; } .disagreed { margin-top: 4px; font-size: 17px; }
+.behind { margin-top: 4px; font-size: 16px; color: var(--soft); } .behind span { font: var(--voice); font-size: 17px; color: var(--soft); } .decide { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; } .decide button { background: #fff; border: 1.5px solid var(--ink); border-radius: 6px; min-height: 46px; padding: 8px 16px; } .decide [aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.judged { margin-top: 10px; font-weight: 500; } .judged.ok { color: #17603c; } .judged.ok::before { content: "\2713\00a0"; } .judged.off { color: #6b4a00; } .judged.off::before { content: "\2715\00a0"; }
+.again { margin-top: 22px; max-width: 860px; } .again h2 { font-size: 19px; } .again .changed dd { display: block; } .again .more { margin-top: 10px; } .asking .reply .more { grid-template-columns: minmax(0, 1fr); } .asking .reply .more dt { margin-top: 0; } .asking .reply .more { margin-top: 12px; }
 /* on every screen: the real step behind it */
 .did { margin-top: 18px; max-width: 760px; font-size: 17px; line-height: 1.4; } .did b { font-weight: 600; color: var(--accent); }
-@media (max-width: 700px) { .asked { font-size: 18px; } .pile { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 14px; gap: 12px; } .pile button { padding: 8px 10px; min-height: 60px; font-size: 16px; } .more, .menu, .earlier ul { grid-template-columns: minmax(0, 1fr); } .menu { gap: 14px; } .changed dd { grid-template-columns: minmax(0, 1fr); } .stop .more { gap: 4px; line-height: 1.4; } .stop .more dt, .stop .more dd { display: inline; } .menu li { margin-top: 6px; } .menu button { padding-block: 8px; } }
+@media (max-width: 700px) { .asked { font-size: 18px; } .pile { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 14px; gap: 12px; } .pile button { padding: 8px 10px; min-height: 60px; font-size: 16px; } .more, .menu, .extra ul { grid-template-columns: minmax(0, 1fr); } .menu { gap: 14px; } .menu ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; } .menu button { align-content: center; justify-content: flex-start; line-height: 1.25; } .changed dd { grid-template-columns: minmax(0, 1fr); } .stop .more { gap: 4px; line-height: 1.4; } .stop .more dt, .stop .more dd { display: inline; } .menu li { margin-top: 6px; } .menu button { padding-block: 8px; } }
+/* the header already names the step on a phone, so the bar doesn't say it again */
+@media (max-width: 700px) { .count { display: none; } .bar { padding-block: 8px; } }
+
+/* Its own look: a printed menu. Warm paper, square corners, a red header, headlines in an old-style serif, and dots that lead to a price, or here a status. */
+@font-face { font-family: "Young Serif"; src: url(./young-serif.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+:root { --bone: #f3ead9; --line: #ddd0ba; --tint: #f9e6df; } body { background: #fffaf1; }
+#app :is(h1, .brand, .menu h2) { font-family: "Young Serif", Georgia, serif; font-weight: 400; letter-spacing: 0; }
+.top, .path { background: var(--accent); } .made-up, .progress button:disabled { color: #ffe9e2; } .progress button:disabled { border-color: #d98a79; } .bar { background: #fffaf1; }
+#app :is(.pile, .reply, .choice, .next, .back, .go, .status, .tries button, .menu button, .decide button, .arrival, input, form button) { border-radius: 0; }
+.menu h2 { border-bottom: 0; padding-bottom: 0; } .menu li { margin-top: 0; }
+.menu button { background: none; border: 0; border-bottom: 2px dotted var(--edge); padding: 10px 4px; } .menu button:hover { background: var(--tint); } .menu button[aria-pressed=true], .menu button[aria-pressed=true]:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Reading works the same in every app on a phone: 18 to read, 20 for small headlines, 16 for labels, 15 in the header, wide margins, and space instead of boxes. */
+@media (max-width: 480px) { :root { --voice: 400 1em/1.4 Overpass, Arial, sans-serif; }
+  #app :is(main, .about, .bar), #app :is(main, .about, .bar) * { font-size: 17px; } #app :is(.made-up, .top a, .progress button) { font-size: 15px; } #app .brand { font-size: 20px; }
+  #app main :is(h2, h3, .big, .go strong, .asked q) { font-size: 19px; line-height: 1.3; } #app main :is(.status, .aside, .more dt, .source figcaption, .sorted s, .changed dt) { font-size: 16px; }
+  #app main h1.h, #app :is(main, .bar) h1 { font-size: 23px; } #app .in { padding: 28px 18px 32px; } #app :is(.top, .path, .bar, .about) { padding-inline: 18px; }
+  /* The two links to the other apps sit side by side, by name, so each stays on one line. */
+  #app .onward ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #app .onward .go { justify-content: center; padding: 10px 6px; } #app .onward .go::after { content: none; } #app .onward .go strong { font-size: 16px; }
+  #app .menu ul { gap: 0 4px; } #app .pile button { font-size: 16px; } #app .menu button { padding-inline: 2px; } #app .about, #app .about * { font-size: 15px; } #app .about a { display: inline-block; min-height: 26px; } #app .did b { color: var(--ink); } #app .did { margin-top: 28px; line-height: 1.5; }
+  .pile { background: none; padding: 0; gap: 16px 14px; margin-top: 24px; } .menu { gap: 30px; margin-top: 24px; } .reply { padding: 18px; } .stop.reply { padding: 12px 16px; }
+  #app .extra .go strong { font-size: 17px; }
+  /* Three buttons share the last bar, and none of them wraps. */
+  #app #built { white-space: nowrap; padding-inline: 8px; } #app #built::after { content: none; } }
+@media (max-width: 374px) { #app .bar :is(button, a), #app main .menu strong { font-size: 16px; } }

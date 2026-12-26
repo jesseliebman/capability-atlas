@@ -4,12 +4,10 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "description": "Capability discovery, templated pages with live widgets, and a publishing workflow (synthetic data demo)",
+  "description": "Turn what a team knows into a menu: what it can do, where it stops, and who to ask (made-up files)",
   "scripts": {
     "dev": "vite --config prototypes/menu/vite.config.ts",
-    "dev:second-version": "vite --config prototypes/experience/vite.config.ts",
-    "dev:first-version": "vite",
-    "build": "tsc --noEmit && vite build --config prototypes/menu/vite.config.ts && vite build --config prototypes/experience/vite.config.ts && vite build && node scripts/check-build.mjs",
+    "build": "tsc --noEmit && vite build --config prototypes/menu/vite.config.ts && node scripts/check-build.mjs",
     "preview": "vite preview --config prototypes/menu/vite.config.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -19,8 +17,6 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.0.0",
-    "axe-core": "^4.14.1",
-    "jsdom": "^31.3.0",
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
     "vitest": "^5.1.2"

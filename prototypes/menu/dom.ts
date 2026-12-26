@@ -13,5 +13,3 @@ export function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Props =
   for (const kid of kids) if (kid !== null && kid !== undefined && kid !== false) node.append(kid);
   return node;
 }
-
-export const ul = (items: Child[], cls = "") => el("ul", cls ? { class: cls } : {}, ...items.map((i) => el("li", {}, i)));

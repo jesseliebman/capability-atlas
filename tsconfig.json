@@ -12,5 +12,5 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["src", "tests", "e2e", "e2e-prototype", "e2e-menu", "prototypes", "vite.config.ts", "playwright.config.ts"]
+  "include": ["tests", "e2e", "prototypes", "vitest.config.ts", "playwright.config.ts"]
 }
