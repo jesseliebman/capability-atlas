@@ -29,4 +29,6 @@ Tests are in `tests/paths.test.ts`, `e2e/menu.spec.ts` and `e2e/entry.spec.ts`.
 - **SP-04** Nothing from the new file reaches a reply or the menu until both lines are decided. If the coupon test is replaced, the menu and the question box both say no, with little trust, and say a fair test said yes. If it is kept, they say a file disagreed and why the test stayed.
 - **SP-05** The decisions survive a reload and a copied link. A typed question isn't put in the address.
 - **SP-06** Every old address opens the matching screen, or the start.
+- **SP-08** "See what an AI would read" opens on the last screen to the menu as data, matches what the screens say, stays open while the menu changes, and saves as a file.
+- **SP-09** Every button at the end of the menu is one line from 320 to 1280px.
 - **SP-07** At most 150 words, no sideways scroll and no axe violations at 320, 345, 390 and 1280px.

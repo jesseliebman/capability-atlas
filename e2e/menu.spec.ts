@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
@@ -184,6 +185,26 @@ test("two sources disagree about the coupon, and the menu says which one won, af
   await page.locator("#to-new-file").click(); await page.locator("#drop-coupon").click(); await next(page).click(); await page.locator("#m-test").click();
   await expect(stop).toContainText("Yes. Randomly picked stores sold more with it."); await expect(stop).toContainText("A new file disagreed. All it had was one flat week, so you kept the test.");
 });
+
+for (const width of [320, 345, 1280])
+  test(`the menu opens as data for an AI, keeps up with the menu and saves as a file, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 }); await page.goto("./#menu/difference+yn"); const data = page.locator(".machine pre");
+    await expect(data).toBeHidden(); await page.locator("#machine").focus(); await page.keyboard.press("Enter"); await expect(data).toBeVisible(); await expect(data).toBeInViewport();
+    await expect(data).toContainText("Online sales"); await expect(data).toContainText("you kept the test"); await expect(page.locator(".machine")).toContainText("No AI is connected.");
+    // Pressing something above it doesn't close it.
+    await page.locator("#m-test").click(); await expect(data).toBeVisible();
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa", "best-practice"]).analyze(); expect(violations.map((v) => v.id)).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const [file] = await Promise.all([page.waitForEvent("download"), page.locator("#save").click()]);
+    expect(file.suggestedFilename()).toBe("capability-atlas-menu.json"); expect(JSON.parse(readFileSync(await file.path(), "utf8")).menu).toHaveLength(3);
+  });
+
+for (const width of [320, 345, 390, 768, 1280])
+  test(`every button at the end of the menu is one line at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 }); await toMenu(page); await page.locator("#m-test").click();
+    const lines = await page.locator(".go strong").evaluateAll((all) => all.map((e) => [e.textContent, Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight))]));
+    expect(lines).toHaveLength(5); for (const [name, n] of lines) expect(n, String(name)).toBe(1);
+  });
 
 test("a typed question gets a reply by keyboard, is read out, and stays out of the address", async ({ page }) => {
   await page.goto("./#ask"); await page.getByLabel("Your question").fill("did the coupon work?"); await page.keyboard.press("Enter");

@@ -218,3 +218,9 @@ Not done: Firefox and WebKit on this machine, a real phone, a real screen reader
 Type check clean; 55 unit tests and 49 browser tests pass in Chrome against the production build. The new file, and the menu after either choice, were looked at in 345x740 and 1440x900 windows. The word limits didn't change: 150 on a side path, 180 on the menu with its answer.
 
 Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.
+
+## The menu as data, and one-line buttons (2026-12-26)
+
+Type check clean; 59 unit tests and 57 browser tests pass in Chrome against the production build. The last screen was looked at, open and closed, in 345x740 and 1440x900 windows.
+
+Not done: Firefox and WebKit on this machine, a real phone or a real screen reader.

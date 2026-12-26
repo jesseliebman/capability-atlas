@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { arrived, coupon, decided, FACTS, fromAddress, toAddress, type Kept } from "../prototypes/menu/arrived";
 import { GAP_QUESTION, reply, TRY } from "../prototypes/menu/ask";
 import { ANSWERED } from "../prototypes/menu/content";
+import { asText, record } from "../prototypes/menu/machine";
 
 const got = (q: string, k?: Kept) => { const r = reply(q, k); return `${r.kind}: ${r.item?.id ?? "nothing"}`; };
 
@@ -20,6 +21,14 @@ describe("the question box", () => {
   ])("says when nothing can help: %s", (q, want) => expect(got(q)).toBe(want));
   it.each(["What is the weather in Paris?", "Who should we hire next?", "When do you open?", "", "???", "the of and", "<img src=x>"])("doesn't pretend to understand: %s", (q) => expect(got(q)).toBe("no match: nothing"));
   it("offers one it can point to, and two that are gaps", () => { expect(TRY.map((q) => reply(q).kind)).toEqual(["look here", "gap", "gap"]); });
+});
+
+describe("the menu as data, for an AI", () => {
+  const both: Kept[] = [{}, { count: true, coupon: false }, { count: true, coupon: true }, { count: false, coupon: false }];
+  it("holds everything on the menu, with its trust, limit and who to ask", () => { for (const k of both) { const things = record(k).menu.flatMap((q) => q.things); expect(things).toHaveLength(arrived(k) ? 7 : 6); for (const t of things) for (const v of [t.name, t.tells_you, t.trust, t.limit, t.ask]) expect(v).not.toBe(""); } });
+  it("gives the same coupon answer as the screen, and says when a source disagreed", () => { for (const k of both) { const a = record(k).menu.flatMap((q) => q.things).flatMap((t) => t.answers ?? []); expect(a).toHaveLength(1); expect(a[0]!.answer).toBe(coupon(k).says); expect(a[0]!.disagreement ?? "").toBe(coupon(k).note); } });
+  it("lists what it can't answer, until the new file fills the gap", () => { expect(record({}).cannot_answer.map((g) => g.question)).toEqual([TRY[1], TRY[2]]); expect(record({ count: true, coupon: false }).cannot_answer.map((g) => g.question)).toEqual([TRY[1]]); });
+  it("says it's made up, and reads back as data", () => { expect(JSON.parse(asText({}))).toEqual(record({})); expect(record({}).about).toContain("Made up"); });
 });
 
 describe("the new file", () => {

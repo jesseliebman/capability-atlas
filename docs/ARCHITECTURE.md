@@ -6,6 +6,7 @@ One static app, in `prototypes/menu/`. `npm run build` writes it to `dist/`, and
 content.ts   the six files, the three questions, and the words
 ask.ts       the question box: which file can help, or that none can
 arrived.ts   the new file: what it says, what was decided, and what the menu says about the coupon after that
+machine.ts   the menu as data, for an AI to read
 main.ts      the screens
 flow.ts      the frame: steps, Back, the one button, and the address
 dom.ts       builds page elements from text, never from HTML

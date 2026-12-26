@@ -3,11 +3,12 @@ import "./menu.css";
 import { el } from "./dom";
 import { arrived, coupon, decided, fact, FACTS, FILE, fromAddress, toAddress, type FactId, type Kept } from "./arrived";
 import { GAP_QUESTION, reply, TRY, type Reply } from "./ask";
+import { asText } from "./machine";
 import { createFlow, onward, PORTFOLIO, title, type Kid } from "./flow";
 import { ANSWER, ASKED, ASKED_UNDER, DID, GAP, item as listed, ITEMS, MORE, NEXT, question, QUESTIONS, under, type Item, type QuestionId } from "./content";
 
 /** `skipped` is a visit that starts past the pile, from a link or a reload. Nothing is known about that hunt, so nothing is said about it. */
-const state = { opened: new Set<string>(), skipped: false, file: "", question: "" as QuestionId | "", part: "", found: "", presses: 0, asked: "", kept: {} as Kept };
+const state = { opened: new Set<string>(), skipped: false, file: "", question: "" as QuestionId | "", part: "", found: "", presses: 0, asked: "", kept: {} as Kept, machine: false };
 /** The new file is on the menu once somebody has put it there. */
 const item = (id: string) => (id === "online" ? arrived(state.kept) : id === ANSWER ? coupon(state.kept).item : listed(id));
 const menuUnder = (q: string) => [...under(q).map((i) => item(i.id)!), ...[item("online")].filter((i) => i?.question === q)] as Item[];
@@ -112,6 +113,19 @@ const drawFound = (): Kid[] => {
     was.length > 0 && el("dl", { class: "changed" }, ...was.map(([when, name, count], n) => el("div", {}, el("dt", {}, `${when}:`), " ", el("dd", {}, el(n ? "strong" : "s", {}, name), " ", el("span", {}, count))))),
   ];
 };
+function save() {
+  const url = URL.createObjectURL(new Blob([asText(state.kept)], { type: "application/json" }));
+  el("a", { href: url, download: MORE.machine.file }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  flow.say("Saved.");
+}
+/** Folded away, because most people came for the menu. It stays open while the menu above it changes. */
+function drawMachine(): HTMLElement {
+  const m = MORE.machine, box: HTMLDetailsElement = el("details", { class: "machine", open: state.machine, ontoggle: () => { if (box.open !== state.machine) { state.machine = box.open; if (box.open) show(".machine"); } } },
+    el("summary", { id: "machine", class: "go" }, el("strong", {}, m.label)),
+    el("div", {}, el("p", {}, m.about), el("pre", { tabindex: "0", role: "region", "aria-label": "The menu as data" }, asText(state.kept)), el("button", { type: "button", id: "save", class: "back", onclick: save }, m.save)));
+  return box;
+}
 const drawMenu = (): Kid[] => [
   ...title("Now anyone can find it.", ""),
   asked("Same leader:"),
@@ -122,7 +136,7 @@ const drawMenu = (): Kid[] => [
   state.found === ANSWER && el("p", { class: "still" }, el("b", {}, "What I'd do next: "), NEXT),
   did(DID.menu),
   el("section", { class: "extra", "aria-labelledby": "extra-h" }, el("h2", { id: "extra-h" }, MORE.title),
-    el("ul", {}, ...MORE.links.map((l) => el("li", {}, el("a", { id: `to-${l.id}`, class: "go", href: `#${l.id}`, onclick: (e) => { e.preventDefault(); flow.open(l.id); } }, el("strong", {}, l.label), " ", el("span", {}, l.shows)))))),
+    el("ul", {}, ...MORE.links.map((l) => el("li", {}, el("a", { id: `to-${l.id}`, class: "go", href: `#${l.id}`, onclick: (e) => { e.preventDefault(); flow.open(l.id); } }, el("strong", {}, l.label)))), el("li", {}, drawMachine()))),
   state.found === ANSWER && onward(),
 ];
 
@@ -173,7 +187,7 @@ const drawArrived = (): Kid[] => {
 };
 
 /* ---------- the path ---------- */
-function restart() { Object.assign(state, { opened: new Set(), skipped: false, file: "", question: "", part: "", found: "", presses: 0, asked: "", kept: {} }); box.value = ""; flow.go(0); }
+function restart() { Object.assign(state, { opened: new Set(), skipped: false, file: "", question: "", part: "", found: "", presses: 0, asked: "", kept: {}, machine: false }); box.value = ""; flow.go(0); }
 const flow = createFlow(document.getElementById("app")!, {
   product: "Capability Atlas",
   about: "A demo by Jesse Liebman. It turns a pile of files into a menu people can use.",

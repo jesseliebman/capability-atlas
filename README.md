@@ -18,7 +18,7 @@ It is based on a problem the author has seen: teams whose work nobody could find
 - **[Ask it your own question](https://jesseliebman.github.io/capability-atlas/#ask).** It points to the thing that can help, or says that nothing can.
 - **[See a new file fill a gap](https://jesseliebman.github.io/capability-atlas/#new-file).** The file says two things. One answers a question nothing else could. The other disagrees with the menu, so you decide which source to believe, and the menu says which one won.
 
-Both are one screen, use the same team and files, and lead back to the menu.
+Both are one screen, use the same team and files, and lead back to the menu. Under them, "See what an AI would read" opens the same menu as data. No AI is connected.
 
 ## Run locally (Node 22+)
 ```bash

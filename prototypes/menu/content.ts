@@ -50,13 +50,14 @@ export const GAP = "Nobody has a plan to keep this current.";
 /** What the author would do about it. It hasn't been done, so the page puts "What I'd do next" in front of it. */
 export const NEXT = "Give each item an owner and a check-by date, and mark it when the date passes.";
 
-/** Two more things to do with the same menu. They are optional, so they come after it, and both lead back to it. */
+/** More to do with the same menu, one line each. All of it is optional, so it comes after it. The two links lead back to it, and the last one opens where it is. */
 export const MORE = {
   title: "Do more with this menu",
   links: [
-    { id: "ask", label: "Ask it your own question", shows: "It says so when it can't help" },
-    { id: "new-file", label: "See a new file fill a gap", shows: "You decide what to believe" },
+    { id: "ask", label: "Ask it your own question" },
+    { id: "new-file", label: "See a new file fill a gap" },
   ],
+  machine: { label: "See what an AI would read", about: "The same menu as data, with its limits. No AI is connected.", save: "Save the file", file: "capability-atlas-menu.json" },
 } as const;
 
 /** The problem behind the demo, and what the author did about it here. A kind of problem, not the story of one job. */
