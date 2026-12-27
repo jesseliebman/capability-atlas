@@ -150,7 +150,7 @@ const box = el("input", { id: "q", type: "text", autocomplete: "off", maxlength:
 function askIt(q: string) {
   state.asked = q; box.value = q;
   flow.redraw(); flow.keep(); show(".reply");
-  if (q) { const r = reply(q, state.kept); flow.say([r.headline, r.detail, ...(r.item ? facts(r.item).flat() : [])].filter(Boolean).join(" ")); }
+  if (q) { const r = reply(q, state.kept); flow.say([r.headline, r.detail, ...(r.item && r.kind !== "gap" ? facts(r.item).flat() : [])].filter(Boolean).join(" ")); }
 }
 const drawReply = (r: Reply) => el("div", { class: `reply${r.kind === "gap" || r.kind === "no match" ? " none" : r.kind === "answer" ? (coupon(state.kept).swapped ? " none" : " good") : ""}` }, el("p", { class: "big" }, r.headline), r.detail && el("p", {}, r.detail),
   // With a gap, what is nearest is named in the sentence. Its trust label would read as if it answered.

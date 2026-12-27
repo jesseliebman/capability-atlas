@@ -1,4 +1,4 @@
-import { arrived, coupon, fact, type Kept } from "./arrived";
+import { arrived, coupon, fact, type Kept, type Verdict } from "./arrived";
 import { ANSWER, item, type Item } from "./content";
 
 /**
@@ -22,10 +22,27 @@ const MOVED = /\b(yesterday|today|changed?|up|down|drop(ped)?|fell|rose|dashboar
 const STORES = /\b(each|every|which|best|worst|top) stores?\b|\bstores? (did|sold|sell|sells)\b|\bby store\b/;
 /** The leader's question in other words. Any word outside this list and it isn't that question. */
 const LEADERS = new Set("did do does the a our that march coupon coupons voucher work bring in more sales sell us help helped make any difference raise increase lift".split(" "));
+/** What the coupon file can speak to: whether it brought in sales, who ran the test and how far to trust it. Any other word and the reply doesn't offer it. */
+const COVERED = new Set([...LEADERS, ..."is was were are has have can could should will would we i you me about what how who if whether there any this it its and or of for on to with not didn't doesn't don't really actually again next year month run ran running working worked works helping helps increased raised lifted boost boosted selling sold hurt lower drop fall go up down because change changed effect effective effectiveness impact affect result results happened when tell show say says know proof evidence prove test tested testing trust ask store stores".split(" ")]);
+const ANOTHER = /\b(second|third|2nd|3rd|other|another|both|two|three|new|newer|next|last|latest|old|older|different|which|each|every) (coupons?|vouchers?)\b/;
+const OPINION = /\b(customers?|people|shoppers?|buyers?|anyone|anybody|they)\b.*\b(say|says|said|think|thought|like|liked|love|loved|hate|hated|feel|felt|want|wanted)\b|\b(surveys?|feedback|opinions?|complain\w*|reviews?)\b/;
+const PROFIT = /\b(profit\w*|margins?|roi)\b/, COST = /\b(costs?|money|worth|paid|pay|pays)\b/;
 
 const pointTo = (i: Item): Reply => ({ kind: "look here", headline: `The ${i.name.toLowerCase()} can help.`, detail: `It shows: ${i.tells[0]!.toLowerCase()}${i.tells.slice(1)}`, item: i });
 const points = (id: string) => pointTo(item(id)!);
 const gap = (headline: string, detail: string, near: string): Reply => ({ kind: "gap", headline, detail, item: item(near)! });
+
+/** A question about the coupon that isn't the leader's. The file is offered only when it covers what was asked. */
+function aboutCoupon(q: string, words: string[], c: Verdict): Reply {
+  const name = `The ${c.item.name.toLowerCase()}`, only = `${name} only shows whether the coupon brought in sales.`;
+  if (OPINION.test(q)) return gap("Nothing here covers that.", "The customer survey didn't ask about the coupon.", "survey");
+  if (ANOTHER.test(q)) return gap("Nobody has tested that.", `${name} only covers one coupon.`, ANSWER);
+  if (PROFIT.test(q) || COST.test(q)) return gap("Nothing here covers that.", only, ANSWER);
+  if (/\bwhy\b/.test(q)) return gap("Nothing here can tell you why.", only, ANSWER);
+  // The new file is about online orders, so it covers those once it has replaced the test.
+  if (words.every((w) => COVERED.has(w) || (c.swapped && ONLINE.test(w)))) return pointTo(c.item);
+  return { kind: "no match", headline: "I couldn't find that.", detail: only };
+}
 
 /** `kept` is what was decided about the new file. What it says only counts once it is on the menu. */
 export function reply(question: string, kept: Kept = {}): Reply {
@@ -33,8 +50,9 @@ export function reply(question: string, kept: Kept = {}): Reply {
   const q = question.toLowerCase().replace(/[‘’]/g, "'").replace(/[^a-z0-9' -]/g, " "), has = (...all: RegExp[]) => all.every((r) => r.test(q));
   const words = q.split(/\s+/).filter(Boolean);
   if (has(COUPON) && /^(did|do|does)$/.test(words[0]!) && (has(SALES) || has(EFFECT)) && words.every((w) => LEADERS.has(w))) return { kind: "answer", headline: c.says, detail: c.note, item: c.item };
-  if (has(COUPON)) return pointTo(c.item);
-  if (/\bsurveys?\b/.test(q) || has(WHY, BUY) || /\bwhat (do|did) (our )?customers (say|think|want)\b/.test(q)) return points("survey");
+  if (has(COUPON)) return aboutCoupon(q, words, c);
+  if (has(PROFIT)) return gap("Nothing here covers that.", "The weekly sales report is the closest. It shows sales, not profit.", "report");
+  if (/\bsurveys?\b/.test(q) || has(WHY, BUY) || /\bwhat (do|did) (our )?customers (say|think|want)\b(?! (about|of)\b)/.test(q)) return points("survey");
   if (has(MONEY)) return gap("Nothing here can help with that yet.", "The budget planner is just an idea. Nobody has built it.", "planner");
   if (has(TRIED) && (has(EFFECT) || (/^(did|do|does)$/.test(words[0]!) && has(SALES)))) return gap("Nobody has tested that.", c.swapped ? "There's no test on the menu." : "The only test on the menu is about the coupon.", ANSWER);
   if (has(WHY, SALES)) return gap("Nothing here can tell you why.", "The sales dashboard only shows that sales changed.", "dashboard");

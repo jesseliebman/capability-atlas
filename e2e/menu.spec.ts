@@ -216,6 +216,14 @@ test("a typed question gets a reply by keyboard, is read out, and stays out of t
   await page.locator("#t-1").click(); await expect(page).toHaveURL(/#ask\/2$/); await page.reload(); await expect(page.locator(".reply")).toContainText("Nobody has tested that.");
 });
 
+test("a question the coupon test doesn't cover says so, on the screen and out loud, with no trust rating", async ({ page }) => {
+  await page.goto("./#ask"); const said = page.locator('p[role="status"]');
+  for (const [q, headline, why] of [["Was the coupon profitable?", "Nothing here covers that.", "The coupon test only shows whether the coupon brought in sales."], ["Did the second coupon bring in sales?", "Nobody has tested that.", "The coupon test only covers one coupon."], ["What did customers say about the coupon?", "Nothing here covers that.", "The customer survey didn't ask about the coupon."], ["Did the coupon work in Ohio?", "I couldn't find that.", "The coupon test only shows whether the coupon brought in sales."]] as const) {
+    await page.getByLabel("Your question").fill(q); await page.keyboard.press("Enter");
+    await expect(page.locator(".reply")).toHaveText(`${headline}${why}`); await expect(said).toHaveText(`${headline} ${why}`);
+  }
+});
+
 for (const at of ["#ask", "#new-file"])
   test(`somebody who comes straight to a side path can get to the menu: ${at}`, async ({ page }) => {
     await page.goto(`./${at}`); await expect(page.locator(".progress button:enabled")).toHaveCount(1);

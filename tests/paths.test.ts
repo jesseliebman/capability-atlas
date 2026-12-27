@@ -9,7 +9,15 @@ const got = (q: string, k?: Kept) => { const r = reply(q, k); return `${r.kind}:
 describe("the question box", () => {
   it.each(["Did the coupon bring in sales?", "did the coupon work", "Does a coupon help sell more?", "Did coupons make a difference?"])("answers the leader's question, however it's put: %s", (q) => { expect(got(q)).toBe("answer: test"); expect(reply(q).headline).toBe(ANSWERED); });
   // Sharing words with that question isn't asking it, so these get the file and not the "yes".
-  it.each(["Why did the coupon work?", "Did the coupon hurt sales?", "Did the coupon not work?", "How many coupons were used?", "Will the coupon work again next year?", "Did the coupon work online?", "Should we run the coupon again?"])("never says yes to a different question: %s", (q) => expect(got(q)).toBe("look here: test"));
+  it.each(["Did the coupon hurt sales?", "Did the coupon not work?", "Will the coupon work again next year?", "Should we run the coupon again?", "Is there any proof the coupon worked?", "Can I trust the coupon test?", "What did the coupon test say?"])("never says yes to a different question: %s", (q) => expect(got(q)).toBe("look here: test"));
+  it.each([
+    ["Was the coupon profitable?", "gap: test", "only shows whether the coupon brought in sales"], ["How much did the coupon cost?", "gap: test", "only shows whether"], ["Why did the coupon work?", "gap: test", "only shows whether"],
+    ["Did the second coupon bring in sales?", "gap: test", "only covers one coupon"], ["Did both coupons work?", "gap: test", "only covers one coupon"],
+    ["What did customers say about the coupon?", "gap: survey", "didn't ask about the coupon"], ["Do customers like the coupon?", "gap: survey", "didn't ask about the coupon"],
+    ["Did the coupon work in Ohio?", "no match: nothing", "only shows whether"], ["How many coupons were used?", "no match: nothing", "only shows whether"], ["Did the coupon work online?", "no match: nothing", "only shows whether"], ["Did the coupon work better than the TV ad?", "no match: nothing", "only shows whether"],
+  ])("doesn't offer the coupon test for something it doesn't cover: %s", (q, want, why) => { for (const k of [{}, { count: true, coupon: false }]) { expect(got(q, k)).toBe(want); expect(reply(q, k).detail).toContain(why); expect(reply(q, k).headline).not.toContain("can help"); } });
+  it("offers the new file for online sales with the coupon, once it has replaced the test", () => { const k = { count: true, coupon: true }; expect(got("Did the coupon work online?", k)).toBe("look here: test"); expect(got("Was the coupon profitable?", k)).toBe("gap: test"); expect(got("Did the coupon work in Ohio?", k)).toBe("no match: nothing"); });
+  it.each([["How much profit did we make on sales?", "gap: report"], ["What did customers say about the TV ad?", "no match: nothing"]])("doesn't stretch the other files either: %s", (q, want) => expect(got(q)).toBe(want));
   it.each([
     ["Why do customers buy?", "look here: survey"], ["What do customers say?", "look here: survey"],
     ["How much will we sell next month?", "look here: forecast"], ["Did sales change yesterday?", "look here: dashboard"],
