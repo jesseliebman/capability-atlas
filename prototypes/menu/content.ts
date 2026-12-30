@@ -57,7 +57,7 @@ export const MORE = {
     { id: "ask", label: "Ask it your own question" },
     { id: "new-file", label: "See a new file fill a gap" },
   ],
-  machine: { label: "See what an AI would read", about: "The same menu as data, with its limits. No AI is connected.", save: "Save the file", file: "capability-atlas-menu.json" },
+  machine: { label: "See what an AI would read", about: "The same menu as data, with its limits and when to stop. No AI is connected.", save: "Save the file", file: "capability-atlas-menu.json" },
 } as const;
 
 /** The problem behind the demo, and what the author did about it here. A kind of problem, not the story of one job. */
