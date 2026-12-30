@@ -24,7 +24,10 @@ const FACT_MINIS = ["M16 3L27 7v8c0 7-5 11-11 14C10 26 5 22 5 15V7ZM11 15.5l4 4 
 /** And one for each question people ask: a chart, the sign for "not the same", and a signpost. */
 const ASK_MINIS: Record<string, string> = { working: "M5 28V18M12.3 28V8M19.7 28V14M27 28V5", difference: "M5 12h22M5 21h22M21 5L11 28", next: "M10 29V4M10 6h13l5 5-5 5H10" };
 const facts = (i: Item) => [["Can I trust it?", i.trust], ["Where does it stop?", i.limit], ["Who do I ask?", `${i.who}.`]] as const;
-const drawFacts = (i: Item) => el("dl", { class: "more" }, ...facts(i).map(([k, v], n) => el("div", {}, el("dt", {}, mini(FACT_MINIS[n]!), k), " ", el("dd", {}, v))));
+const drawFact = ([k, v]: readonly [string, string], n: number) => el("div", {}, el("dt", {}, mini(FACT_MINIS[n]!), k), " ", el("dd", {}, v));
+const drawFacts = (i: Item) => el("dl", { class: "more" }, ...facts(i).map(drawFact));
+/** Only who to ask, for a question nothing on the menu covers. */
+const drawWho = (i: Item) => el("dl", { class: "more" }, drawFact(facts(i)[2], 2));
 const status = (i: Item) => el("em", { class: `status s-${i.status.split(" ").pop()}` }, i.status);
 
 /* ---------- 1. the pile ---------- */
@@ -150,11 +153,11 @@ const box = el("input", { id: "q", type: "text", autocomplete: "off", maxlength:
 function askIt(q: string) {
   state.asked = q; box.value = q;
   flow.redraw(); flow.keep(); show(".reply");
-  if (q) { const r = reply(q, state.kept); flow.say([r.headline, r.detail, ...(r.item && r.kind !== "gap" ? facts(r.item).flat() : [])].filter(Boolean).join(" ")); }
+  if (q) { const r = reply(q, state.kept); flow.say([r.headline, r.detail, ...(r.item ? (r.kind === "gap" ? facts(r.item)[2] : facts(r.item).flat()) : [])].filter(Boolean).join(" ")); }
 }
 const drawReply = (r: Reply) => el("div", { class: `reply${r.kind === "gap" || r.kind === "no match" ? " none" : r.kind === "answer" ? (coupon(state.kept).swapped ? " none" : " good") : ""}` }, el("p", { class: "big" }, r.headline), r.detail && el("p", {}, r.detail),
-  // With a gap, what is nearest is named in the sentence. Its trust label would read as if it answered.
-  r.item && r.kind !== "gap" && drawFacts(r.item));
+  // With a gap, what is nearest is named in the sentence. Its trust label would read as if it answered, so only who to ask is shown.
+  r.item && (r.kind === "gap" ? drawWho(r.item) : drawFacts(r.item)));
 const drawAsk = (): Kid[] => [
   ...title("Ask it your own question.", "Same team, same menu."),
   el("div", { class: "asking" },

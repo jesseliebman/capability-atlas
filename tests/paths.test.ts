@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { arrived, coupon, decided, FACTS, fromAddress, toAddress, type Kept } from "../prototypes/menu/arrived";
 import { GAP_QUESTION, reply, TRY } from "../prototypes/menu/ask";
-import { ANSWERED } from "../prototypes/menu/content";
-import { asText, record } from "../prototypes/menu/machine";
+import { ANSWERED, item } from "../prototypes/menu/content";
+import { asText, record, RULES, useFor } from "../prototypes/menu/machine";
 
 const got = (q: string, k?: Kept) => { const r = reply(q, k); return `${r.kind}: ${r.item?.id ?? "nothing"}`; };
 
@@ -36,6 +36,12 @@ describe("the menu as data, for an AI", () => {
   it("holds everything on the menu, with its trust, limit and who to ask", () => { for (const k of both) { const things = record(k).menu.flatMap((q) => q.things); expect(things).toHaveLength(arrived(k) ? 7 : 6); for (const t of things) for (const v of [t.name, t.tells_you, t.trust, t.limit, t.ask]) expect(v).not.toBe(""); } });
   it("gives the same coupon answer as the screen, and says when a source disagreed", () => { for (const k of both) { const a = record(k).menu.flatMap((q) => q.things).flatMap((t) => t.answers ?? []); expect(a).toHaveLength(1); expect(a[0]!.answer).toBe(coupon(k).says); expect(a[0]!.disagreement ?? "").toBe(coupon(k).note); } });
   it("lists what it can't answer, until the new file fills the gap", () => { expect(record({}).cannot_answer.map((g) => g.question)).toEqual([TRY[1], TRY[2]]); expect(record({ count: true, coupon: false }).cannot_answer.map((g) => g.question)).toEqual([TRY[1]]); });
+  it("says when to use each thing, when to say the doubt and when to stop", () => {
+    expect(["report", "survey", "forecast", "planner"].map((id) => useFor(item(id)!).split(/[.,]/)[0])).toEqual(["Use it", "Use it", "Use it", "Stop"]);
+    for (const k of both) for (const t of record(k).menu.flatMap((q) => q.things)) expect(t.what_to_do, t.name).toMatch(/^High/.test(t.trust) ? /^Use it\. Say where it stops\.$/ : /^None/.test(t.trust) ? /^Stop\./ : /might be wrong and who to ask/);
+    expect(useFor(coupon({ count: true, coupon: true }).item)).toContain("might be wrong");
+  });
+  it("sends every question it can't answer to somebody", () => { for (const k of both) for (const g of record(k).cannot_answer) expect(g.ask).toMatch(/^The .+ lead$/); expect(RULES[0]).toContain("who to ask"); });
   it("says it's made up, and reads back as data", () => { expect(JSON.parse(asText({}))).toEqual(record({})); expect(record({}).about).toContain("Made up"); });
 });
 
