@@ -25,3 +25,22 @@ for (const [old, url, heading] of [
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
     expect(page.url().replace(baseURL!, "capability-atlas-root").replace("capability-atlas-root#ask", "/#ask").replace("capability-atlas-root#new", "/#new")).toMatch(url);
   });
+
+/** What a reader that doesn't run scripts gets, such as a search engine or an AI tool. */
+for (const [path, heading, words] of [
+  ["./", "Capability Atlas", "The files, people and numbers are made up."],
+] as const)
+  test(`says what it is without JavaScript: ${heading}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 740 } }), page = await context.newPage();
+    await page.goto(new URL(path, baseURL).href);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading);
+    await expect(page.getByRole("main")).toContainText(words);
+    expect((await page.locator("body").boundingBox())!.width).toBeLessThanOrEqual(320);
+    await context.close();
+  });
+for (const path of ["./", "./#ask"])
+  test(`the app takes the place of its description: ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("main")).toHaveCount(1);
+    await expect(page.locator(".words")).toHaveCount(0);
+  });

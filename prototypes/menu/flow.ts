@@ -91,7 +91,7 @@ export function createFlow(root: HTMLElement, o: FlowOptions) {
   }
   window.addEventListener("popstate", () => fromAddress(true));
 
-  root.append(
+  root.replaceChildren(
     el("header", { class: "top" }, el("p", { class: "brand" }, o.product), el("a", { href: PORTFOLIO }, "← Jesse's site"), el("p", { class: "made-up" }, o.note)),
     el("nav", { class: "path", "aria-label": "Steps" }, progress),
     screen,
